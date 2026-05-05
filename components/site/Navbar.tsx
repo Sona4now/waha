@@ -67,7 +67,7 @@ export default function Navbar() {
             className="h-[44px] w-[44px] md:h-[50px] md:w-[50px] object-contain"
             priority
           />
-          <div className="text-[1.4rem] md:text-[1.6rem] font-black leading-none font-display whitespace-nowrap">
+          <div className="text-[1.4rem] md:text-[1.6rem] font-black leading-none font-logo whitespace-nowrap">
             {locale === "en" ? (
               <>
                 <span className="text-[#1d5770] dark:text-[#4a9dc0]">WA</span>
