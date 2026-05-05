@@ -46,12 +46,17 @@ export interface Video {
 /** Your bunny.net Library ID — set in .env.local as NEXT_PUBLIC_BUNNY_LIBRARY_ID */
 const LIB = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID ?? "653146";
 
-const THUMB_SIWA    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813873/siwa_oasis_uit0zr.png";
-const THUMB_SAFAGA  = "https://res.cloudinary.com/dzfcvki9z/image/upload/c_fill,w_800,h_600,q_90,f_auto/v1777479624/Screenshot_2026-04-29_at_7.20.12_PM_rxrpej.png";
-const THUMB_FAYOUM  = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813831/MAIN_FAYOUM_zainef.png";
-const THUMB_BAHARIYA = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813966/WAHAT_3AM_ish8yv.png";
-const THUMB_DEGLA   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813924/wadi_degla_entrance_oemkl0.png";
-const THUMB_SINAI   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813986/siinai_3am_rkznug.png";
+const THUMB_SIWA      = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813873/siwa_oasis_uit0zr.png";
+const THUMB_SAFAGA    = "https://res.cloudinary.com/dzfcvki9z/image/upload/c_fill,w_800,h_600,q_90,f_auto/v1777479624/Screenshot_2026-04-29_at_7.20.12_PM_rxrpej.png";
+const THUMB_FAYOUM    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/fayoum_thumbnail_o264e4.png";
+const THUMB_BAHARIYA  = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/Wahat_thumbnail_fj82vb.png";
+const THUMB_DEGLA     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/wadi_degla_thumbnail_1_gaswbc.png";
+const THUMB_SINAI     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813986/siinai_3am_rkznug.png";
+const THUMB_PODCAST   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020673/Vodcast_design_3_fyofsv.png";
+const THUMB_PALMS     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020672/nakhel_doc_ie40pk.png";
+const THUMB_CHINESE   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/chinese_doc_olapdr.png";
+const THUMB_AWARENESS = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/awareness_thumbnail_eshsrm.png";
+const THUMB_SAFARI    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/safari_thumbnail_1_b16pyv.png";
 
 export const VIDEOS: Video[] = [
 
@@ -65,7 +70,7 @@ export const VIDEOS: Video[] = [
     category: "documentary",
     bunnyId: "",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_BAHARIYA,
+    thumbnail: THUMB_AWARENESS,
     featured: true,
   },
 
@@ -93,7 +98,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
+    thumbnail: THUMB_SAFARI,
   },
   {
     id: "safaga-video",
@@ -219,7 +224,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
+    thumbnail: THUMB_PALMS,
   },
   {
     id: "report-prevention",
@@ -244,7 +249,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
+    thumbnail: THUMB_CHINESE,
   },
   {
     id: "interview-sheikh-dhanain",
@@ -283,7 +288,7 @@ export const VIDEOS: Video[] = [
     category: "podcast",
     bunnyId: "",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SINAI,
+    thumbnail: THUMB_PODCAST,
     featured: true,
   },
 ];
