@@ -63,13 +63,13 @@ export default function Navbar() {
           <img
             src="/logo.png"
             alt=""
-            className="h-[40px] md:h-[46px] w-auto object-contain"
+            className="h-[42px] md:h-[48px] w-auto object-contain"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/waaha-text.png"
             alt={locale === "en" ? "Waaha" : "واحة"}
-            className="h-[38px] md:h-[44px] w-auto object-contain"
+            className="h-[42px] md:h-[48px] w-auto object-contain"
           />
         </Link>
 
