@@ -11,22 +11,28 @@ import QuickActions from "@/components/site/QuickActions";
 import Gallery, { getGalleryForDestination } from "@/components/site/Gallery";
 import DayTimeline, {
   getDayForDestination,
+  type TimelineStep,
 } from "@/components/site/DayTimeline";
 import WeatherWidget from "@/components/site/WeatherWidget";
 import FeedbackWidget from "@/components/site/FeedbackWidget";
-import QuickFactsBar from "@/components/destination/QuickFactsBar";
 import StickyBottomBar from "@/components/destination/StickyBottomBar";
 import SectionNav from "@/components/destination/SectionNav";
 import Testimonials from "@/components/destination/Testimonials";
 import SmartRelated from "@/components/destination/SmartRelated";
-import PricingPackages from "@/components/destination/PricingPackages";
 import LeadCaptureForm from "@/components/destination/LeadCaptureForm";
 import RelatedArticles from "@/components/destination/RelatedArticles";
 import JsonLd from "@/components/site/JsonLd";
-import { getDestById } from "@/data/siteData";
+import { DESTINATIONS, getDestById, type DestinationFull } from "@/data/siteData";
 import { SITE_URL } from "@/lib/siteMeta";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { localizeDestination } from "@/lib/localize";
+import {
+  ENVIRONMENT_LABELS,
+  NEED_LABELS,
+  NEED_TO_TREATMENTS,
+  useRecommendation,
+  type Recommendation,
+} from "@/hooks/useRecommendation";
 import {
   destinationSchema,
   breadcrumbSchema,
@@ -85,6 +91,562 @@ function getSpecialTab(
     default:
       return null;
   }
+}
+
+type LocalText = { ar: string; en: string };
+type JourneyStep = {
+  title: LocalText;
+  body: LocalText;
+  tab?: string;
+  href?: string;
+};
+type DestinationUxProfile = {
+  decision: LocalText;
+  goodFor: LocalText[];
+  notFor: LocalText[];
+  preparation: LocalText[];
+  journey: JourneyStep[];
+  caution: LocalText;
+};
+type SuitabilityView = "fit" | "avoid" | "prepare";
+
+const DESTINATION_UX: Record<string, DestinationUxProfile> = {
+  safaga: {
+    decision: {
+      ar: "اختيار علاجي جاد يحتاج فهم طبي قبل التجربة، خصوصا لو الهدف الجلد أو المفاصل.",
+      en: "A serious wellness choice that needs medical context first, especially for skin or joint concerns.",
+    },
+    goodFor: [
+      { ar: "من يبحث عن بيئة بحرية جافة وهادئة", en: "Dry, calm sea settings" },
+      { ar: "متابعة معلومات عن الجلد والمفاصل والتنفس", en: "Learning about skin, joints, and breathing support" },
+      { ar: "إقامة أطول نسبيًا بعيدًا عن الزحام", en: "A relatively longer quiet stay" },
+    ],
+    notFor: [
+      { ar: "من يريد زيارة سريعة ليوم واحد", en: "One-day visits" },
+      { ar: "من لديه حالة طبية نشطة بدون مراجعة طبيب", en: "Active medical conditions without doctor input" },
+    ],
+    preparation: [
+      { ar: "اسأل طبيبك عن التعرض للشمس والرمال السوداء", en: "Ask your doctor about sun and black-sand exposure" },
+      { ar: "راجع توقيت الزيارة ودرجات الحرارة", en: "Check timing and temperatures" },
+      { ar: "تعامل مع الصفحة كمعلومات إرشادية وليست خطة علاج", en: "Use this as guidance, not a treatment plan" },
+    ],
+    journey: [
+      {
+        title: { ar: "افهم العناصر العلاجية", en: "Understand the natural elements" },
+        body: { ar: "ابدأ بالرمال والمياه والهواء والشمس قبل أي قرار.", en: "Start with sand, water, air, and sun before deciding." },
+        tab: "elements",
+      },
+      {
+        title: { ar: "راجع التنبيهات الطبية", en: "Review medical cautions" },
+        body: { ar: "الصفحة توضّح الاحتمالات، لكن الطبيب هو المرجع في حالتك.", en: "The page explains possibilities; your doctor is the reference." },
+        href: "#faq",
+      },
+      {
+        title: { ar: "اسأل عن المراكز", en: "Ask about centers" },
+        body: { ar: "لو محتاج معلومات عن جهات أو مراكز، اسأل المساعد أو واتساب.", en: "For centers and providers, ask the assistant or WhatsApp." },
+        href: "#lead-capture",
+      },
+    ],
+    caution: {
+      ar: "أي نسب تحسن أو تجارب علاجية هنا تُفهم كمعلومات عامة، وليست وعدًا بنتيجة أو بديلًا للاستشارة الطبية.",
+      en: "Any improvement references here are general information, not a promised result or a medical substitute.",
+    },
+  },
+  siwa: {
+    decision: {
+      ar: "اختيار مناسب لمن يريد عزلة وهدوء وتجربة طويلة نسبيًا وسط الصحراء والعيون.",
+      en: "Best for quiet isolation and a longer oasis experience around springs and desert stillness.",
+    },
+    goodFor: [
+      { ar: "هدوء نفسي وانفصال عن ضغط المدينة", en: "Mental quiet and city disconnection" },
+      { ar: "محبو الواحات والعيون والبحيرات الملحية", en: "Oases, springs, and salt lakes" },
+      { ar: "من يتحمل مسافة سفر طويلة", en: "Travelers comfortable with long distance" },
+    ],
+    notFor: [
+      { ar: "من يريد مكان قريب أو سريع", en: "Short nearby escapes" },
+      { ar: "من لا يناسبه السفر الطويل أو العزلة", en: "Travelers who dislike distance or isolation" },
+    ],
+    preparation: [
+      { ar: "خطط للمسافة قبل ما تقرر", en: "Plan around the long distance" },
+      { ar: "اختار موسم معتدل", en: "Choose a mild season" },
+      { ar: "جهّز توقعاتك لتجربة هادئة وبطيئة", en: "Expect a slow, quiet experience" },
+    ],
+    journey: [
+      {
+        title: { ar: "اختار موقع الاستشفاء", en: "Choose the healing site" },
+        body: { ar: "قارن بين العيون، البحيرات، وجبل الدكرور حسب احتياجك.", en: "Compare springs, lakes, and Dakrur mountain by need." },
+        tab: "siwa-sites",
+      },
+      {
+        title: { ar: "شوف شكل اليوم", en: "Preview the day" },
+        body: { ar: "تخيل الإيقاع اليومي قبل السفر.", en: "Understand the daily rhythm before traveling." },
+        href: "#day",
+      },
+      {
+        title: { ar: "راجع الموسم", en: "Check the season" },
+        body: { ar: "سيوة أجمل عندما يكون الجو لطيفًا وليس قاسيًا.", en: "Siwa works best when the weather is mild." },
+        href: "#timing",
+      },
+    ],
+    caution: {
+      ar: "سيوة تجربة بعيدة وهادئة؛ قيم قدرتك على السفر والعزلة قبل الاختيار.",
+      en: "Siwa is remote and quiet; consider distance and isolation before choosing it.",
+    },
+  },
+  sinai: {
+    decision: {
+      ar: "سيناء ليست تجربة واحدة؛ اختر بين العيون، الجبال، المواقع التاريخية، أو الهواء الجبلي.",
+      en: "Sinai is not one experience; choose between springs, mountains, history, and mountain air.",
+    },
+    goodFor: [
+      { ar: "التنفس والهدوء والانفصال", en: "Breathing, calm, and disconnection" },
+      { ar: "محبو الجبال والمشي والطبيعة البدوية", en: "Mountains, walking, and Bedouin nature" },
+      { ar: "من يريد أكثر من مسار داخل وجهة واحدة", en: "Multiple paths inside one destination" },
+    ],
+    notFor: [
+      { ar: "من يريد برنامج ثابت وبسيط جدًا", en: "Very fixed and simple plans" },
+      { ar: "من لا يناسبه الحركة أو الطرق الجبلية", en: "Travelers uncomfortable with movement or mountain roads" },
+    ],
+    preparation: [
+      { ar: "حدد الموقع داخل سيناء أولًا", en: "Pick the Sinai site first" },
+      { ar: "راجع مستوى الحركة والطقس", en: "Check movement level and weather" },
+      { ar: "اسأل عن الأنسب حسب حالتك", en: "Ask what fits your situation" },
+    ],
+    journey: [
+      {
+        title: { ar: "اختار موقعك داخل سيناء", en: "Choose your Sinai site" },
+        body: { ar: "حمام موسى غير سرابيط، ووادي عسل غير عيون موسى.", en: "Hammam Mousa, Serabit, Wadi Asal, and Uyun Mousa differ." },
+        tab: "sites",
+      },
+      {
+        title: { ar: "افهم درجة المجهود", en: "Understand effort level" },
+        body: { ar: "بعض التجارب سهلة وبعضها يحتاج حركة واستعداد.", en: "Some experiences are easy; others need more movement." },
+        tab: "benefits",
+      },
+      {
+        title: { ar: "اسأل المساعد", en: "Ask the assistant" },
+        body: { ar: "خليه يقارن لك المواقع حسب احتياجك.", en: "Let it compare sites by your need." },
+        href: "/ai-guide",
+      },
+    ],
+    caution: {
+      ar: "اختلاف المواقع داخل سيناء كبير؛ لا تعتبر الصفحة كلها برنامجًا واحدًا.",
+      en: "Sinai sites differ widely; do not treat the page as one fixed plan.",
+    },
+  },
+  fayoum: {
+    decision: {
+      ar: "اختيار خفيف وقريب، مناسب كأول تجربة طبيعة وتجدد بدون سفر طويل.",
+      en: "A light nearby choice, good as a first nature reset without long travel.",
+    },
+    goodFor: [
+      { ar: "أول تجربة استكشاف من القاهرة", en: "First nature experience from Cairo" },
+      { ar: "العائلات والويكند", en: "Families and weekends" },
+      { ar: "الهدوء والمناظر الطبيعية", en: "Calm views and nature" },
+    ],
+    notFor: [
+      { ar: "من يبحث عن علاج طبي متخصص", en: "Specialized medical treatment seekers" },
+      { ar: "من يريد عزلة كاملة بعيدة جدًا", en: "Deep remote isolation" },
+    ],
+    preparation: [
+      { ar: "اختار يوم الجو فيه معتدل", en: "Choose mild weather" },
+      { ar: "حدد: يوم واحد أم ويكند", en: "Decide: one day or weekend" },
+      { ar: "خليها تجربة استرخاء لا علاج مباشر", en: "Treat it as relaxation, not direct treatment" },
+    ],
+    journey: [
+      {
+        title: { ar: "اختار المكان الطبيعي", en: "Pick the natural site" },
+        body: { ar: "بحيرة، وادي، شلالات، أو محمية حسب مزاجك.", en: "Lake, valley, waterfalls, or reserve by mood." },
+        tab: "fayoum-sites",
+      },
+      {
+        title: { ar: "خطط ليوم بسيط", en: "Plan a simple day" },
+        body: { ar: "الفيوم قوتها في السهولة والقرب.", en: "Fayoum's strength is ease and proximity." },
+        href: "#day",
+      },
+      {
+        title: { ar: "شوف الصور", en: "View the gallery" },
+        body: { ar: "المشهد هنا جزء كبير من القرار.", en: "The visual setting is a big part of the choice." },
+        href: "#gallery",
+      },
+    ],
+    caution: {
+      ar: "الفيوم أقرب لتجربة wellness وتجديد نفسي من كونها وجهة علاجية طبية.",
+      en: "Fayoum is closer to wellness and mental reset than medical treatment.",
+    },
+  },
+  bahariya: {
+    decision: {
+      ar: "اختيار صحراوي قوي: عيون حارة، صحراء بيضاء، تخييم، ومسافات تحتاج استعداد.",
+      en: "A strong desert choice: hot springs, white desert, camping, and preparation.",
+    },
+    goodFor: [
+      { ar: "محبو الصحراء والنجوم", en: "Desert and stars lovers" },
+      { ar: "تجربة عيون حارة ومغامرة هادئة", en: "Hot springs and calm adventure" },
+      { ar: "من يريد انفصال حقيقي عن المدينة", en: "Real city disconnection" },
+    ],
+    notFor: [
+      { ar: "من لا يناسبه السفر الطويل أو التخييم", en: "Travelers who dislike long trips or camping" },
+      { ar: "من يحتاج راحة حضرية كاملة", en: "Travelers needing full urban comfort" },
+    ],
+    preparation: [
+      { ar: "راجع الحرارة وموسم الزيارة", en: "Check heat and season" },
+      { ar: "اسأل عن مستوى الراحة والتنقل", en: "Ask about comfort and transport level" },
+      { ar: "جهز توقعاتك لتجربة صحراوية", en: "Expect a desert-style experience" },
+    ],
+    journey: [
+      {
+        title: { ar: "اختار نوع الصحرا", en: "Choose the desert path" },
+        body: { ar: "عيون، صحراء بيضاء، كهوف، أو جبل كريستال.", en: "Springs, white desert, caves, or crystal mountain." },
+        tab: "bahariya-sites",
+      },
+      {
+        title: { ar: "راجع التوقيت", en: "Check timing" },
+        body: { ar: "الموسم هنا يفرق جدًا في الراحة.", en: "Season makes a big comfort difference here." },
+        href: "#timing",
+      },
+      {
+        title: { ar: "شوف بدائل قريبة", en: "Compare alternatives" },
+        body: { ar: "لو عايز صحراء أسهل، قارن بوادي دجلة أو الفيوم.", en: "For easier desert options, compare Wadi Degla or Fayoum." },
+        href: "#related-destinations",
+      },
+    ],
+    caution: {
+      ar: "الواحات البحرية جميلة، لكنها تحتاج استعداد للمسافة والطقس وطبيعة الصحراء.",
+      en: "Bahariya is beautiful, but distance, weather, and desert conditions matter.",
+    },
+  },
+  "wadi-degla": {
+    decision: {
+      ar: "اختيار سريع داخل القاهرة: مناسب لساعتين هدوء ومشي وديتوكس من الزحمة.",
+      en: "A quick Cairo escape: good for two calm hours, walking, and city detox.",
+    },
+    goodFor: [
+      { ar: "ديتوكس سريع بعد ضغط الشغل", en: "Quick work-stress detox" },
+      { ar: "هايكنج خفيف وقريب", en: "Light nearby hiking" },
+      { ar: "من يريد طبيعة بدون سفر", en: "Nature without travel" },
+    ],
+    notFor: [
+      { ar: "من يبحث عن إقامة أو علاج متخصص", en: "Stays or specialized treatment" },
+      { ar: "أوقات الحر الشديد", en: "Very hot hours" },
+    ],
+    preparation: [
+      { ar: "روح بدري أو قبل الغروب", en: "Go early or before sunset" },
+      { ar: "مياه، كاب، وحذاء مناسب", en: "Water, cap, and proper shoes" },
+      { ar: "لا تعتمد على إشارة الموبايل في كل نقطة", en: "Do not rely on signal everywhere" },
+    ],
+    journey: [
+      {
+        title: { ar: "افهم اليوم السريع", en: "Understand the short visit" },
+        body: { ar: "دي صفحة قرار سريع: إمتى تروح وإيه تاخد معاك.", en: "This is a quick decision page: when to go and what to bring." },
+        href: "#day",
+      },
+      {
+        title: { ar: "راجع الجو", en: "Check weather" },
+        body: { ar: "الحر هو العامل الأهم هنا.", en: "Heat is the biggest factor here." },
+        href: "#timing",
+      },
+      {
+        title: { ar: "اسأل عن المسار", en: "Ask about the route" },
+        body: { ar: "اختار مسار قصير أو أطول حسب طاقتك.", en: "Choose a short or longer route by energy." },
+        href: "/ai-guide",
+      },
+    ],
+    caution: {
+      ar: "وادي دجلة تجربة طبيعة قصيرة وليست رحلة علاجية طويلة.",
+      en: "Wadi Degla is a short nature reset, not a long therapeutic stay.",
+    },
+  },
+  "shagie-farms": {
+    decision: {
+      ar: "اختيار عائلي ريفي: تجربة زراعة وطعام وطبيعة مناسبة للأطفال وتخفيف التوتر.",
+      en: "A family rural choice: farming, food, and nature for kids and stress relief.",
+    },
+    goodFor: [
+      { ar: "العائلات والأطفال", en: "Families and children" },
+      { ar: "من يريد يوم ريفي خفيف", en: "A light rural day" },
+      { ar: "تجربة eco-therapy وأنشطة تفاعلية", en: "Eco-therapy and interactive activities" },
+    ],
+    notFor: [
+      { ar: "من يبحث عن عزلة صامتة", en: "Silent isolation seekers" },
+      { ar: "من يريد علاج طبي مباشر", en: "Direct medical treatment seekers" },
+    ],
+    preparation: [
+      { ar: "اسأل عن موسم المانجو والأنشطة المتاحة", en: "Ask about mango season and available activities" },
+      { ar: "جهز ملابس مريحة للأطفال", en: "Prepare comfortable clothes for kids" },
+      { ar: "اعتبرها تجربة عائلية لا برنامج علاج", en: "Treat it as a family experience, not treatment" },
+    ],
+    journey: [
+      {
+        title: { ar: "افهم الأنشطة", en: "Understand activities" },
+        body: { ar: "القيمة هنا في المشاركة: قطف، أكل، مزرعة، وحركة.", en: "The value is participation: picking, food, farm, and movement." },
+        tab: "overview",
+      },
+      {
+        title: { ar: "خطط ليوم عائلي", en: "Plan a family day" },
+        body: { ar: "اسأل عن الأنسب للأطفال والمواعيد.", en: "Ask what suits kids and timings." },
+        href: "#lead-capture",
+      },
+      {
+        title: { ar: "شوف الصور", en: "View photos" },
+        body: { ar: "طبيعة التجربة بتبان من المشاهد والأنشطة.", en: "The experience is best understood visually." },
+        href: "#gallery",
+      },
+    ],
+    caution: {
+      ar: "مزارع شجيع تجربة ريفية وبيئية، وليست وجهة علاج طبي مباشر.",
+      en: "Shagie Farms is a rural eco experience, not direct medical treatment.",
+    },
+  },
+};
+
+function pickText(text: LocalText, locale: "ar" | "en") {
+  return locale === "en" ? text.en : text.ar;
+}
+
+const NEED_LABELS_EN: Record<string, string> = {
+  body: "physical comfort",
+  mind: "mental clarity",
+  relax: "relaxation",
+};
+
+const ENVIRONMENT_LABELS_EN: Record<string, string> = {
+  sea: "sea",
+  desert: "desert",
+  mountains: "mountains",
+  oasis: "oases",
+};
+
+const JOURNEY_STYLE_LABELS: Record<string, LocalText> = {
+  calm: { ar: "هدوء", en: "calm" },
+  exploratory: { ar: "استكشاف", en: "exploration" },
+  deep: { ar: "تجربة أعمق", en: "deeper experience" },
+};
+
+function getRecommendationBits(
+  recommendation: Recommendation | null,
+  locale: "ar" | "en",
+) {
+  if (!recommendation) return [];
+  const bits: string[] = [];
+  if (recommendation.need) {
+    bits.push(
+      locale === "en"
+        ? NEED_LABELS_EN[recommendation.need] ?? recommendation.need
+        : NEED_LABELS[recommendation.need] ?? recommendation.need,
+    );
+  }
+  if (recommendation.environment) {
+    bits.push(
+      locale === "en"
+        ? ENVIRONMENT_LABELS_EN[recommendation.environment] ??
+            recommendation.environment
+        : ENVIRONMENT_LABELS[recommendation.environment] ??
+            recommendation.environment,
+    );
+  }
+  if (recommendation.journeyStyle) {
+    const style = JOURNEY_STYLE_LABELS[recommendation.journeyStyle];
+    if (style) bits.push(pickText(style, locale));
+  }
+  return bits;
+}
+
+function getRecMatchScore(dest: DestinationFull, rec: Recommendation | null) {
+  if (!rec) return 0;
+  let score = 0;
+  if (dest.id === rec.destinationId) score += 20;
+  if (rec.need) {
+    for (const treatment of NEED_TO_TREATMENTS[rec.need] ?? []) {
+      if (dest.treatments.some((t) => t.includes(treatment))) score += 4;
+    }
+  }
+  if (rec.environment && dest.envClass) {
+    const env = dest.envClass.replace(/^env-/, "");
+    const normalized = rec.environment === "mountains" ? "mountain" : rec.environment;
+    if (env === normalized) score += 5;
+  }
+  return score;
+}
+
+function parseDistance(dest: DestinationFull) {
+  return dest.distanceKm ?? 9999;
+}
+
+function parseDurationDaysLabel(dest: DestinationFull) {
+  const duration = dest.duration ?? "";
+  if (duration.includes("يوم واحد")) return 1;
+  const match = duration.match(/\d+/);
+  return match ? Number(match[0]) : 999;
+}
+
+function getAlternativeReason(
+  candidate: DestinationFull,
+  current: DestinationFull,
+  rec: Recommendation | null,
+  locale: "ar" | "en",
+) {
+  if (parseDistance(candidate) < parseDistance(current)) {
+    return locale === "en"
+      ? "Closer and easier to try first."
+      : "أقرب وأسهل كتجربة أولى.";
+  }
+  if (parseDurationDaysLabel(candidate) < parseDurationDaysLabel(current)) {
+    return locale === "en"
+      ? "Shorter rhythm if this place feels too long."
+      : "إيقاعه أقصر لو المكان ده حاسه طويل.";
+  }
+  if (rec && getRecMatchScore(candidate, rec) >= getRecMatchScore(current, rec)) {
+    return locale === "en"
+      ? "Very close to your opening-experience direction."
+      : "قريب جدًا من اتجاهك في تجربة البداية.";
+  }
+  const shared = candidate.treatments.filter((t) =>
+    current.treatments.includes(t),
+  );
+  if (shared.length > 0) {
+    return locale === "en"
+      ? `Similar because it also supports ${shared[0]}.`
+      : `مشابه لأنه مرتبط بـ ${shared[0]}.`;
+  }
+  return locale === "en"
+    ? "A different route worth comparing before deciding."
+    : "مسار مختلف يستحق المقارنة قبل القرار.";
+}
+
+function getSmartAlternatives(
+  current: DestinationFull,
+  rec: Recommendation | null,
+  locale: "ar" | "en",
+) {
+  return DESTINATIONS.filter((d) => d.id !== current.id)
+    .map((candidate) => {
+      const sharedTreatments = candidate.treatments.filter((t) =>
+        current.treatments.includes(t),
+      ).length;
+      const closerBonus = parseDistance(candidate) < parseDistance(current) ? 5 : 0;
+      const shorterBonus =
+        parseDurationDaysLabel(candidate) < parseDurationDaysLabel(current) ? 3 : 0;
+      const sameEnvironment = candidate.environment === current.environment ? 3 : 0;
+      const recScore = getRecMatchScore(candidate, rec);
+      const score = recScore + sharedTreatments * 4 + closerBonus + shorterBonus + sameEnvironment;
+      return {
+        dest: localizeDestination(candidate, locale),
+        reason: getAlternativeReason(candidate, current, rec, locale),
+        score,
+      };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2);
+}
+
+function getExperienceRhythm(
+  destId: string,
+  locale: "ar" | "en",
+  fallback: TimelineStep[],
+): TimelineStep[] {
+  const rhythms: Record<string, { ar: TimelineStep[]; en: TimelineStep[] }> = {
+    safaga: {
+      ar: [
+        { time: "قبل السفر", icon: "🩺", title: "راجع الملاءمة الطبية", description: "ابدأ بسؤال الطبيب عن الشمس والرمال والمياه المالحة حسب حالتك." },
+        { time: "أول يوم", icon: "🌊", title: "افهم البيئة", description: "راقب البحر والهواء والرطوبة قبل أي تعرض طويل." },
+        { time: "خلال الإقامة", icon: "☀️", title: "إيقاع بطيء وتدريجي", description: "التجربة هنا ليست زيارة خاطفة؛ الأهم هو التدرج والراحة." },
+        { time: "قبل القرار", icon: "💬", title: "اسأل عن المراكز", description: "اجمع معلومات عن الجهات المتاحة ولا تعتبر الصفحة حجزًا أو برنامجًا علاجيًا." },
+      ],
+      en: [
+        { time: "Before travel", icon: "🩺", title: "Check medical fit", description: "Ask your doctor about sun, sand, and saltwater exposure for your case." },
+        { time: "First day", icon: "🌊", title: "Read the environment", description: "Notice sea, air, and humidity before any long exposure." },
+        { time: "During stay", icon: "☀️", title: "Slow gradual rhythm", description: "This is not a quick visit; comfort and pacing matter most." },
+        { time: "Before deciding", icon: "💬", title: "Ask about centers", description: "Collect provider information; this page is not a booking or treatment plan." },
+      ],
+    },
+    siwa: {
+      ar: [
+        { time: "مرحلة التخطيط", icon: "🧭", title: "احسب المسافة", description: "سيوة بعيدة؛ القرار يبدأ من قدرتك على السفر الطويل." },
+        { time: "الوصول", icon: "🌴", title: "ادخل إيقاع الواحة", description: "الإيقاع بطيء وهادئ، وده جزء أساسي من قيمة التجربة." },
+        { time: "الأيام التالية", icon: "♨️", title: "اختار بين العيون والملح", description: "حدد هل تريد عيون كبريتية، بحيرات ملح، أم هدوء صحراوي." },
+        { time: "قبل الرجوع", icon: "🌙", title: "قيس أثر العزلة", description: "الأهم هنا هو الهدوء والانفصال أكثر من كثرة الأنشطة." },
+      ],
+      en: [
+        { time: "Planning", icon: "🧭", title: "Measure the distance", description: "Siwa is remote; the decision starts with long-travel comfort." },
+        { time: "Arrival", icon: "🌴", title: "Enter the oasis rhythm", description: "The slow pace is a core part of the experience." },
+        { time: "Next days", icon: "♨️", title: "Choose springs or salt", description: "Decide between sulfur springs, salt lakes, or desert stillness." },
+        { time: "Before return", icon: "🌙", title: "Notice the isolation effect", description: "Quiet disconnection matters more than activity count here." },
+      ],
+    },
+    sinai: {
+      ar: [
+        { time: "اختيار أول", icon: "⛰️", title: "حدد أي سيناء تقصد", description: "العيون، الجبال، المواقع التاريخية، والبحر تجارب مختلفة." },
+        { time: "قبل الحركة", icon: "🥾", title: "راجع المجهود", description: "بعض المواقع سهلة، وبعضها يحتاج مشي أو طرق أطول." },
+        { time: "أثناء التجربة", icon: "🌿", title: "استكشف بهدوء", description: "الطبيعة البدوية والهواء الجبلي هما قلب التجربة." },
+        { time: "بعد المقارنة", icon: "💬", title: "اسأل عن الأنسب", description: "خلي المساعد يقارن لك المواقع حسب التنفس أو الهدوء أو الحركة." },
+      ],
+      en: [
+        { time: "First choice", icon: "⛰️", title: "Choose which Sinai", description: "Springs, mountains, history, and sea are different experiences." },
+        { time: "Before moving", icon: "🥾", title: "Check effort level", description: "Some sites are easy; others require walking or longer roads." },
+        { time: "During experience", icon: "🌿", title: "Explore calmly", description: "Bedouin nature and mountain air are the core of the visit." },
+        { time: "After comparing", icon: "💬", title: "Ask what fits", description: "Let the assistant compare sites by breathing, calm, or movement." },
+      ],
+    },
+    fayoum: {
+      ar: [
+        { time: "صباحًا", icon: "🚗", title: "خروج قريب من القاهرة", description: "الفكرة هنا سهولة الوصول وتجربة طبيعة من غير سفر مرهق." },
+        { time: "منتصف اليوم", icon: "🏞️", title: "اختار مشهدك", description: "بحيرة، وادي، شلالات، أو محمية حسب مزاج اليوم." },
+        { time: "العصر", icon: "🧘", title: "راحة خفيفة", description: "الفيوم مناسبة كاستراحة نفسية أكثر من برنامج علاجي." },
+        { time: "المساء", icon: "↩", title: "رجوع بسيط", description: "ينفع يوم واحد أو ويكند حسب طاقتك." },
+      ],
+      en: [
+        { time: "Morning", icon: "🚗", title: "Nearby Cairo escape", description: "The strength is easy access to nature without exhausting travel." },
+        { time: "Midday", icon: "🏞️", title: "Choose your scene", description: "Lake, valley, waterfalls, or reserve by mood." },
+        { time: "Afternoon", icon: "🧘", title: "Light reset", description: "Fayoum works as mental wellness more than a medical program." },
+        { time: "Evening", icon: "↩", title: "Simple return", description: "It can be one day or a weekend depending on energy." },
+      ],
+    },
+    bahariya: {
+      ar: [
+        { time: "قبل السفر", icon: "🏜️", title: "استعد للصحراء", description: "المسافة والطقس وطبيعة التنقل جزء من القرار." },
+        { time: "الوصول", icon: "♨️", title: "ابدأ بالعيون", description: "العيون الحارة هي نقطة فهم التجربة قبل الصحراء البيضاء." },
+        { time: "الغروب", icon: "🌄", title: "الصحراء البيضاء", description: "المشهد البصري هنا عنصر علاجي نفسي بحد ذاته." },
+        { time: "ليلًا", icon: "🌌", title: "هدوء النجوم", description: "التجربة تناسب من يحب الصمت والمساحات الواسعة." },
+      ],
+      en: [
+        { time: "Before travel", icon: "🏜️", title: "Prepare for desert", description: "Distance, weather, and transport style are part of the decision." },
+        { time: "Arrival", icon: "♨️", title: "Start with springs", description: "Hot springs help you understand the experience before the white desert." },
+        { time: "Sunset", icon: "🌄", title: "White desert", description: "The visual scene itself is part of the mental reset." },
+        { time: "Night", icon: "🌌", title: "Stars and quiet", description: "This fits people who enjoy silence and wide open spaces." },
+      ],
+    },
+    "wadi-degla": {
+      ar: [
+        { time: "قبل الخروج", icon: "🎒", title: "جهز الأساسيات", description: "مياه، كاب، حذاء مريح، وتوقيت بعيد عن الحر." },
+        { time: "أول 30 دقيقة", icon: "🥾", title: "مشي خفيف", description: "ابدأ بمسار سهل عشان تقيس طاقتك." },
+        { time: "منتصف الزيارة", icon: "📵", title: "ديتوكس سريع", description: "قيمة وادي دجلة في الصمت وقلة التشتيت." },
+        { time: "قبل الغروب", icon: "🌇", title: "خروج آمن", description: "خطط للرجوع قبل الظلام لو مش معاك مرشد." },
+      ],
+      en: [
+        { time: "Before leaving", icon: "🎒", title: "Pack basics", description: "Water, cap, comfortable shoes, and cooler timing." },
+        { time: "First 30 mins", icon: "🥾", title: "Light walk", description: "Start with an easy route to read your energy." },
+        { time: "Mid visit", icon: "📵", title: "Quick detox", description: "Wadi Degla's value is silence and less distraction." },
+        { time: "Before sunset", icon: "🌇", title: "Safe exit", description: "Plan to return before dark if you are without a guide." },
+      ],
+    },
+    "shagie-farms": {
+      ar: [
+        { time: "قبل الحجز", icon: "🥭", title: "اسأل عن الموسم", description: "قيمة التجربة تزيد جدًا في موسم المانجو والأنشطة." },
+        { time: "الوصول", icon: "👨‍👩‍👧", title: "يوم عائلي", description: "ابدأ بأنشطة خفيفة مناسبة للأطفال والكبار." },
+        { time: "منتصف اليوم", icon: "🌾", title: "تفاعل مع المزرعة", description: "قطف، أكل ريفي، حيوانات، وتجربة طبيعة مباشرة." },
+        { time: "قبل الرجوع", icon: "🧠", title: "راحة نفسية بسيطة", description: "دي تجربة eco-therapy خفيفة، مش برنامج علاج طبي." },
+      ],
+      en: [
+        { time: "Before planning", icon: "🥭", title: "Ask about season", description: "The experience is strongest in mango season and active days." },
+        { time: "Arrival", icon: "👨‍👩‍👧", title: "Family rhythm", description: "Start with light activities for kids and adults." },
+        { time: "Midday", icon: "🌾", title: "Interact with the farm", description: "Picking, rural food, animals, and direct nature." },
+        { time: "Before return", icon: "🧠", title: "Light mental reset", description: "This is gentle eco-therapy, not medical treatment." },
+      ],
+    },
+  };
+
+  return rhythms[destId]?.[locale] ?? fallback;
 }
 
 /* ─── Sinai Therapeutic Sites Data ─── */
@@ -877,6 +1439,9 @@ export default function DestinationDetailPage() {
   const rawDest = getDestById(id);
   const dest = rawDest ? localizeDestination(rawDest, locale) : null;
   const [activeTab, setActiveTab] = useState("overview");
+  const [suitabilityView, setSuitabilityView] =
+    useState<SuitabilityView>("fit");
+  const { recommendation, loaded: recommendationLoaded } = useRecommendation();
 
   // Track this destination as recently viewed so /destinations can surface
   // a "شفت مؤخراً" rail on next visit. Most-recent-first, max 5.
@@ -952,6 +1517,53 @@ export default function DestinationDetailPage() {
   const activeSiwaSite = SIWA_SITES.find((s) => s.id === activeSiwaId)!;
   const activeFayoumSite = FAYOUM_SITES.find((s) => s.id === activeFayoumId)!;
   const activeBahariyaSite = BAHARIYA_SITES.find((s) => s.id === activeBahariyaId)!;
+  const uxProfile = DESTINATION_UX[dest.id];
+  const recommendationBits = getRecommendationBits(recommendation, locale);
+  const isRecommendedDestination = recommendation?.destinationId === dest.id;
+  const recommendationMatchScore = rawDest
+    ? getRecMatchScore(rawDest, recommendation)
+    : 0;
+  const smartAlternatives = rawDest
+    ? getSmartAlternatives(rawDest, recommendation, locale)
+    : [];
+  const rhythmSteps = getExperienceRhythm(
+    dest.id,
+    locale,
+    getDayForDestination(dest.id, locale),
+  );
+  const heroFacts = [
+    {
+      label: locale === "en" ? "Distance" : "المسافة",
+      value: dest.distanceKm
+        ? `${dest.distanceKm} ${locale === "en" ? "km" : "كم"}`
+        : "—",
+      icon: "📍",
+    },
+    {
+      label: locale === "en" ? "Rhythm" : "الإيقاع",
+      value: dest.duration || "—",
+      icon: "⏱️",
+    },
+    {
+      label: locale === "en" ? "Effort" : "المجهود",
+      value: dest.difficulty || (locale === "en" ? "Easy" : "سهل"),
+      icon: "⚑",
+    },
+    {
+      label: locale === "en" ? "Best start" : "أفضل بداية",
+      value:
+        dest.bestMonths?.[0] === 10
+          ? locale === "en"
+            ? "October"
+            : "أكتوبر"
+          : dest.bestMonths?.[0]
+            ? String(dest.bestMonths[0])
+            : locale === "en"
+              ? "Anytime"
+              : "طوال العام",
+      icon: "☀️",
+    },
+  ];
 
   return (
     <SiteLayout>
@@ -998,8 +1610,8 @@ export default function DestinationDetailPage() {
       <StickyBottomBar destName={dest.name} destId={dest.id} />
 
       <div dir={locale === "en" ? "ltr" : "rtl"}>
-        {/* Hero Section */}
-        <section className="relative w-full h-[55vh] min-h-[380px] overflow-hidden">
+        {/* Cinematic Hero */}
+        <section className="relative min-h-[calc(100svh-72px)] overflow-hidden bg-[#07111a] pt-24">
           <Image
             src={dest.image}
             alt={
@@ -1012,30 +1624,308 @@ export default function DestinationDetailPage() {
             className="object-cover scale-105 animate-[kenBurns_16s_ease-out_forwards]"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-          <div className="absolute bottom-0 right-0 left-0 p-6 pb-16 md:p-16 md:pb-24">
-            <div className="max-w-6xl mx-auto">
-              <span
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm text-white mb-4 font-bold"
-                style={{ backgroundColor: "#91b149" }}
-              >
-                {dest.envIcon} {dest.environment}
-              </span>
-              <h1
-                className="text-4xl md:text-6xl font-bold text-white mb-3"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {dest.name}
-              </h1>
-              <p className="text-white/90 text-base md:text-xl max-w-2xl leading-relaxed">
-                {dest.description}
-              </p>
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,17,26,0.92),rgba(7,17,26,0.42),rgba(7,17,26,0.88))]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07111a] via-transparent to-[#07111a]/70" />
+          <div
+            className="absolute inset-x-0 bottom-0 h-36 bg-[repeating-linear-gradient(90deg,rgba(145,177,73,0.14)_0_1px,transparent_1px_90px)] opacity-70"
+            aria-hidden
+          />
+
+          <div className="relative mx-auto flex min-h-[calc(100svh-72px)] max-w-6xl flex-col justify-end px-4 pb-8">
+            <div className="grid items-end gap-6 lg:grid-cols-[1fr_380px]">
+              <div className="pb-4">
+                <div className="mb-5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-bold text-white backdrop-blur-xl">
+                    <span>{dest.envIcon}</span>
+                    <span>{dest.environment}</span>
+                  </span>
+                  <span className="inline-flex rounded-full bg-[#91b149] px-4 py-2 text-sm font-black text-[#07111a]">
+                    {dest.treatments?.slice(0, 2).join(" · ")}
+                  </span>
+                </div>
+                <h1
+                  className="max-w-3xl text-6xl font-black leading-[0.95] text-white md:text-8xl"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {dest.name}
+                </h1>
+                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/78 md:text-2xl">
+                  {dest.description}
+                </p>
+                {dest.pitch && (
+                  <p className="mt-4 max-w-2xl border-r-4 border-[#91b149] pr-4 text-sm font-bold leading-relaxed text-white/85 md:text-base">
+                    {dest.pitch}
+                  </p>
+                )}
+                {uxProfile && (
+                  <div className="mt-7 flex flex-wrap gap-2">
+                    <a
+                      href="#decision"
+                      className="inline-flex h-12 items-center rounded-full bg-[#91b149] px-6 text-sm font-black text-[#07111a] no-underline transition-all hover:-translate-y-0.5 hover:bg-[#a3c45a]"
+                    >
+                      {locale === "en" ? "Is it right for me?" : "هل مناسب لي؟"}
+                    </a>
+                    <a
+                      href="#experience-path"
+                      className="inline-flex h-12 items-center rounded-full border border-white/25 bg-white/10 px-6 text-sm font-bold text-white no-underline backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:bg-white/18"
+                    >
+                      {locale === "en" ? "Explore the path" : "استكشف المسار"}
+                    </a>
+                    <Link
+                      href={`/ai-guide?destination=${dest.id}`}
+                      className="inline-flex h-12 items-center rounded-full border border-white/25 bg-white/10 px-6 text-sm font-bold text-white no-underline backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:bg-white/18"
+                    >
+                      {locale === "en" ? "Ask AI" : "اسأل المساعد"}
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {uxProfile && (
+                <div className="rounded-[1.75rem] border border-white/18 bg-[#0c1724]/70 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#91b149]">
+                        {locale === "en" ? "Decision Console" : "لوحة القرار"}
+                      </p>
+                      <h2
+                        className="mt-1 text-xl font-black text-white"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        {locale === "en" ? "Read this place fast" : "اقرأ المكان بسرعة"}
+                      </h2>
+                    </div>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-2xl">
+                      {dest.envIcon}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {heroFacts.map((fact) => (
+                      <div
+                        key={fact.label}
+                        className="rounded-2xl border border-white/10 bg-white/[0.07] p-3"
+                      >
+                        <div className="mb-2 text-lg">{fact.icon}</div>
+                        <p className="text-[11px] font-bold text-white/45">
+                          {fact.label}
+                        </p>
+                        <p className="mt-0.5 text-sm font-black text-white">
+                          {fact.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 rounded-2xl bg-[#91b149]/12 p-4">
+                    <p className="text-sm font-bold leading-relaxed text-white/82">
+                      {pickText(uxProfile.decision, locale)}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Quick Facts Bar — overlaps hero bottom */}
-        <QuickFactsBar dest={dest} />
+        {recommendationLoaded && recommendation && uxProfile && (
+          <section className="bg-[#f5f8fa] px-4 pt-8 dark:bg-[#0a151f]">
+            <div className="mx-auto max-w-6xl">
+              <div className="overflow-hidden rounded-2xl border border-[#d0dde4] bg-white shadow-sm dark:border-[#1e3a5f] dark:bg-[#162033]">
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px]">
+                  <div className="p-5 md:p-6">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#91b149]">
+                      {locale === "en" ? "From your opening experience" : "من تجربة البداية"}
+                    </p>
+                    <h2
+                      className="text-2xl font-black text-[#12394d] dark:text-white md:text-3xl"
+                      style={{ fontFamily: "var(--font-display)" }}
+                    >
+                      {isRecommendedDestination
+                        ? locale === "en"
+                          ? `This is your main suggestion`
+                          : `ده ترشيحك الأساسي`
+                        : locale === "en"
+                          ? `${dest.name} is an alternative path`
+                          : `${dest.name} بديل ممكن تقارنه`}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#7b7c7d] dark:text-white/60">
+                      {isRecommendedDestination
+                        ? locale === "en"
+                          ? `We suggested it because your answers pointed toward ${recommendationBits.join(" + ")}.`
+                          : `رشحناه لأن إجاباتك كانت رايحة ناحية ${recommendationBits.join(" + ")}.`
+                        : locale === "en"
+                          ? `Your main suggestion is different, but this place still shares part of your direction. Use it for comparison before deciding.`
+                          : `ترشيحك الأساسي مختلف، لكن المكان ده لسه قريب من جزء من اتجاهك. استخدمه للمقارنة قبل القرار.`}
+                    </p>
+                    {!isRecommendedDestination && (
+                      <Link
+                        href={`/destination/${recommendation.destinationId}`}
+                        className="mt-4 inline-flex h-10 items-center rounded-full bg-[#1d5770] px-4 text-sm font-bold text-white no-underline transition-colors hover:bg-[#174860]"
+                      >
+                        {locale === "en" ? "View my main suggestion" : "شوف ترشيحي الأساسي"}
+                      </Link>
+                    )}
+                  </div>
+                  <div className="border-t border-[#d0dde4] bg-[#f5f8fa] p-5 dark:border-[#1e3a5f] dark:bg-[#0a151f] lg:border-r lg:border-t-0">
+                    <p className="text-xs font-bold text-[#7b7c7d] dark:text-white/50">
+                      {locale === "en" ? "Match strength" : "قوة الملاءمة"}
+                    </p>
+                    <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#d0dde4] dark:bg-[#1e3a5f]">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-l from-[#91b149] to-[#1d5770]"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.max(22, recommendationMatchScore * 5),
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {recommendationBits.map((bit) => (
+                        <span
+                          key={bit}
+                          className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#12394d] dark:bg-[#162033] dark:text-white"
+                        >
+                          {bit}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {uxProfile && (
+          <section
+            id="decision"
+            className="bg-[#07111a] px-4 py-10"
+          >
+            <div className="mx-auto max-w-6xl">
+              <SuitabilityPanel
+                destName={dest.name}
+                locale={locale}
+                profile={uxProfile}
+                activeView={suitabilityView}
+                onChange={setSuitabilityView}
+              />
+            </div>
+          </section>
+        )}
+
+        {uxProfile && (
+          <section
+            id="experience-path"
+            className="bg-[#07111a] px-4 py-10"
+          >
+            <div className="mx-auto max-w-6xl">
+              <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#91b149]">
+                    {locale === "en" ? "Experience path" : "مسار فهم المكان"}
+                  </p>
+                  <h2
+                    className="text-2xl font-black text-white md:text-4xl"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    {locale === "en"
+                      ? "What should I check first?"
+                      : "أبدأ أفهم المكان منين؟"}
+                  </h2>
+                </div>
+                <Link
+                  href="/destinations"
+                  className="text-sm font-bold text-[#91b149] no-underline hover:text-white"
+                >
+                  {locale === "en" ? "Compare all places" : "قارن بكل الأماكن"}
+                </Link>
+              </div>
+
+              <div className="relative grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="pointer-events-none absolute left-8 right-8 top-12 hidden h-px bg-gradient-to-l from-transparent via-[#91b149]/45 to-transparent md:block" />
+                {uxProfile.journey.map((step, index) => (
+                  <JourneyCard
+                    key={pickText(step.title, locale)}
+                    index={index}
+                    step={step}
+                    locale={locale}
+                    onTab={(tab) => {
+                      setActiveTab(tab);
+                      setTimeout(() => {
+                        document
+                          .getElementById("overview")
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }, 0);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {smartAlternatives.length > 0 && (
+          <section className="bg-[#f5f8fa] px-4 pb-8 dark:bg-[#0a151f]">
+            <div className="mx-auto max-w-6xl">
+              <div className="mb-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#91b149]">
+                  {locale === "en" ? "Compare before deciding" : "قارن قبل القرار"}
+                </p>
+                <h2
+                  className="text-2xl font-black text-[#12394d] dark:text-white md:text-3xl"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {locale === "en"
+                    ? "Maybe one of these fits better"
+                    : "ممكن بديل من دول يناسبك أكتر"}
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {smartAlternatives.map(({ dest: alternative, reason }) => (
+                  <Link
+                    key={alternative.id}
+                    href={`/destination/${alternative.id}`}
+                    className="group grid grid-cols-[112px_1fr] overflow-hidden rounded-2xl border border-[#d0dde4] bg-white text-start no-underline shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#91b149] hover:shadow-md dark:border-[#1e3a5f] dark:bg-[#162033] sm:grid-cols-[160px_1fr]"
+                  >
+                    <div className="relative min-h-36 overflow-hidden">
+                      <Image
+                        src={alternative.image}
+                        alt={alternative.name}
+                        fill
+                        sizes="160px"
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <span className="mb-2 inline-flex rounded-full bg-[#f0f7ed] px-2.5 py-1 text-[11px] font-bold text-[#6a8435] dark:bg-[#91b149]/15 dark:text-[#91b149]">
+                        {alternative.envIcon} {alternative.environment}
+                      </span>
+                      <h3
+                        className="text-lg font-black text-[#12394d] dark:text-white"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        {alternative.name}
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed text-[#7b7c7d] dark:text-white/60">
+                        {reason}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold text-[#7b7c7d] dark:text-white/40">
+                        {alternative.distanceKm && (
+                          <span>
+                            📍 {alternative.distanceKm} {locale === "en" ? "km" : "كم"}
+                          </span>
+                        )}
+                        {alternative.duration && <span>⏱️ {alternative.duration}</span>}
+                        {alternative.difficulty && <span>⚑ {alternative.difficulty}</span>}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Main Content */}
         <section id="overview" className="max-w-6xl mx-auto px-4 py-12 pt-8">
@@ -1829,7 +2719,7 @@ export default function DestinationDetailPage() {
         >
           <div className="max-w-5xl mx-auto px-4">
             <DayTimeline
-              steps={getDayForDestination(dest.id, locale)}
+              steps={rhythmSteps}
               destinationName={dest.name}
             />
           </div>
@@ -1850,13 +2740,6 @@ export default function DestinationDetailPage() {
 
         {/* Testimonials — social proof */}
         <Testimonials destId={dest.id} destName={dest.name} />
-
-        {/* Pricing packages — tied into the lead form via #lead-capture */}
-        <PricingPackages
-          destinationId={dest.id}
-          destinationName={dest.name}
-          bookCtaTarget="#lead-capture"
-        />
 
         {/* Lead capture — conversion CTA. WhatsApp deep-link, no backend. */}
         <section
@@ -1887,8 +2770,263 @@ export default function DestinationDetailPage() {
         <RelatedArticles destinationId={dest.id} destinationName={dest.name} />
 
         {/* Smart Related Destinations */}
-        <SmartRelated currentDest={dest} />
+        <section id="related-destinations">
+          <SmartRelated currentDest={dest} />
+        </section>
       </div>
     </SiteLayout>
+  );
+}
+
+function SuitabilityPanel({
+  destName,
+  locale,
+  profile,
+  activeView,
+  onChange,
+}: {
+  destName: string;
+  locale: "ar" | "en";
+  profile: DestinationUxProfile;
+  activeView: SuitabilityView;
+  onChange: (view: SuitabilityView) => void;
+}) {
+  const views: {
+    key: SuitabilityView;
+    label: string;
+    eyebrow: string;
+    title: string;
+    items: LocalText[];
+  }[] = [
+    {
+      key: "fit",
+      label: locale === "en" ? "Fits" : "مناسب",
+      eyebrow: locale === "en" ? "Green signals" : "إشارات خضراء",
+      title:
+        locale === "en"
+          ? `Choose ${destName} if...`
+          : `اختار ${destName} لو...`,
+      items: profile.goodFor,
+    },
+    {
+      key: "avoid",
+      label: locale === "en" ? "Careful" : "انتبه",
+      eyebrow: locale === "en" ? "Before deciding" : "قبل القرار",
+      title:
+        locale === "en"
+          ? "Maybe pause if..."
+          : "ممكن توقف لحظة لو...",
+      items: profile.notFor,
+    },
+    {
+      key: "prepare",
+      label: locale === "en" ? "Prepare" : "استعد",
+      eyebrow: locale === "en" ? "Your checklist" : "قائمة التجهيز",
+      title:
+        locale === "en"
+          ? "Check these first"
+          : "اتأكد من دول الأول",
+      items: profile.preparation,
+    },
+  ];
+  const current = views.find((view) => view.key === activeView) ?? views[0];
+  const meters = [
+    {
+      label: locale === "en" ? "Clarity" : "وضوح القرار",
+      value: activeView === "fit" ? 88 : activeView === "prepare" ? 74 : 58,
+    },
+    {
+      label: locale === "en" ? "Preparation" : "الاستعداد",
+      value: activeView === "prepare" ? 92 : activeView === "avoid" ? 68 : 76,
+    },
+    {
+      label: locale === "en" ? "Comfort" : "الراحة",
+      value: activeView === "avoid" ? 52 : 82,
+    },
+  ];
+
+  return (
+    <div className="overflow-hidden rounded-[2rem] border border-white/12 bg-[#0c1724] shadow-[0_30px_100px_rgba(0,0,0,0.35)]">
+      <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="border-b border-white/10 bg-[#101d2c] p-5 lg:border-b-0 lg:border-l">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.25em] text-[#91b149]">
+            {locale === "en" ? "Suitability Lab" : "مختبر الملاءمة"}
+          </p>
+          <h2
+            className="text-3xl font-black leading-tight text-white md:text-4xl"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {locale === "en"
+              ? "Make the decision feel obvious"
+              : "خلّي القرار واضح من أول دقيقة"}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-white/55">
+            {pickText(profile.decision, locale)}
+          </p>
+
+          <div className="mt-6 grid grid-cols-3 gap-2 rounded-2xl bg-[#07111a] p-1.5">
+            {views.map((view) => (
+              <button
+                key={view.key}
+                type="button"
+                onClick={() => onChange(view.key)}
+                className={`h-11 rounded-xl text-sm font-black transition-all ${
+                  activeView === view.key
+                    ? "bg-[#91b149] text-[#07111a]"
+                    : "text-white/55 hover:bg-white/8 hover:text-white"
+                }`}
+              >
+                {view.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 space-y-4">
+            {meters.map((meter) => (
+              <div key={meter.label}>
+                <div className="mb-2 flex items-center justify-between text-xs font-bold text-white/55">
+                  <span>{meter.label}</span>
+                  <span>{meter.value}%</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-l from-[#91b149] to-[#1d5770]"
+                    style={{ width: `${meter.value}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="p-5 md:p-7">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#91b149]">
+            {current.eyebrow}
+          </p>
+          <h3
+            className="mt-2 text-2xl font-black text-white md:text-3xl"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {current.title}
+          </h3>
+          <div className="mt-6 grid gap-3">
+            {current.items.map((item, index) => (
+              <div
+                key={pickText(item, locale)}
+                className="group flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition-all hover:border-[#91b149]/50 hover:bg-white/[0.09]"
+              >
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[#91b149] text-sm font-black text-[#07111a]">
+                  {index + 1}
+                </span>
+                <p className="text-sm font-bold leading-relaxed text-white/82">
+                  {pickText(item, locale)}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 rounded-2xl border border-[#d98b2b]/30 bg-[#d98b2b]/10 p-4">
+            <p className="text-sm font-bold leading-relaxed text-[#ffd9aa]">
+              {pickText(profile.caution, locale)}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DecisionList({
+  title,
+  items,
+  locale,
+  tone,
+}: {
+  title: string;
+  items: LocalText[];
+  locale: "ar" | "en";
+  tone: "positive" | "caution";
+}) {
+  const positive = tone === "positive";
+
+  return (
+    <div className="rounded-2xl border border-[#d0dde4] bg-white p-4 shadow-sm dark:border-[#1e3a5f] dark:bg-[#162033]">
+      <h3
+        className={`mb-3 text-base font-black ${
+          positive ? "text-[#6a8435]" : "text-[#b45309]"
+        }`}
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        {title}
+      </h3>
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li
+            key={pickText(item, locale)}
+            className="flex gap-2 text-sm leading-relaxed text-[#12394d] dark:text-white/80"
+          >
+            <span
+              className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-black text-white ${
+                positive ? "bg-[#91b149]" : "bg-[#d98b2b]"
+              }`}
+            >
+              {positive ? "✓" : "!"}
+            </span>
+            <span>{pickText(item, locale)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function JourneyCard({
+  index,
+  step,
+  locale,
+  onTab,
+}: {
+  index: number;
+  step: JourneyStep;
+  locale: "ar" | "en";
+  onTab: (tab: string) => void;
+}) {
+  const content = (
+    <>
+      <div className="mb-5 flex items-center justify-between">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#91b149] text-base font-black text-[#07111a] shadow-[0_0_30px_rgba(145,177,73,0.28)]">
+          {index + 1}
+        </span>
+        <span className="h-px flex-1 bg-gradient-to-l from-[#91b149]/50 to-transparent" />
+      </div>
+      <h3
+        className="mb-2 text-xl font-black text-white"
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        {pickText(step.title, locale)}
+      </h3>
+      <p className="text-sm leading-relaxed text-white/58">
+        {pickText(step.body, locale)}
+      </p>
+      <span className="mt-5 inline-flex text-sm font-black text-[#91b149]">
+        {locale === "en" ? "Open" : "افتح"}
+      </span>
+    </>
+  );
+
+  const className =
+    "relative z-10 block h-full rounded-[1.5rem] border border-white/10 bg-[#0c1724] p-5 text-start no-underline shadow-[0_20px_70px_rgba(0,0,0,0.22)] transition-all hover:-translate-y-1 hover:border-[#91b149]/55 hover:bg-[#101d2c]";
+
+  if (step.tab) {
+    return (
+      <button type="button" onClick={() => onTab(step.tab!)} className={className}>
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <Link href={step.href ?? "#overview"} className={className}>
+      {content}
+    </Link>
   );
 }

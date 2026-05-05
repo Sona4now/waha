@@ -67,19 +67,14 @@ export default function Navbar() {
             className="h-[44px] w-[44px] md:h-[50px] md:w-[50px] object-contain"
             priority
           />
-          <div className="text-[1.4rem] md:text-[1.6rem] font-black leading-none font-display whitespace-nowrap">
-            {locale === "en" ? (
-              <>
-                <span className="text-[#1d5770] dark:text-[#4a9dc0]">WA</span>
-                <span className="text-[#91b149]">HA</span>
-              </>
-            ) : (
-              <>
-                <span className="text-[#1d5770] dark:text-[#4a9dc0]">وا</span>
-                <span className="text-[#91b149]">حة</span>
-              </>
-            )}
-          </div>
+          <Image
+            src="/waha-wordmark.png"
+            alt={locale === "en" ? "Waaha wordmark" : "شعار واحة المكتوب"}
+            width={140}
+            height={75}
+            className="h-[34px] w-auto md:h-[38px] object-contain"
+            priority
+          />
         </Link>
 
         {/* Desktop Links — flex-1 + min-w-0 lets the row shrink instead of

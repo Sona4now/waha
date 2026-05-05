@@ -22,16 +22,15 @@ interface SavedProfile {
 }
 
 /**
- * Per-destination lead capture form.
+ * Per-destination guidance request form.
  *
  * Posts nothing to a backend (we don't have one) — instead it composes a
  * structured WhatsApp message and opens wa.me with it pre-filled. The
  * operator on the other end gets the user's name, phone, dates, and
- * party size in one message and can follow up directly.
+ * party size in one message and can share awareness-focused guidance.
  *
- * This is the single highest-conversion CTA on the site for the Egyptian
- * market: WhatsApp is universal, and skipping the backend means there's
- * nothing to break, no email deliverability issues, no spam filters.
+ * WhatsApp is universal in the Egyptian market, and skipping the backend
+ * keeps the flow simple. Waha does not organize or book trips.
  */
 export default function LeadCaptureForm({
   destinationId,
@@ -65,14 +64,14 @@ export default function LeadCaptureForm({
           const labelByTier: Record<string, string> =
             locale === "en"
               ? {
-                  basic: "Interested in the basic package",
-                  standard: "Interested in the recommended package",
-                  premium: "Interested in the premium package",
+                  basic: "Interested in the short example plan",
+                  standard: "Interested in the recommended example plan",
+                  premium: "Interested in the extended example plan",
                 }
               : {
-                  basic: "مهتم بالباقة الأساسية",
-                  standard: "مهتم بالباقة الموصى بها",
-                  premium: "مهتم بالباقة المتكاملة",
+                  basic: "مهتم بالنموذج المختصر",
+                  standard: "مهتم بالنموذج الموصى به",
+                  premium: "مهتم بالنموذج الممتد",
                 };
           if (labelByTier[tier]) setNotes(labelByTier[tier]);
           sessionStorage.removeItem(TIER_KEY);
@@ -99,7 +98,7 @@ export default function LeadCaptureForm({
     const body = (
       locale === "en"
         ? [
-            `Quote request — ${destinationName}`,
+            `Guidance request — ${destinationName}`,
             "",
             `Name: ${name.trim()}`,
             `Phone: ${phone.trim()}`,
@@ -110,7 +109,7 @@ export default function LeadCaptureForm({
             `(Sent from /destination/${destinationId})`,
           ]
         : [
-            `طلب عرض سعر — ${destinationName}`,
+            `طلب معلومات إرشادية — ${destinationName}`,
             "",
             `الاسم: ${name.trim()}`,
             `الموبايل: ${phone.trim()}`,
@@ -194,7 +193,7 @@ export default function LeadCaptureForm({
             <div className="flex items-center gap-2 mb-2">
               <span className="inline-block w-1 h-5 bg-[#91b149] rounded-full" />
               <h3 className="text-xs font-bold text-[#91b149] uppercase tracking-wider">
-                {locale === "en" ? "Book your trip" : "احجز رحلتك"}
+                {locale === "en" ? "Ask about this destination" : "اسأل عن الوجهة"}
               </h3>
             </div>
             <h2 className="font-display text-2xl md:text-3xl font-black mb-2 leading-tight">

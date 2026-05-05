@@ -35,8 +35,8 @@ export async function generateMetadata({
   const treatments =
     dest.treatments?.slice(0, 3).join(isEn ? ", " : "، ") ?? "";
   const description = isEn
-    ? `${dest.description} Natural therapy with ${treatments}. Therapeutic tourism in ${dest.name} — transparent pricing, WhatsApp booking.`
-    : `${dest.description} علاج طبيعي بـ${treatments}. السياحة الاستشفائية في ${dest.name} — أسعار شفافة، حجز عبر واتساب.`;
+    ? `${dest.description} Natural wellness context with ${treatments}. Learn about therapeutic tourism in ${dest.name} with Waha's awareness-focused guide.`
+    : `${dest.description} سياق استشفائي طبيعي مرتبط بـ${treatments}. تعرّف على السياحة الاستشفائية في ${dest.name} من خلال دليل واحة التوعوي.`;
 
   const title = isEn
     ? `Therapeutic tourism in ${dest.name} — ${dest.name} healing | Waaha`

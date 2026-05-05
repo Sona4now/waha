@@ -22,6 +22,7 @@
     "destinations": "Places",
     "tours": "Tours",
     "map": "Map",
+    "videos": "Videos",
     "blog": "Blog",
     "therapyRoom": "Therapy",
     "calendar": "Calendar",
@@ -36,7 +37,7 @@
     "badge": "Natural Eco-tourism",
     "title": "Wellness Tourism in Egypt",
     "subtitle": "Discover your healing journey in the heart of nature",
-    "tagline": "Waha helps you find your natural healing destination in Egypt — Safaga (psoriasis & rheumatism), Siwa (sulfuric springs), Sinai (mountains & asthma), Fayoum, and the Western Oases. Transparent pricing, easy WhatsApp booking.",
+    "tagline": "Waha helps you learn about natural healing destinations in Egypt — Safaga, Siwa, Sinai, Fayoum, and the Western Oases. Awareness content and guidance only; we do not organize or book trips.",
     "ctaStart": "Start Your Journey",
     "ctaExplore": "Explore Destinations",
     "ctaAskAI": "Ask the AI Assistant",
@@ -74,19 +75,19 @@
     "closeLabel": "Close"
   },
   "lead": {
-    "title": "Request a quote",
-    "subtitle": "Fill in your details and our team will contact you on WhatsApp within two hours with a detailed quote and a suggested programme.",
+    "title": "Ask for guidance",
+    "subtitle": "Fill in your details and our team can guide you on WhatsApp with awareness-focused information about the destination. Waha does not organize or book trips.",
     "name": "Name",
     "phone": "Phone",
     "dates": "Preferred dates (optional)",
     "people": "Group size",
     "notes": "Notes (optional)",
-    "send": "Send via WhatsApp",
+    "send": "Ask on WhatsApp",
     "sending": "Sending...",
     "successTitle": "Request sent ✨",
-    "successBody": "Our team will reach out on WhatsApp within two hours.",
+    "successBody": "Your message is ready on WhatsApp, and our team can help with guidance.",
     "directLine": "Need an immediate answer? Call",
-    "noFee": "No booking fee · Sent directly to your WhatsApp",
+    "noFee": "Free guidance · Waha is not a booking agency",
     "namePlaceholder": "e.g. Ahmed Mohamed",
     "phonePlaceholder": "01012345678",
     "datesPlaceholder": "e.g. November 2026",
@@ -184,7 +185,7 @@
     "testimonials": "What previous visitors said",
     "relatedArticles": "Articles about Wellness Tourism in {name}",
     "relatedDestinations": "Other healing destinations",
-    "stickyBookNow": "Book now",
+    "stickyBookNow": "Ask about it",
     "stickyExplore": "Explore"
   },
   "packages": {
@@ -201,7 +202,7 @@
     "notIncluded": "Not included",
     "viewDetails": "View full details ←",
     "hideDetails": "Hide details",
-    "bookNow": "Book now ←"
+    "bookNow": "Ask for details ←"
   },
   "chapterNav": {
     "ariaLabel": "Journey chapters",
@@ -261,7 +262,7 @@
       "continueBtn": "Continue",
       "readBtn": "Read"
     },
-    "relatedDestinationsTitle": "✦ Book the wellness tourism mentioned in this article",
+    "relatedDestinationsTitle": "✦ Learn about the destinations mentioned in this article",
     "alsoRead": "Also read",
     "back": "Back to all articles"
   },

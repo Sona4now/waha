@@ -56,7 +56,7 @@ export const VIDEOS: Video[] = [
     description: "نظرة شاملة على مفهوم السياحة البيئية الاستشفائية وأهميتها لصحة الإنسان وارتباطها بالطبيعة.",
     descriptionEn: "A comprehensive look at eco-healing tourism, its importance for human health, and its connection to nature.",
     category: "documentary",
-    bunnyId: "",
+    bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
     featured: true,
   },

@@ -564,7 +564,7 @@ export default function AboutPage() {
                 </div>
               </a>
               <a
-                href="tel:+201015871193"
+                href="tel:+201015586408"
                 dir="ltr"
                 className="group bg-white/[0.06] backdrop-blur-sm border border-white/10 rounded-xl px-5 py-4 hover:bg-white/[0.12] transition-all flex items-center gap-3 no-underline"
               >

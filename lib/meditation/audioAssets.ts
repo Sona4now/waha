@@ -2,72 +2,102 @@
  * Audio asset registry for the meditation room.
  *
  * All VO clips, ambient tracks, and chimes are listed here with their
- * file paths under /public/meditation/.  When a file doesn't exist yet,
+ * file paths under /public/meditation/. When a file doesn't exist yet,
  * the app gracefully falls back to Web Speech narration for VO and to
  * silence for ambient — so the product keeps working while the user
  * produces recordings.
  *
- * Once the user drops the real MP3 files into /public/meditation/{vo,ambient,chimes},
+ * Once the user drops the real MP3 files into:
+ *   /public/meditation/vo/{ar,en}/<clip-id>.mp3
+ *   /public/meditation/ambient/ambient__<env>.mp3
+ *   /public/meditation/chimes/chime__<key>.mp3
  * the app uses them automatically — no code changes needed.
+ *
+ * Bilingual: VO clips are stored under per-locale subfolders (`vo/ar/`
+ * and `vo/en/`). Ambient and chimes are language-agnostic.
  */
 
 /** Root path for all meditation audio assets served from /public */
 const MEDITATION_ROOT = "/meditation";
 
+import type { Locale } from "@/lib/i18n";
+
 /* ─────────────────────────────────────────────────────────
    Signature clips — reused across every session
+   Each clip has both AR and EN spoken text (used both as the
+   Web Speech fallback and as documentation for the recording
+   script). Real MP3 files live under /vo/{locale}/<id>.mp3.
    ───────────────────────────────────────────────────────── */
 
-export const SIGNATURE_CLIPS = {
+export interface SignatureClip {
+  id: string;
+  /** Spoken text per locale — used by Web Speech when no MP3 is found. */
+  text: { ar: string; en: string };
+  /** Approximate spoken duration in seconds (for scheduling). */
+  estimatedDuration: number;
+}
+
+export const SIGNATURE_CLIPS: Record<string, SignatureClip> = {
   welcome: {
     id: "signature__welcome",
-    url: `${MEDITATION_ROOT}/vo/signature__welcome.mp3`,
-    fallbackText: "أهلاً بيك. إنت في واحة دلوقتي. خد نفس. اللحظة دي ليك.",
+    text: {
+      ar: "أهلاً بيك. إنت في واحة دلوقتي. خد نفس. اللحظة دي ليك.",
+      en: "Welcome. You're at Waaha now. Take a breath. This moment is yours.",
+    },
     estimatedDuration: 14,
   },
   breatheIn: {
     id: "signature__breathe-in",
-    url: `${MEDITATION_ROOT}/vo/signature__breathe-in.mp3`,
-    fallbackText: "شهيق",
+    text: { ar: "شهيق", en: "Breathe in" },
     estimatedDuration: 3,
   },
   breatheHold: {
     id: "signature__breathe-hold",
-    url: `${MEDITATION_ROOT}/vo/signature__breathe-hold.mp3`,
-    fallbackText: "إمسك",
+    text: { ar: "إمسك", en: "Hold" },
     estimatedDuration: 2,
   },
   breatheOut: {
     id: "signature__breathe-out",
-    url: `${MEDITATION_ROOT}/vo/signature__breathe-out.mp3`,
-    fallbackText: "زفير",
+    text: { ar: "زفير", en: "Breathe out" },
     estimatedDuration: 3,
   },
   closing: {
     id: "signature__closing",
-    url: `${MEDITATION_ROOT}/vo/signature__closing.mp3`,
-    fallbackText:
-      "خلصنا. افتح عينيك لما تكون جاهز. وافتكر... اللحظة دي هتفضل معاك.",
+    text: {
+      ar: "خلصنا. افتح عينيك لما تكون جاهز. وافتكر... اللحظة دي هتفضل معاك.",
+      en: "We're done. Open your eyes when you're ready. And remember… this moment stays with you.",
+    },
     estimatedDuration: 10,
   },
   thankYou: {
     id: "signature__thank-you",
-    url: `${MEDITATION_ROOT}/vo/signature__thank-you.mp3`,
-    fallbackText: "شكراً إنك أخدت من يومك الوقت ده. جسمك هيشكرك.",
+    text: {
+      ar: "شكراً إنك أخدت من يومك الوقت ده. جسمك هيشكرك.",
+      en: "Thank you for giving yourself this time. Your body will thank you.",
+    },
     estimatedDuration: 6,
   },
-} as const;
+};
+
+/** Build the URL for a signature clip in the given locale.
+ *  Maps to /public/meditation/vo/<locale>/<id>.mp3 */
+export function signatureClipUrl(
+  key: keyof typeof SIGNATURE_CLIPS,
+  locale: Locale,
+): string {
+  const clip = SIGNATURE_CLIPS[key];
+  return `${MEDITATION_ROOT}/vo/${locale}/${clip.id}.mp3`;
+}
 
 /* ─────────────────────────────────────────────────────────
    Ambient tracks — long loopable environmental audio
+   (no locale — music is universal)
    ───────────────────────────────────────────────────────── */
 
 export const AMBIENT_TRACKS = {
   sea: {
     id: "ambient__sea",
     url: `${MEDITATION_ROOT}/ambient/ambient__sea__loop.mp3`,
-    // Temporary CDN-hosted preview while the user sources the real track.
-    // Remove the fallback line once ambient__sea__loop.mp3 is added.
     fallbackUrl:
       "https://cdn.freesound.org/previews/527/527415_2485975-lq.mp3",
     loop: true,
@@ -106,6 +136,7 @@ export type AmbientKey = keyof typeof AMBIENT_TRACKS;
 
 /* ─────────────────────────────────────────────────────────
    Chimes — short bells/bowls played at transitions
+   (no locale — sound is universal)
    ───────────────────────────────────────────────────────── */
 
 export const CHIMES = {
@@ -145,7 +176,6 @@ export async function isAudioAvailable(url: string): Promise<boolean> {
   if (typeof window === "undefined") return false;
   if (AVAILABILITY_CACHE.has(url)) return AVAILABILITY_CACHE.get(url)!;
 
-  // Cheap cache key per URL
   const storageKey = `waaha_audio_avail_${url}`;
   try {
     const cached = sessionStorage.getItem(storageKey);

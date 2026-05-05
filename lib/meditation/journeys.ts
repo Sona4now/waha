@@ -14,12 +14,15 @@ export interface JourneyDay {
   sessionId: string;
   /** A short teaser shown on the journey card for that day */
   teaser: string;
+  teaserEn?: string;
 }
 
 export interface Journey {
   id: string;
   name: string;
+  nameEn?: string;
   subtitle: string;
+  subtitleEn?: string;
   icon: string;
   /** Accent color for the journey card */
   color: string;
@@ -29,6 +32,7 @@ export interface Journey {
   coverVideo?: string;
   coverImage: string;
   description: string;
+  descriptionEn?: string;
   days: JourneyDay[];
 }
 
@@ -40,7 +44,9 @@ export const JOURNEYS: Journey[] = [
   {
     id: "red-sea-7",
     name: "7 أيام مع البحر الأحمر",
+    nameEn: "7 Days with the Red Sea",
     subtitle: "برنامج للمبتدئين — أسبوع كامل",
+    subtitleEn: "Beginner program — one full week",
     icon: "🌊",
     color: "#3aa0c7",
     gradient: "from-[#1d5770] via-[#2d7d94] to-[#0c4a6e]",
@@ -48,20 +54,24 @@ export const JOURNEYS: Journey[] = [
       "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
     description:
       "كل يوم 5-12 دقيقة. هنبدأ بسيط وهنكبّر ببطء. نهاية الأسبوع هتحس بتغيير حقيقي.",
+    descriptionEn:
+      "5-12 minutes a day. We start simple and build slowly. By the end of the week, you should feel a real shift.",
     days: [
-      { day: 1, sessionId: "quick-calm", teaser: "أول لقاء مع نفسك" },
-      { day: 2, sessionId: "gratitude", teaser: "الشكر بيفتح اليوم" },
-      { day: 3, sessionId: "box-focus", teaser: "تركيز المربع" },
-      { day: 4, sessionId: "body-scan", teaser: "جسمك بيحكي" },
-      { day: 5, sessionId: "beach-visualization", teaser: "رحلة لسفاجا" },
-      { day: 6, sessionId: "anxiety-release", teaser: "قول للقلق إنك آمن" },
-      { day: 7, sessionId: "deep-relax", teaser: "احتفال — نص ساعة ليك" },
+      { day: 1, sessionId: "quick-calm", teaser: "أول لقاء مع نفسك", teaserEn: "First meeting with yourself" },
+      { day: 2, sessionId: "gratitude", teaser: "الشكر بيفتح اليوم", teaserEn: "Gratitude opens the day" },
+      { day: 3, sessionId: "box-focus", teaser: "تركيز المربع", teaserEn: "Box focus" },
+      { day: 4, sessionId: "body-scan", teaser: "جسمك بيحكي", teaserEn: "Your body speaks" },
+      { day: 5, sessionId: "beach-visualization", teaser: "رحلة لسفاجا", teaserEn: "A journey to Safaga" },
+      { day: 6, sessionId: "anxiety-release", teaser: "قول للقلق إنك آمن", teaserEn: "Tell anxiety you are safe" },
+      { day: 7, sessionId: "deep-relax", teaser: "احتفال — نص ساعة ليك", teaserEn: "Celebration — half an hour for you" },
     ],
   },
   {
     id: "siwa-calm-5",
     name: "5 ليالي في سيوة",
+    nameEn: "5 Nights in Siwa",
     subtitle: "للقلق والتوتر المزمن",
+    subtitleEn: "For chronic anxiety and stress",
     icon: "🏜️",
     color: "#d97706",
     gradient: "from-[#78350f] via-[#92400e] to-[#451a03]",
@@ -69,18 +79,22 @@ export const JOURNEYS: Journey[] = [
       "https://images.unsplash.com/photo-1533158307587-828f0a4ef4a8?w=1200&q=80",
     description:
       "خمس ليالي مع صمت الصحراء. كل جلسة أعمق من اللي قبلها.",
+    descriptionEn:
+      "Five nights with desert silence. Each session goes deeper than the one before.",
     days: [
-      { day: 1, sessionId: "quick-calm", teaser: "التحضير" },
-      { day: 2, sessionId: "anxiety-release", teaser: "إطلاق التوتر" },
-      { day: 3, sessionId: "body-scan", teaser: "Body scan طويل" },
-      { day: 4, sessionId: "desert-silence", teaser: "صمت عميق" },
-      { day: 5, sessionId: "desert-silence", teaser: "مرة كمان — أعمق" },
+      { day: 1, sessionId: "quick-calm", teaser: "التحضير", teaserEn: "Preparation" },
+      { day: 2, sessionId: "anxiety-release", teaser: "إطلاق التوتر", teaserEn: "Release tension" },
+      { day: 3, sessionId: "body-scan", teaser: "Body scan طويل", teaserEn: "Long body scan" },
+      { day: 4, sessionId: "desert-silence", teaser: "صمت عميق", teaserEn: "Deep silence" },
+      { day: 5, sessionId: "desert-silence", teaser: "مرة كمان — أعمق", teaserEn: "Again — deeper" },
     ],
   },
   {
     id: "sleep-14",
     name: "14 ليلة للنوم الهادي",
+    nameEn: "14 Nights of Calm Sleep",
     subtitle: "للأرق المزمن",
+    subtitleEn: "For chronic insomnia",
     icon: "🌙",
     color: "#6366f1",
     gradient: "from-[#312e81] via-[#1e1b4b] to-[#0a0f2b]",
@@ -88,24 +102,40 @@ export const JOURNEYS: Journey[] = [
       "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200&q=80",
     description:
       "أسبوعين كاملة. 10 دقايق قبل النوم كل ليلة. جسمك هيتعلّم يخلد للنوم تلقائياً.",
+    descriptionEn:
+      "Two full weeks. Ten minutes before sleep each night. Your body learns how to settle automatically.",
     days: [
-      { day: 1, sessionId: "quick-calm", teaser: "تمهيد" },
-      { day: 2, sessionId: "sleep-478", teaser: "تقنية 4-7-8" },
-      { day: 3, sessionId: "sleep-478", teaser: "تعميق" },
-      { day: 4, sessionId: "body-scan", teaser: "مسح الجسم" },
-      { day: 5, sessionId: "sleep-478", teaser: "4-7-8 مرة تالتة" },
-      { day: 6, sessionId: "beach-visualization", teaser: "شاطئ هادي" },
-      { day: 7, sessionId: "sleep-478", teaser: "نهاية الأسبوع" },
-      { day: 8, sessionId: "body-scan", teaser: "Body scan ليلي" },
-      { day: 9, sessionId: "sleep-478", teaser: "4-7-8 مستمر" },
-      { day: 10, sessionId: "desert-silence", teaser: "صمت عميق" },
-      { day: 11, sessionId: "sleep-478", teaser: "استمرار" },
-      { day: 12, sessionId: "body-scan", teaser: "مسح عميق" },
-      { day: 13, sessionId: "sleep-478", teaser: "قبل الأخير" },
-      { day: 14, sessionId: "deep-relax", teaser: "ختام — استرخاء كامل" },
+      { day: 1, sessionId: "quick-calm", teaser: "تمهيد", teaserEn: "Warm-up" },
+      { day: 2, sessionId: "sleep-478", teaser: "تقنية 4-7-8", teaserEn: "The 4-7-8 technique" },
+      { day: 3, sessionId: "sleep-478", teaser: "تعميق", teaserEn: "Deepening" },
+      { day: 4, sessionId: "body-scan", teaser: "مسح الجسم", teaserEn: "Body scan" },
+      { day: 5, sessionId: "sleep-478", teaser: "4-7-8 مرة تالتة", teaserEn: "4-7-8, third time" },
+      { day: 6, sessionId: "beach-visualization", teaser: "شاطئ هادي", teaserEn: "A quiet beach" },
+      { day: 7, sessionId: "sleep-478", teaser: "نهاية الأسبوع", teaserEn: "End of week" },
+      { day: 8, sessionId: "body-scan", teaser: "Body scan ليلي", teaserEn: "Night body scan" },
+      { day: 9, sessionId: "sleep-478", teaser: "4-7-8 مستمر", teaserEn: "Continuing 4-7-8" },
+      { day: 10, sessionId: "desert-silence", teaser: "صمت عميق", teaserEn: "Deep silence" },
+      { day: 11, sessionId: "sleep-478", teaser: "استمرار", teaserEn: "Continue" },
+      { day: 12, sessionId: "body-scan", teaser: "مسح عميق", teaserEn: "Deep scan" },
+      { day: 13, sessionId: "sleep-478", teaser: "قبل الأخير", teaserEn: "Almost there" },
+      { day: 14, sessionId: "deep-relax", teaser: "ختام — استرخاء كامل", teaserEn: "Closing — full relaxation" },
     ],
   },
 ];
+
+export function localizeJourney(journey: Journey, locale: "ar" | "en"): Journey {
+  if (locale !== "en") return journey;
+  return {
+    ...journey,
+    name: journey.nameEn ?? journey.name,
+    subtitle: journey.subtitleEn ?? journey.subtitle,
+    description: journey.descriptionEn ?? journey.description,
+    days: journey.days.map((day) => ({
+      ...day,
+      teaser: day.teaserEn ?? day.teaser,
+    })),
+  };
+}
 
 export function getJourney(id: string): Journey | null {
   return JOURNEYS.find((j) => j.id === id) ?? null;

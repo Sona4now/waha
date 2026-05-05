@@ -38,7 +38,7 @@ function buildContextualMessage(path: string): string {
   const destMatch = path.match(/^\/destination\/([\w-]+)/);
   if (destMatch) {
     const name = DESTINATION_NAMES[destMatch[1]] || destMatch[1];
-    return `أهلاً، أنا على صفحة ${name} وعايز أعرف الباقات وأحجز رحلتي.`;
+    return `أهلاً، أنا على صفحة ${name} وعايز أعرف معلومات أكتر عن الوجهة وهل ممكن تناسب احتياجي.`;
   }
   // /blog/some-slug → "قريت مقالكم"
   if (path.startsWith("/blog/")) {
@@ -46,7 +46,7 @@ function buildContextualMessage(path: string): string {
   }
   // /tours → ".. شفت جولات الـ 360"
   if (path.startsWith("/tours")) {
-    return "أهلاً، شفت جولات 360° على موقعكم وعايز أحجز زيارة فعلية.";
+    return "أهلاً، شفت جولات 360° على موقعكم وعايز أعرف معلومات أكتر عن المكان.";
   }
   // /destinations
   if (path.startsWith("/destinations")) {
@@ -54,7 +54,7 @@ function buildContextualMessage(path: string): string {
   }
   // /calendar
   if (path.startsWith("/calendar")) {
-    return "أهلاً، بشوف التقويم وعايز أحجز رحلة في الموسم القادم.";
+    return "أهلاً، بشوف التقويم وعايز أعرف أنسب موسم للزيارة.";
   }
   // Generic
   return "أهلاً، عايز أعرف أكتر عن السياحة الاستشفائية في مصر.";
@@ -64,19 +64,19 @@ function buildContextualMessageEn(path: string): string {
   const destMatch = path.match(/^\/destination\/([\w-]+)/);
   if (destMatch) {
     const name = DESTINATION_NAMES_EN[destMatch[1]] || destMatch[1];
-    return `Hi, I'm on the ${name} page and would like to learn about packages and book a trip.`;
+    return `Hi, I'm on the ${name} page and would like to learn more about the destination and whether it may fit my needs.`;
   }
   if (path.startsWith("/blog/")) {
     return "Hi, I just read one of your blog posts and would like to ask about wellness tourism in Egypt.";
   }
   if (path.startsWith("/tours")) {
-    return "Hi, I checked the 360° virtual tours on your site and would like to book a real visit.";
+    return "Hi, I checked the 360° virtual tours and would like to learn more about the place.";
   }
   if (path.startsWith("/destinations")) {
     return "Hi, I'm browsing the destinations and would like advice on which is best for my case.";
   }
   if (path.startsWith("/calendar")) {
-    return "Hi, I'm looking at the calendar and want to book a trip for the upcoming season.";
+    return "Hi, I'm looking at the calendar and would like to understand the best season to visit.";
   }
   return "Hi, I'd like to know more about wellness tourism in Egypt.";
 }

@@ -59,24 +59,24 @@ export async function generateMetadata(): Promise<Metadata> {
   const isEn = locale === "en";
 
   const title = isEn
-    ? "Therapeutic tourism in Egypt | Waaha — Book your healing trip"
-    : "السياحة الاستشفائية في مصر | واحة — احجز رحلتك العلاجية";
+    ? "Therapeutic tourism in Egypt | Waaha — Learn where nature can help"
+    : "السياحة الاستشفائية في مصر | واحة — دليلك للتعرّف على وجهات الاستشفاء";
 
   const description = isEn
-    ? "Therapeutic tourism in Egypt — Waaha is a platform for booking natural-therapy trips in Safaga, Siwa, Sinai, Fayoum, and the oases. Sulphur water, black sand, and climate therapy with curated packages and transparent prices."
-    : "السياحة الاستشفائية في مصر — منصة واحة لحجز رحلات العلاج الطبيعي في سفاجا، سيوة، سيناء، الفيوم، والواحات. علاج بالمياه الكبريتية، الرمال السوداء، والعلاج بالمناخ مع باقات مدروسة وأسعار شفافة.";
+    ? "Therapeutic tourism in Egypt — Waaha is an awareness platform that helps people learn about natural healing destinations such as Safaga, Siwa, Sinai, Fayoum, and the oases. We provide educational guidance, not trip booking."
+    : "السياحة الاستشفائية في مصر — واحة منصة توعوية تساعد الناس تتعرّف على وجهات الاستشفاء من الطبيعة مثل سفاجا، سيوة، سيناء، الفيوم، والواحات. نقدّم معلومات وإرشاد، ولا ننظم أو نحجز رحلات.";
 
   const ogTitle = isEn
     ? "Therapeutic tourism in Egypt | Waaha"
     : "السياحة الاستشفائية في مصر | واحة";
 
   const ogDescription = isEn
-    ? "Book your therapeutic trip in Egypt — Safaga (psoriasis & rheumatism), Siwa (sulphur water), Sinai (mountains & asthma), Fayoum (relaxation). Transparent pricing and WhatsApp booking."
-    : "احجز رحلتك العلاجية في مصر — سفاجا (الصدفية والروماتيزم)، سيوة (المياه الكبريتية)، سيناء (الجبال والربو)، الفيوم (الاسترخاء). أسعار شفافة وحجز عبر واتساب.";
+    ? "Learn about Egypt's natural healing destinations — Safaga, Siwa, Sinai, Fayoum, and more. Waaha helps you compare places and understand what may fit your needs."
+    : "تعرّف على وجهات الاستشفاء من الطبيعة في مصر — سفاجا، سيوة، سيناء، الفيوم وغيرها. واحة تساعدك تقارن وتفهم الأنسب لاحتياجك.";
 
   const twitterDescription = isEn
-    ? "Book your natural-therapy trip in Egypt — transparent pricing and WhatsApp booking in 30 seconds."
-    : "احجز رحلتك العلاجية الطبيعية في مصر — أسعار شفافة وحجز عبر واتساب في 30 ثانية.";
+    ? "Discover Egypt's natural healing destinations with awareness-focused guidance from Waaha."
+    : "اكتشف وجهات الاستشفاء من الطبيعة في مصر بمحتوى توعوي وإرشادي من واحة.";
 
   const ogAlt = isEn
     ? "Therapeutic tourism in Egypt — Waaha"

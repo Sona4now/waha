@@ -21,8 +21,8 @@ export const DEFAULT_OG_IMAGE =
  *
  * Phone format: E.164 without + or spaces — required by wa.me URLs.
  */
-export const CONTACT_PHONE_INTL = "201015871193";
-export const CONTACT_PHONE_DISPLAY = "+20 101 587 1193";
+export const CONTACT_PHONE_INTL = "201015586408";
+export const CONTACT_PHONE_DISPLAY = "01015586408";
 export const CONTACT_EMAIL = "info@wahaeg.com";
 
 /**
