@@ -46,6 +46,13 @@ export interface Video {
 /** Your bunny.net Library ID — set in .env.local as NEXT_PUBLIC_BUNNY_LIBRARY_ID */
 const LIB = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID ?? "653146";
 
+const THUMB_SIWA    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813873/siwa_oasis_uit0zr.png";
+const THUMB_SAFAGA  = "https://res.cloudinary.com/dzfcvki9z/image/upload/c_fill,w_800,h_600,q_90,f_auto/v1777479624/Screenshot_2026-04-29_at_7.20.12_PM_rxrpej.png";
+const THUMB_FAYOUM  = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813831/MAIN_FAYOUM_zainef.png";
+const THUMB_BAHARIYA = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813966/WAHAT_3AM_ish8yv.png";
+const THUMB_DEGLA   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813924/wadi_degla_entrance_oemkl0.png";
+const THUMB_SINAI   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813986/siinai_3am_rkznug.png";
+
 export const VIDEOS: Video[] = [
 
   // ── وثائقيات / تعريف ─────────────────────────────────────────────
@@ -58,6 +65,7 @@ export const VIDEOS: Video[] = [
     category: "documentary",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_BAHARIYA,
     featured: true,
   },
 
@@ -72,6 +80,7 @@ export const VIDEOS: Video[] = [
     destination: "bahariya",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_BAHARIYA,
     featured: true,
   },
   {
@@ -84,6 +93,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
   {
     id: "safaga-video",
@@ -95,6 +105,7 @@ export const VIDEOS: Video[] = [
     destination: "safaga",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SAFAGA,
     featured: true,
   },
   {
@@ -107,6 +118,7 @@ export const VIDEOS: Video[] = [
     destination: "fayoum",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_FAYOUM,
   },
   {
     id: "wadi-degla-video",
@@ -118,6 +130,7 @@ export const VIDEOS: Video[] = [
     destination: "wadi-degla",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_DEGLA,
   },
   {
     id: "shagie-farms-video",
@@ -129,6 +142,7 @@ export const VIDEOS: Video[] = [
     destination: "shagie-farms",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_FAYOUM,
   },
 
   // ── وثائقيات ─────────────────────────────────────────────────────
@@ -142,6 +156,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
     featured: true,
   },
 
@@ -156,6 +171,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
   {
     id: "report-salt-lakes",
@@ -167,6 +183,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
   {
     id: "report-siwa-market",
@@ -178,6 +195,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
   {
     id: "report-amazigh",
@@ -189,6 +207,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
   {
     id: "report-palms",
@@ -200,6 +219,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
   {
     id: "report-prevention",
@@ -210,6 +230,7 @@ export const VIDEOS: Video[] = [
     category: "report",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SINAI,
   },
 
   // ── مقابلات ──────────────────────────────────────────────────────
@@ -223,6 +244,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
   {
     id: "interview-sheikh-dhanain",
@@ -234,6 +256,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA,
   },
 
   // ── عن واحة ──────────────────────────────────────────────────────
@@ -246,6 +269,7 @@ export const VIDEOS: Video[] = [
     category: "about",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_BAHARIYA,
     featured: true,
   },
 
@@ -259,6 +283,7 @@ export const VIDEOS: Video[] = [
     category: "podcast",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SINAI,
     featured: true,
   },
 ];
