@@ -59,13 +59,11 @@ export default function Navbar() {
           href="/home"
           className="flex items-center gap-2 no-underline flex-shrink-0"
         >
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/logo.png"
             alt={locale === "en" ? "Waaha" : "واحة"}
-            width={120}
-            height={90}
-            className="h-[40px] w-auto md:h-[46px] object-contain"
-            priority
+            className="h-[40px] md:h-[46px] w-auto object-contain"
           />
         </Link>
 
