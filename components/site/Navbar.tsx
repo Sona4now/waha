@@ -62,8 +62,14 @@ export default function Navbar() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png"
-            alt={locale === "en" ? "Waaha" : "واحة"}
+            alt=""
             className="h-[40px] md:h-[46px] w-auto object-contain"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778018464/waha_site_fom175.png"
+            alt={locale === "en" ? "Waaha" : "واحة"}
+            className="h-[30px] md:h-[36px] w-auto object-contain"
           />
         </Link>
 
