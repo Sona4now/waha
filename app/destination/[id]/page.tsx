@@ -37,6 +37,8 @@ import {
   TESTIMONIALS_BY_DEST,
   getDestinationRating,
 } from "@/data/testimonials";
+import VideoCard from "@/components/site/VideoCard";
+import { videosByDestination } from "@/data/videos";
 
 type TabDef = { key: string; label: string };
 
@@ -1847,6 +1849,31 @@ export default function DestinationDetailPage() {
             </div>
           </div>
         </section>
+
+        {/* Videos for this destination */}
+        {(() => {
+          const destVideos = videosByDestination(dest.id);
+          if (destVideos.length === 0) return null;
+          return (
+            <section id="videos" className="py-14 bg-[#0a151f]">
+              <div className="max-w-6xl mx-auto px-4">
+                <h2 className="font-display text-2xl md:text-3xl font-black text-white mb-2" dir={locale === "en" ? "ltr" : "rtl"}>
+                  {locale === "en" ? "Videos" : "فيديوهات"}
+                </h2>
+                <p className="text-white/50 text-sm mb-8" dir={locale === "en" ? "ltr" : "rtl"}>
+                  {locale === "en"
+                    ? `Watch videos about ${dest.name}`
+                    : `شاهد فيديوهات عن ${dest.name}`}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {destVideos.map((video) => (
+                    <VideoCard key={video.id} video={video} />
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+        })()}
 
         {/* Testimonials — social proof */}
         <Testimonials destId={dest.id} destName={dest.name} />
