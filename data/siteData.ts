@@ -484,7 +484,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "الكبريت، الملح، الرمال، المناخ — كل عنصر منهم له آلية علمية مثبتة. شرح مبسّط للأبحاث اللي وراء السياحة الاستشفائية.",
     image:
-      "https://images.unsplash.com/photo-1559631526-43bfd2bc2edc?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076073/estshfa2_bl_tbe3a_biew1i.png",
     date: "2026-04-05",
     category: "صحة",
     readTime: 8,
@@ -580,7 +580,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "كبريتية، مالحة، باردة، ساخنة — كل نوع مياه له دور علاجي مختلف تماماً. دليل مبسّط لأنواع المياه وفوائدها.",
     image:
-      "https://images.unsplash.com/photo-1546587348-d12660c30c50?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076085/ra7la_fe_3alm_el_myah_el_3lagya_jyd9qu.png",
     date: "2026-03-28",
     category: "صحة",
     readTime: 6,
@@ -631,7 +631,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "على بعد 4 كم من النيل، مكان كان يوماً ما أحد أهم مقاصد العلاج الطبيعي في العالم — حكاية عيون كبريتية تركيزها 27%.",
     image:
-      "https://images.unsplash.com/photo-1587727108013-6bcb90c2bd87?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076101/7mamat_helwan_vkkgut.png",
     date: "2026-03-22",
     category: "وجهات",
     readTime: 6,
@@ -839,7 +839,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "في واحة سيوة، تتدفق عيون كبريتية ساخنة من باطن الأرض. تعرّف على فوائدها العلاجية وكيف يمكنك الاستفادة منها.",
     image:
-      "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076087/3yon_siwael_kbretya_mqikmr.png",
     date: "2025-03-05",
     category: "وجهات",
     readTime: 6,
@@ -1161,7 +1161,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "تكوينات صخرية مذهلة، عيون حارة طبيعية، وسماء مليانة نجوم بشكل مش هتشوفه في أي حتة تانية. الصحراء البيضاء مش مجرد مكان سياحي — دي تجربة علاجية للعقل والروح.",
     image:
-      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076100/wahat_under_the_stars_blog_bg4ydy.png",
     date: "2026-04-18",
     category: "وجهات",
     readTime: 7,
@@ -1228,7 +1228,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "محمية طبيعية رسمية على أطراف القاهرة بكانيونات جيرية بعمق 50 متر وحفريات بحرية عمرها 60 مليون سنة. أقرب 'هروب' لأي ساكن في القاهرة — ومجاني.",
     image:
-      "https://images.unsplash.com/photo-1547234935-80c7145ec969?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076079/WADI_DEGLAA_nsfyff.png",
     date: "2026-04-15",
     category: "وجهات",
     readTime: 5,
