@@ -94,7 +94,7 @@ export default function GatePage() {
         <div className="flex flex-col items-center gap-6 text-center">
 
           {/* Logo lockup: icon above wordmark */}
-          <div className="flex flex-col items-center gap-0">
+          <div className="flex flex-col items-center gap-4">
             <Image
               src="/logo.png"
               alt={isEn ? "Waaha" : "واحة"}
@@ -106,7 +106,7 @@ export default function GatePage() {
               alt={isEn ? "Waaha" : "واحة"}
               width={160}
               height={64}
-              className="object-contain -mt-6"
+              className="object-contain"
             />
           </div>
 
