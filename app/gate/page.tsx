@@ -106,7 +106,7 @@ export default function GatePage() {
               alt={isEn ? "Waaha" : "واحة"}
               width={160}
               height={64}
-              className="object-contain"
+              className="object-contain -mt-4"
             />
           </div>
 
