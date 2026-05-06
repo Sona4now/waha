@@ -167,7 +167,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076030/siwa_1thumbnail_1_dcizf5.png",
     featured: true,
   },
 
