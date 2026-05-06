@@ -681,7 +681,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "من كارلوفي فاري التشيك، لحمامات بادن السويسرية، لمعابد دندرة — الملوك بيهربوا للطبيعة من آلاف السنين. السياحة الاستشفائية مش تريند، دي حكاية قديمة.",
     image:
-      "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778078336/qsor_el_mlok_jhelxm.png",
     date: "2026-03-18",
     category: "معلومات",
     readTime: 6,
