@@ -394,7 +394,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "ليه بقى الـ digital detox مش رفاهية؟ ضغط المدينة، الموبايل، والسيل المستمر من المعلومات بيخلّي الهروب للطبيعة احتياج فعلي مش ترف.",
     image:
-      "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076063/digital_detox_gv5x6j.png",
     date: "2026-04-12",
     category: "نصائح",
     readTime: 5,
@@ -438,7 +438,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "العلاج بالمياه والرمال ثابت علمياً — بس هل يغني عن الدوا؟ أمتى نلجأ للاستشفاء وأمتى لازم تتوجه للطبيب.",
     image:
-      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076062/hal_el_estshfa2_bdel_el_teb_ouw2ee.png",
     date: "2026-04-08",
     category: "صحة",
     readTime: 5,
@@ -959,7 +959,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "دليل شامل لأفضل المواسم لزيارة كل وجهة علاجية في مصر — من البحر الأحمر إلى الصحراء الغربية.",
     image:
-      "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076045/ansb_w2t_lzyart_wf35oo.png",
     date: "2025-02-20",
     category: "نصائح",
     readTime: 4,
