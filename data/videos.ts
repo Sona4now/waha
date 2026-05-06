@@ -188,7 +188,6 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "38f7b291-31ae-4a89-9c11-20476c617878",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
   },
   {
     id: "report-siwa-market",
@@ -222,7 +221,7 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Report on Siwa's Amazigh palm trees and their role in local economy and culture.",
     category: "report",
     destination: "siwa",
-    bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
+    bunnyId: "a49d8ec0-dbff-4377-8fc0-5ce85549c07f",
     bunnyLibraryId: LIB,
     thumbnail: THUMB_PALMS,
   },
