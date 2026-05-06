@@ -280,7 +280,7 @@ export const VIDEOS: Video[] = [
     category: "about",
     bunnyId: "",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_BAHARIYA,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033518/Website_thumbnail_1_lerhyr.png",
     featured: true,
   },
 
