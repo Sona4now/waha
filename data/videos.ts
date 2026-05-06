@@ -153,7 +153,7 @@ export const VIDEOS: Video[] = [
     destination: "shagie-farms",
     bunnyId: "265cf6c9-149c-4680-b76f-4166cacbf9a0",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_FAYOUM,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033520/SHAGIE_thumbnail_1_utojeb.png",
   },
 
   // ── وثائقيات ─────────────────────────────────────────────────────
