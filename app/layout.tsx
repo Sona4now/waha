@@ -145,7 +145,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: ogDescription,
       images: [
         {
-          url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
+          url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png",
           width: 1200,
           height: 630,
           alt: ogAlt,
@@ -157,7 +157,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: ogTitle,
       description: twitterDescription,
       images: [
-        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
+        "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png",
       ],
     },
     robots: {
