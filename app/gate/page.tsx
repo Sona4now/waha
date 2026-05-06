@@ -100,7 +100,7 @@ export default function GatePage() {
               alt={isEn ? "Waaha" : "واحة"}
               width={52}
               height={52}
-              className="rounded-full bg-white/90 p-1 shrink-0"
+              className="shrink-0"
             />
             <Image
               src="/waha-wordmark.png"
