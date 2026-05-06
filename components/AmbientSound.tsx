@@ -17,9 +17,9 @@ export default function AmbientSound({
   const { locale } = useTranslations();
   const isEn = locale === "en";
   const [muted, setMuted] = useState(true);
-  const [ready, setReady] = useState(false);
   const [resolvedSrc, setResolvedSrc] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const duckCountRef = useRef(0);
 
   // Resolve the actual URL for the requested track. Prefers a local file
   // under /public/intro/ambient/intro__<track>.mp3 when available, falls
@@ -43,10 +43,6 @@ export default function AmbientSound({
     audio.volume = volume;
     audio.preload = "auto";
     audioRef.current = audio;
-
-    audio.addEventListener("canplaythrough", () => setReady(true), {
-      once: true,
-    });
 
     return () => {
       audio.pause();
@@ -79,6 +75,35 @@ export default function AmbientSound({
       if (wasPlaying) audio.play().catch(() => {});
     }
   }, [resolvedSrc]);
+
+  // Duck ambient while voice-over is speaking, then restore it. A small
+  // counter handles quick back-to-back VO clips without volume flicker.
+  useEffect(() => {
+    function applyVolume() {
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.volume = duckCountRef.current > 0 ? volume * 0.28 : volume;
+    }
+
+    function onVoStart() {
+      duckCountRef.current += 1;
+      applyVolume();
+    }
+
+    function onVoEnd() {
+      duckCountRef.current = Math.max(0, duckCountRef.current - 1);
+      applyVolume();
+    }
+
+    window.addEventListener("waaha:intro-vo-start", onVoStart);
+    window.addEventListener("waaha:intro-vo-end", onVoEnd);
+    applyVolume();
+
+    return () => {
+      window.removeEventListener("waaha:intro-vo-start", onVoStart);
+      window.removeEventListener("waaha:intro-vo-end", onVoEnd);
+    };
+  }, [volume]);
 
   return (
     <motion.button

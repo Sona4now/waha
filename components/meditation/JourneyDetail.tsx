@@ -3,8 +3,12 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import type { Journey, JourneyProgress } from "@/lib/meditation/journeys";
-import { SESSIONS } from "@/lib/meditation/sessions";
-import { nextDayFor, dayLockInfo } from "@/lib/meditation/journeys";
+import { SESSIONS, localizeSession } from "@/lib/meditation/sessions";
+import {
+  nextDayFor,
+  dayLockInfo,
+  localizeJourney,
+} from "@/lib/meditation/journeys";
 import { useTranslations } from "@/components/site/LocaleProvider";
 
 interface Props {
@@ -12,6 +16,17 @@ interface Props {
   progress: JourneyProgress;
   onBack: () => void;
   onStartDay: (day: number) => void;
+}
+
+function localizeLockLabel(label: string, locale: "ar" | "en") {
+  if (locale !== "en") return label;
+  if (label === "مكتمل ✓") return "Completed ✓";
+  if (label === "ابدأ") return "Start";
+  const previousDay = label.match(/^خلّص اليوم (\d+) الأول$/);
+  if (previousDay) return `Finish day ${previousDay[1]} first`;
+  const hours = label.match(/^متاح بعد (\d+) ساعة$/);
+  if (hours) return `Available in ${hours[1]} h`;
+  return label;
 }
 
 /**
@@ -25,6 +40,7 @@ export default function JourneyDetail({
   onStartDay,
 }: Props) {
   const { locale } = useTranslations();
+  const displayJourney = localizeJourney(journey, locale);
   const entry = progress[journey.id];
   const completedCount = entry?.completedDays.length ?? 0;
   const nextDay = nextDayFor(journey, progress);
@@ -75,9 +91,9 @@ export default function JourneyDetail({
               {journey.icon}
             </p>
             <h1 className="font-display text-2xl md:text-4xl font-black mb-1">
-              {journey.name}
+              {displayJourney.name}
             </h1>
-            <p className="text-white/70 text-sm mb-3">{journey.subtitle}</p>
+            <p className="text-white/70 text-sm mb-3">{displayJourney.subtitle}</p>
 
             {/* Progress bar */}
             <div className="flex items-center gap-3">
@@ -104,7 +120,7 @@ export default function JourneyDetail({
           className="bg-[#12394d]/70 backdrop-blur-md border border-white/10 rounded-2xl p-5 mb-5"
         >
           <p className="text-white/80 text-sm leading-relaxed mb-5">
-            {journey.description}
+            {displayJourney.description}
           </p>
           <button
             onClick={() => onStartDay(nextDay)}
@@ -112,8 +128,8 @@ export default function JourneyDetail({
           >
             {completedCount === 0
               ? locale === "en"
-                ? `Start day 1 — ${journey.days[0]?.teaser}`
-                : `ابدأ اليوم 1 — ${journey.days[0]?.teaser}`
+                ? `Start day 1 — ${displayJourney.days[0]?.teaser}`
+                : `ابدأ اليوم 1 — ${displayJourney.days[0]?.teaser}`
               : completedCount === totalDays
                 ? locale === "en"
                   ? "Start journey again"
@@ -129,9 +145,11 @@ export default function JourneyDetail({
           <p className="text-[10px] uppercase tracking-[0.4em] text-[#91b149] font-bold px-1 mb-2">
             {locale === "en" ? "Days" : "الأيام"}
           </p>
-          {journey.days.map((d, i) => {
-            const session = SESSIONS.find((s) => s.id === d.sessionId);
+          {displayJourney.days.map((d, i) => {
+            const rawSession = SESSIONS.find((s) => s.id === d.sessionId);
+            const session = rawSession ? localizeSession(rawSession, locale) : null;
             const lock = dayLockInfo(journey, d.day, progress);
+            const lockLabel = localizeLockLabel(lock.label, locale);
             const done = lock.completed;
             const current = lock.unlocked && !done;
             const locked = !lock.unlocked;
@@ -150,7 +168,7 @@ export default function JourneyDetail({
                       ? "bg-[#12394d]/40 border-white/10 hover:bg-[#12394d]/60"
                       : "bg-white/5 border-white/5 opacity-60 cursor-not-allowed"
                 }`}
-                aria-label={locale === "en" ? `Day ${d.day}: ${d.teaser} — ${lock.label}` : `يوم ${d.day}: ${d.teaser} — ${lock.label}`}
+                aria-label={locale === "en" ? `Day ${d.day}: ${d.teaser} — ${lockLabel}` : `يوم ${d.day}: ${d.teaser} — ${lockLabel}`}
               >
                 {/* Day number / status badge */}
                 <div
@@ -178,7 +196,7 @@ export default function JourneyDetail({
                       day becomes available instead of just seeing a lock icon. */}
                   {locked && (
                     <div className="text-[#91b149]/80 text-[11px] font-bold mt-1">
-                      🔒 {lock.label}
+                      🔒 {lockLabel}
                     </div>
                   )}
                 </div>

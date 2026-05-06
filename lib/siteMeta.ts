@@ -12,7 +12,7 @@ export const SITE_DESCRIPTION =
   "منصة محتوى رقمية للتوعية حول السياحة البيئية والاستشفاء من الطبيعة في مصر.";
 
 export const DEFAULT_OG_IMAGE =
-  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80";
+  `${SITE_URL}/waha-og-logo.png`;
 
 /**
  * Contact channels. Edit here once and it propagates to: the WhatsApp
@@ -21,8 +21,8 @@ export const DEFAULT_OG_IMAGE =
  *
  * Phone format: E.164 without + or spaces — required by wa.me URLs.
  */
-export const CONTACT_PHONE_INTL = "201015871193";
-export const CONTACT_PHONE_DISPLAY = "+20 101 587 1193";
+export const CONTACT_PHONE_INTL = "201015586408";
+export const CONTACT_PHONE_DISPLAY = "01015586408";
 export const CONTACT_EMAIL = "info@wahaeg.com";
 
 /**

@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { useRef, useState, useCallback, useEffect } from "react";
 import { Destination } from "@/data/destinations";
 import { useTranslations } from "@/components/site/LocaleProvider";
+import { useIntroVoice } from "@/hooks/useIntroVoice";
+import type { IntroVoId } from "@/lib/introAudio";
 
 interface Props {
   destination: Destination;
@@ -16,7 +18,11 @@ export default function Teaser360({ destination, onContinue }: Props) {
   const [bgPos, setBgPos] = useState(50); // 0-100 percentage
   const [isDragging, setIsDragging] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
+  const [actionVoice, setActionVoice] = useState<IntroVoId | null>(null);
   const lastX = useRef(0);
+  useIntroVoice("teaser-360-title", { delay: 800 });
+  useIntroVoice("teaser-360-hint", { delay: 1300 });
+  useIntroVoice(actionVoice, { delay: 80 });
 
   // Auto-pan when not dragging
   useEffect(() => {
@@ -186,7 +192,11 @@ export default function Teaser360({ destination, onContinue }: Props) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.7, duration: 0.6 }}
-          onClick={onContinue}
+          onClick={() => {
+            setActionVoice("teaser-360-continue");
+            onContinue();
+          }}
+          onMouseEnter={() => setActionVoice("teaser-360-continue")}
           className="mt-4 py-4 px-10 bg-[#91b149] hover:bg-[#a3c45a] text-[#0a0f14] font-bold text-sm rounded-full transition-all duration-300 hover:scale-[1.03] active:scale-95 pointer-events-auto"
         >
           {locale === "en" ? "Continue the journey" : "متابعة الرحلة"}

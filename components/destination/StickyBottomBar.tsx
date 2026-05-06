@@ -173,13 +173,13 @@ export default function StickyBottomBar({ destName, destId }: Props) {
               <span className="hidden sm:inline">{locale === "en" ? "Ask AI" : "اسأل AI"}</span>
             </Link>
 
-            {/* Plan trip — primary CTA */}
+            {/* Ask for guidance — primary CTA */}
             <Link
               href="/ai-guide"
               className="px-5 h-11 rounded-full bg-gradient-to-l from-[#91b149] to-[#6a8435] text-white text-xs sm:text-sm font-bold flex items-center gap-2 no-underline shadow-[0_4px_12px_rgba(145,177,73,0.4)] hover:shadow-[0_6px_20px_rgba(145,177,73,0.6)] transition-shadow"
             >
               <span>🗺️</span>
-              <span>{locale === "en" ? "Plan trip" : "اخطط الرحلة"}</span>
+              <span>{locale === "en" ? "Ask for guidance" : "اسأل عن الوجهة"}</span>
             </Link>
           </div>
         </motion.div>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import type { Session } from "@/lib/meditation/sessions";
+import { motion } from "framer-motion";
+import { localizeSession, type Session } from "@/lib/meditation/sessions";
 import type { Journey, JourneyProgress } from "@/lib/meditation/journeys";
+import { localizeJourney } from "@/lib/meditation/journeys";
 import type { Stats } from "@/hooks/meditation/useSessionHistory";
 import type { ResumeState } from "@/hooks/meditation/useSessionResume";
 import { getEnvironment } from "@/lib/meditation/environments";
@@ -30,6 +31,28 @@ interface Props {
   onOpenLibrary: () => void;
 }
 
+function localizeSuggestionReason(reason: string, locale: "ar" | "en") {
+  if (locale !== "en") return reason;
+  const exact: Record<string, string> = {
+    "قبل النوم": "Before sleep",
+    "عشان ترجع تنام": "To help you sleep again",
+    "صباح هادي": "A calm morning",
+    "صفاء وسط اليوم": "Midday clarity",
+    "تفريغ بعد اليوم": "Unwind after the day",
+    "للآلام الجسدية": "For physical discomfort",
+    "للتوتر الذهني": "For mental stress",
+    "لإعادة شحن الجسم": "To recharge the body",
+    "للجسم": "For the body",
+    "للعقل": "For the mind",
+    "للاسترخاء": "For relaxation",
+    "اللي عملته آخر مرة": "Your last session",
+    "للمبتدئين": "For beginners",
+  };
+  const journeyMatch = reason.match(/^اليوم (\d+) من (.+)$/);
+  if (journeyMatch) return `Day ${journeyMatch[1]} of your journey`;
+  return exact[reason] ?? reason;
+}
+
 /**
  * The first screen the user sees when they tap "غرفة التأمل".
  *
@@ -52,6 +75,11 @@ export default function ImmersiveEntry({
   onOpenLibrary,
 }: Props) {
   const { locale } = useTranslations();
+  const isEn = locale === "en";
+  const displaySession = localizeSession(suggestedSession, locale);
+  const displayJourneys = journeys.map((journey) =>
+    localizeJourney(journey, locale),
+  );
   const env = getEnvironment(suggestedSession.env);
   const [orbBreath, setOrbBreath] = useState<"in" | "out">("in");
 
@@ -177,7 +205,7 @@ export default function ImmersiveEntry({
               type="button"
               onClick={onStart}
               className="relative w-full h-full rounded-full active:scale-[0.96] transition-transform duration-200 focus:outline-none focus:ring-4 focus:ring-[#91b149]/40"
-              aria-label={locale === "en" ? `Start session ${suggestedSession.name}` : `ابدأ جلسة ${suggestedSession.name}`}
+              aria-label={isEn ? `Start session ${displaySession.name}` : `ابدأ جلسة ${displaySession.name}`}
             >
               {/* Pulsing outer ring — breathes at 4s in / 4s out to invite breath sync */}
               <motion.div
@@ -213,7 +241,7 @@ export default function ImmersiveEntry({
             transition={{ duration: 0.8, delay: 0.7 }}
             className="text-white/70 text-sm mb-1"
           >
-            {suggestedSession.name}
+            {displaySession.name}
           </motion.p>
           {suggestionReason && (
             <motion.p
@@ -222,7 +250,7 @@ export default function ImmersiveEntry({
               transition={{ duration: 0.8, delay: 0.85 }}
               className="text-[#91b149] text-[11px] font-bold mb-2"
             >
-              ✦ {suggestionReason}
+              ✦ {localizeSuggestionReason(suggestionReason, locale)}
             </motion.p>
           )}
           <motion.p
@@ -231,7 +259,7 @@ export default function ImmersiveEntry({
             transition={{ duration: 0.8, delay: 0.95 }}
             className="text-white/50 text-xs max-w-xs mx-auto mb-10"
           >
-            {suggestedSession.subtitle}
+            {displaySession.subtitle}
           </motion.p>
 
           {/* Resume banner — only when the user left a session unfinished */}
@@ -311,7 +339,7 @@ export default function ImmersiveEntry({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {journeys.map((j, i) => (
+            {displayJourneys.map((j, i) => (
               <JourneyCard
                 key={j.id}
                 journey={j}

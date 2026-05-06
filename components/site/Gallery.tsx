@@ -177,7 +177,7 @@ export default function Gallery({ images, title = "" }: Props) {
             >
               <Image
                 src={img.url}
-                alt={img.caption || ""}
+                alt={img.caption ? localizeLabel(img.caption, isEn, CAPTION_EN) : ""}
                 fill
                 className="object-cover group-hover:scale-110 transition-transform duration-500"
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -297,9 +297,14 @@ export default function Gallery({ images, title = "" }: Props) {
               className="relative max-w-5xl max-h-[85vh] w-full"
               onClick={(e) => e.stopPropagation()}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- lightbox needs intrinsic browser sizing for arbitrary remote images */}
               <img
                 src={filtered[lightboxIdx].url}
-                alt={filtered[lightboxIdx].caption || ""}
+                alt={
+                  filtered[lightboxIdx].caption
+                    ? localizeLabel(filtered[lightboxIdx].caption, isEn, CAPTION_EN)
+                    : ""
+                }
                 className="max-w-full max-h-[85vh] w-auto h-auto mx-auto rounded-xl shadow-2xl"
               />
               {filtered[lightboxIdx].caption && (

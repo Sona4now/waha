@@ -3,9 +3,9 @@
 import { useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import type { Session } from "@/lib/meditation/sessions";
+import { localizeSession, type Session } from "@/lib/meditation/sessions";
 import type { Stats } from "@/hooks/meditation/useSessionHistory";
-import type { Journey } from "@/lib/meditation/journeys";
+import { localizeJourney, type Journey } from "@/lib/meditation/journeys";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import Confetti from "./Confetti";
 
@@ -132,6 +132,8 @@ export default function SessionSummary({
 }: Props) {
   const { locale } = useTranslations();
   const isEn = locale === "en";
+  const displaySession = localizeSession(session, locale);
+  const displayJourney = journey ? localizeJourney(journey, locale) : undefined;
   const a = achievementFor(elapsed, fullyCompleted, isEn);
   const mins = Math.floor(elapsed / 60);
   const secs = elapsed % 60;
@@ -154,10 +156,10 @@ export default function SessionSummary({
   const handleShare = useCallback(async () => {
     const text = journey
       ? isEn
-        ? `Finished day ${journeyDay} of ${journey.name} — ${mins} minutes of meditation. 🌿`
+        ? `Finished day ${journeyDay} of ${displayJourney?.name ?? journey.name} — ${mins} minutes of meditation. 🌿`
         : `خلّصت اليوم ${journeyDay} من ${journey.name} — ${mins} دقيقة تأمل. 🌿`
       : isEn
-        ? `Finished session ${session.name} — ${mins} minutes of meditation, ${breathCycles} breath cycles. 🌿`
+        ? `Finished session ${displaySession.name} — ${mins} minutes of meditation, ${breathCycles} breath cycles. 🌿`
         : `خلّصت جلسة ${session.name} — ${mins} دقيقة تأمل، ${breathCycles} دورة تنفس. 🌿`;
     try {
       if (navigator.share) {
@@ -173,7 +175,7 @@ export default function SessionSummary({
     } catch {
       /* user canceled */
     }
-  }, [journey, journeyDay, mins, breathCycles, session.name, isEn]);
+  }, [journey, displayJourney?.name, journeyDay, mins, breathCycles, session.name, displaySession.name, isEn]);
 
   return (
     <motion.div
@@ -202,7 +204,7 @@ export default function SessionSummary({
         <h2 className="text-2xl font-display font-black text-white mb-1">
           {journeyDone
             ? isEn
-              ? `Finished ${journey?.name}!`
+              ? `Finished ${displayJourney?.name ?? journey?.name}!`
               : `خلّصت ${journey?.name}!`
             : fullyCompleted
               ? isEn
@@ -251,7 +253,7 @@ export default function SessionSummary({
 
         <div className="text-[11px] text-white/30 mb-5 leading-relaxed">
           {isEn
-            ? `${session.name} · ${stats.totalMinutes} total minutes across ${stats.totalSessions} sessions`
+            ? `${displaySession.name} · ${stats.totalMinutes} total minutes across ${stats.totalSessions} sessions`
             : `${session.name} · إجمالي ${stats.totalMinutes} دقيقة عبر ${stats.totalSessions} جلسة`}
         </div>
 

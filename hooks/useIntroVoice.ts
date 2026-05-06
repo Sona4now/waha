@@ -4,6 +4,17 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { resolveIntroVo, INTRO_VO_TEXT, type IntroVoId } from "@/lib/introAudio";
 
+const VO_START_EVENT = "waaha:intro-vo-start";
+const VO_END_EVENT = "waaha:intro-vo-end";
+
+function emitVoStart() {
+  window.dispatchEvent(new CustomEvent(VO_START_EVENT));
+}
+
+function emitVoEnd() {
+  window.dispatchEvent(new CustomEvent(VO_END_EVENT));
+}
+
 /**
  * Plays an intro VO clip when `playKey` flips to a non-null value.
  *
@@ -38,7 +49,11 @@ export function useIntroVoice(
         audio.volume = opts.volume ?? 0.85;
         audio.preload = "auto";
         audioRef.current = audio;
-        audio.play().catch(() => {});
+        emitVoStart();
+        audio.addEventListener("ended", emitVoEnd, { once: true });
+        audio.play().catch(() => {
+          emitVoEnd();
+        });
       } else if (
         typeof window !== "undefined" &&
         "speechSynthesis" in window
@@ -53,6 +68,9 @@ export function useIntroVoice(
           u.rate = 0.82;
           u.pitch = 0.95;
           u.volume = opts.volume ?? 0.85;
+          u.onstart = emitVoStart;
+          u.onend = emitVoEnd;
+          u.onerror = emitVoEnd;
           // Pick the best available voice for the locale.
           const voices = window.speechSynthesis.getVoices();
           if (locale === "ar") {
@@ -79,12 +97,18 @@ export function useIntroVoice(
       clearTimeout(timer);
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.removeEventListener("ended", emitVoEnd);
         audioRef.current.src = "";
         audioRef.current = null;
       }
       // Also stop any in-flight Web Speech utterance.
       try {
         window.speechSynthesis?.cancel();
+      } catch {
+        /* ignore */
+      }
+      try {
+        emitVoEnd();
       } catch {
         /* ignore */
       }

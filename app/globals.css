@@ -51,6 +51,10 @@
     font-family: var(--font-reem-kufi), "Reem Kufi", var(--font-cairo), "Cairo", sans-serif;
   }
 
+  .font-logo {
+    font-family: "Ts kufidia", "TS Kufidia", var(--font-reem-kufi), "Reem Kufi", var(--font-cairo), "Cairo", sans-serif;
+  }
+
   .ken-burns {
     animation: kenBurns 20s ease-in-out infinite;
   }

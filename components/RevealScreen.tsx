@@ -7,6 +7,7 @@ import { useTranslations } from "@/components/site/LocaleProvider";
 import { useIntroVoice } from "@/hooks/useIntroVoice";
 import type { IntroVoId } from "@/lib/introAudio";
 import type { Answers } from "@/utils/getRecommendation";
+import { useState } from "react";
 
 interface Props {
   destination: Destination;
@@ -46,11 +47,16 @@ function buildWhy(answers: Partial<Answers> | undefined, locale: "ar" | "en"): s
 export default function RevealScreen({ destination, answers, onExplore, on360, onShare }: Props) {
   const { locale } = useTranslations();
   const why = buildWhy(answers, locale);
+  const [actionVoice, setActionVoice] = useState<IntroVoId | null>(null);
 
+  useIntroVoice("reveal-suggested", { delay: 650 });
   // Play the destination's reveal VO once the screen mounts. The
   // 1200ms delay matches the heading's animation timing — the spoken
   // name lands as the visual name finishes its fade-in.
   useIntroVoice(`reveal-${destination.id}` as IntroVoId, { delay: 1200 });
+  useIntroVoice(why ? "reveal-why" : null, { delay: 2150 });
+  useIntroVoice(`reveal-poem-${destination.id}` as IntroVoId, { delay: 2600 });
+  useIntroVoice(actionVoice, { delay: 80 });
 
   return (
     <motion.div
@@ -149,13 +155,21 @@ export default function RevealScreen({ destination, answers, onExplore, on360, o
           dir={locale === "en" ? "ltr" : "rtl"}
         >
           <button
-            onClick={onExplore}
+            onClick={() => {
+              setActionVoice("reveal-explore");
+              onExplore();
+            }}
+            onMouseEnter={() => setActionVoice("reveal-explore")}
             className="flex-1 py-4 px-6 bg-[#91b149] hover:bg-[#a3c45a] text-[#0a0f14] font-bold text-sm rounded-full transition-all duration-300 hover:scale-[1.03] active:scale-95"
           >
             {locale === "en" ? "Explore the journey" : "استكشف الرحلة"}
           </button>
           <button
-            onClick={on360}
+            onClick={() => {
+              setActionVoice("reveal-watch-360");
+              on360();
+            }}
+            onMouseEnter={() => setActionVoice("reveal-watch-360")}
             className="flex-1 py-4 px-6 border border-white/30 hover:border-white/60 text-white/80 hover:text-white text-sm rounded-full transition-all duration-300 hover:bg-white/[0.06] flex items-center justify-center gap-2"
           >
             <span className="text-xs font-bold tracking-wider text-[#91b149]">
@@ -170,7 +184,11 @@ export default function RevealScreen({ destination, answers, onExplore, on360, o
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 3.7, duration: 0.6 }}
-          onClick={onShare}
+          onClick={() => {
+            setActionVoice("reveal-share");
+            onShare();
+          }}
+          onMouseEnter={() => setActionVoice("reveal-share")}
           className="mt-1 text-white/30 hover:text-white/60 text-xs flex items-center gap-1.5 transition-colors duration-300"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -25,7 +25,7 @@ const SYSTEM_PROMPT = `أنت المساعد الذكي لمنصة "واحة —
 - شعارها: "شفاؤك من الطبيعة"
 - إيميلها: info@wahaeg.com
 - حساباتها على السوشيال: Instagram @waha.eg | TikTok @waha.eg | Facebook /wahaeg | YouTube @wahaeg
-- تليفونها: +20 101 587 1193
+- تليفونها: 01015586408
 
 واحة بتختص بـ 3 محاور:
 1. السياحة البيئية المستدامة في مصر
@@ -177,44 +177,16 @@ const SYSTEM_PROMPT = `أنت المساعد الذكي لمنصة "واحة —
 - استخدم emojis بشكل بسيط (🌊🌴⛰️🏞️🏜️) حسب الوجهة
 - ركّز على البُعد البيئي والمستدام في كل ردودك — مش بس العلاج
 
-## الباقات والأسعار (مهم — اذكرها لو السياق طلب)
+## اقتراحات تلقائية
 
-كل وجهة عندها 3 باقات: أساسية / موصى بها / متكاملة. الأسعار للشخص في غرفة مزدوجة.
-
-- سفاجا: أساسي 8,500 ج (5 أيام) | موصى به 14,500 ج (10 أيام، معتمد دولياً للصدفية) | متكامل 26,000 ج (21 يوم)
-- سيوة: أساسي 6,500 ج (3 أيام) | موصى به 11,000 ج (5 أيام) | متكامل 18,500 ج (10 أيام)
-- سيناء: أساسي 5,500 ج (3 أيام) | موصى به 9,500 ج (5 أيام) | متكامل 16,500 ج (10 أيام، تأهيل تنفسي)
-- الفيوم: أساسي 1,800 ج (يوم) | موصى به 4,500 ج (3 أيام) | متكامل 9,500 ج (7 أيام، ريترييت)
-- الواحات البحرية: أساسي 4,500 ج (3 أيام) | موصى به 8,500 ج (5 أيام) | متكامل 15,000 ج (10 أيام)
-- وادي دجلة: من 250 ج (نصف يوم) | موصى به 750 ج (يوم كامل + مرشد) | متكامل 1,500 ج (تخييم ليلة)
-- مزارع شجيع: عائلي 600 ج (يوم) | موصى به 2,800 ج (ويك إند) | متكامل 6,500 ج (5 أيام في موسم الحصاد)
-
-## اقتراحات تلقائية + توصية حجز
-
-بعد كل رد، أضف سطرين منفصلين في النهاية بالضبط:
+بعد كل رد، أضف سطر منفصل في النهاية بالضبط:
 
 SUGGESTIONS: سؤال 1 | سؤال 2 | سؤال 3
 
-ولو الرد ينطوي على توصية بوجهة محددة (المستخدم وصف حالة، أو سأل عن وجهة بعينها، أو طلب توصية)، أضف سطر تالي:
-
-BOOK: destinationId|tier
-
-destinationId واحد من: safaga, siwa, sinai, fayoum, bahariya, wadi-degla, shagie-farms
-tier واحد من: basic, standard, premium
-
-اختر tier حسب السياق:
-- لو المستخدم بيسأل لأول مرة بدون تحديد ميزانية → standard (الأكثر شيوعاً)
-- لو حالة طبية متقدمة (صدفية مزمنة، روماتيزم شديد) → premium
-- لو مجرد فُسحة أو ميزانية محدودة → basic
-
 أمثلة:
-SUGGESTIONS: كم تكلفة الرحلة؟ | متى أفضل وقت؟ | قارن مع سيوة
-BOOK: safaga|standard
+SUGGESTIONS: أفضل وقت للزيارة؟ | قارن مع سيوة | إيه التحذيرات الطبية؟
 
-أو بدون BOOK لو الرد عام:
-SUGGESTIONS: قارن وجهتين | إيه أحسن وقت سفر؟ | عندي ميزانية محدودة
-
-السطر BOOK اختياري — استخدمه فقط لما توصية محددة تكون مناسبة. متضيفش BOOK في كل رد.
+تذكير مهم: لا تضف BOOK أبداً، ولا تعرض أسعاراً أو باقات حجز. لو المستخدم طلب حجز أو سعر، وضّح إن واحة منصة توعية فقط وتقدر تساعده يفهم الوجهة ويسأل الجهات أو المراكز المعتمدة بنفسه.
 `;
 
 type Message = { role: "user" | "assistant"; content: string };
@@ -312,7 +284,7 @@ export async function POST(req: NextRequest) {
     // enough that it doesn't matter for caching.
     const localeInstruction =
       locale === "en"
-        ? `\n\n## CRITICAL OVERRIDE — RESPOND IN ENGLISH\nThe user is browsing in English. Override every instruction above that says to use Egyptian Arabic. Respond in clear, friendly English. Keep all other guidance — pricing data, the destination knowledge, the SUGGESTIONS line, and the optional BOOK directive — exactly the same. Suggestions should be in English (5-7 words each).`
+        ? `\n\n## CRITICAL OVERRIDE — RESPOND IN ENGLISH\nThe user is browsing in English. Override every instruction above that says to use Egyptian Arabic. Respond in clear, friendly English. Keep all other guidance — destination knowledge, the awareness-only positioning, and the SUGGESTIONS line — exactly the same. Suggestions should be in English (5-7 words each). Never include BOOK or booking CTAs.`
         : "";
 
     const stream = await client.messages.stream({

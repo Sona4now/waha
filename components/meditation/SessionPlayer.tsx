@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   getSession,
   getTimings,
+  localizeSession,
   type Session,
 } from "@/lib/meditation/sessions";
 import { getEnvironment } from "@/lib/meditation/environments";
@@ -73,6 +74,10 @@ export default function SessionPlayer({
 }: Props) {
   const { locale } = useTranslations();
   const session: Session = useMemo(() => getSession(sessionId), [sessionId]);
+  const displaySession = useMemo(
+    () => localizeSession(session, locale),
+    [session, locale],
+  );
   const env = useMemo(() => getEnvironment(session.env), [session.env]);
   const timings = useMemo(() => getTimings(session), [session]);
   // Short-circuit the intro for daily users who asked for it or for
@@ -271,7 +276,7 @@ export default function SessionPlayer({
       transition={{ duration: 0.8 }}
       className="fixed inset-0 overflow-hidden select-none bg-[#070d15]"
       dir={locale === "en" ? "ltr" : "rtl"}
-      aria-label={locale === "en" ? `Session ${session.name}` : `جلسة ${session.name}`}
+      aria-label={locale === "en" ? `Session ${displaySession.name}` : `جلسة ${displaySession.name}`}
     >
       {/* ── Cross-fade gradient backdrop ──
            The gradient shifts slowly across the session (dawn → day → sunset
@@ -309,7 +314,7 @@ export default function SessionPlayer({
           {locale === "en" ? "✕ End" : "✕ إنهاء"}
         </button>
         <div className="text-white/70 text-xs font-display bg-black/30 backdrop-blur-md rounded-full px-3 py-1.5 border border-white/10">
-          {env.emoji} {session.name}
+          {env.emoji} {displaySession.name}
         </div>
         <button
           onClick={() => setShowMixer((s) => !s)}

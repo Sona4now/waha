@@ -3,17 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SiteLayout from "@/components/site/SiteLayout";
-import PageHero from "@/components/site/PageHero";
 import Reveal from "@/components/site/Reveal";
 import EmptyState from "@/components/site/EmptyState";
 import DestinationCard from "@/components/site/DestinationCard";
-import EnvironmentChapter from "@/components/destination/EnvironmentChapter";
-import ChapterNav from "@/components/destination/ChapterNav";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { DESTINATIONS, type DestinationFull } from "@/data/siteData";
 import { localizeDestination } from "@/lib/localize";
 import { TESTIMONIALS_BY_DEST } from "@/data/testimonials";
-import { ENVIRONMENT_CHAPTERS } from "@/data/environmentChapters";
 import { isInSeasonNow } from "@/lib/season";
 import {
   useRecommendation,
@@ -64,43 +60,7 @@ const SORT_OPTIONS = [
   { key: "name", labelKey: "destinationsPage.sort.name" },
 ];
 
-/**
- * Intent presets — one click applies multiple filters at once.
- *
- * The treatment chips alone are too granular for users who don't yet know
- * what they need. Presets bundle the common patterns into single chips
- * with intent-based copy.
- */
-const INTENT_PRESETS = [
-  {
-    key: "calm",
-    label: "بحث عن الهدوء",
-    icon: "🧘",
-    color: "#1d5770",
-    filters: { treatment: "استرخاء", distance: "all", budget: "all", duration: "all" },
-  },
-  {
-    key: "treatment",
-    label: "علاج طبيعي",
-    icon: "⚕️",
-    color: "#91b149",
-    filters: { treatment: "مفاصل", distance: "all", budget: "all", duration: "long" },
-  },
-  {
-    key: "adventure",
-    label: "مغامرة وطاقة",
-    icon: "⚡",
-    color: "#d97706",
-    filters: { treatment: "all", distance: "all", budget: "all", duration: "week" },
-  },
-  {
-    key: "weekend",
-    label: "إجازة قصيرة قريبة",
-    icon: "📍",
-    color: "#7c3aed",
-    filters: { treatment: "all", distance: "near", budget: "all", duration: "day" },
-  },
-] as const;
+type QuickView = "all" | "recommended" | "near" | "season" | "short" | "calm";
 
 /* ── Helpers ────────────────────────────────────────────── */
 function parseCost(s?: string): number {
@@ -169,8 +129,7 @@ export default function DestinationsPage() {
   const [duration, setDuration] = useState("all");
   const [sort, setSort] = useState("distance");
   const [showFilters, setShowFilters] = useState(false);
-  const [recoBannerDismissed, setRecoBannerDismissed] = useState(false);
-  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [quickView, setQuickView] = useState<QuickView>("all");
   const [density, setDensity] = useState<"grid" | "list">("grid");
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
   const [filtersHydrated, setFiltersHydrated] = useState(false);
@@ -233,31 +192,14 @@ export default function DestinationsPage() {
     } catch {}
   }, [density, filtersHydrated]);
 
-  /* ── Smart defaults from recommendation (one-shot) ── */
-  useEffect(() => {
-    if (!loaded || !recommendation || !filtersHydrated) return;
-    setSort((prev) => (prev === "distance" ? "relevance" : prev));
-    if (recommendation.need && treatment === "all") {
-      const primary = NEED_TO_TREATMENTS[recommendation.need]?.[0];
-      if (primary) setTreatment(primary);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, recommendation, filtersHydrated]);
-
-  /* ── Detect active preset for visual highlight ── */
-  useEffect(() => {
-    const match = INTENT_PRESETS.find(
-      (p) =>
-        p.filters.treatment === treatment &&
-        p.filters.distance === distance &&
-        p.filters.budget === budget &&
-        p.filters.duration === duration,
-    );
-    setActivePreset(match?.key ?? null);
-  }, [treatment, distance, budget, duration]);
-
   const filtered = useMemo(() => {
     const result = DESTINATIONS.filter((dest) => {
+      if (quickView === "recommended" && recommendation) {
+        const score = relevanceScore(dest, recommendation);
+        if (dest.id !== recommendation.destinationId && score < 3) {
+          return false;
+        }
+      }
       if (treatment !== "all") {
         if (!dest.treatments?.some((t) => t.includes(treatment))) return false;
       }
@@ -304,7 +246,7 @@ export default function DestinationsPage() {
         return parseDuration(a.duration) - parseDuration(b.duration);
       return a.name.localeCompare(b.name, "ar");
     });
-  }, [treatment, distance, budget, duration, sort, recommendation]);
+  }, [quickView, treatment, distance, budget, duration, sort, recommendation]);
 
   const activeFilterCount =
     (treatment !== "all" ? 1 : 0) +
@@ -321,6 +263,20 @@ export default function DestinationsPage() {
     .filter((d): d is DestinationFull => Boolean(d))
     .map((d) => localizeDestination(d, locale));
 
+  const recommendedRaw = recommendation?.destinationId
+    ? DESTINATIONS.find((d) => d.id === recommendation.destinationId)
+    : null;
+  const recommendedDest = recommendedRaw
+    ? localizeDestination(recommendedRaw, locale)
+    : null;
+  const recommendedAlternatives = useMemo(() => {
+    if (!recommendation) return [];
+    return DESTINATIONS.filter((d) => d.id !== recommendation.destinationId)
+      .sort((a, b) => relevanceScore(b, recommendation) - relevanceScore(a, recommendation))
+      .slice(0, 2)
+      .map((d) => localizeDestination(d, locale));
+  }, [recommendation, locale]);
+
   /* ── Quick stats for the banner ── */
   const totalReviews = useMemo(() => {
     return Object.values(TESTIMONIALS_BY_DEST).reduce(
@@ -332,52 +288,207 @@ export default function DestinationsPage() {
     return new Set(DESTINATIONS.map((d) => d.environment)).size;
   }, []);
 
-  function applyPreset(preset: (typeof INTENT_PRESETS)[number]) {
-    setTreatment(preset.filters.treatment);
-    setDistance(preset.filters.distance);
-    setBudget(preset.filters.budget);
-    setDuration(preset.filters.duration);
-  }
-
   const resetAll = () => {
+    setQuickView("all");
     setTreatment("all");
     setDistance("all");
     setBudget("all");
     setDuration("all");
   };
 
+  function applyQuickView(view: QuickView) {
+    setQuickView(view);
+    setBudget("all");
+    setShowFilters(false);
+    if (view === "all") {
+      setTreatment("all");
+      setDistance("all");
+      setDuration("all");
+      setSort("distance");
+      return;
+    }
+    if (view === "recommended") {
+      setTreatment("all");
+      setDistance("all");
+      setDuration("all");
+      setSort("relevance");
+      return;
+    }
+    if (view === "near") {
+      setTreatment("all");
+      setDistance("near");
+      setDuration("all");
+      setSort("distance");
+      return;
+    }
+    if (view === "season") {
+      setTreatment("all");
+      setDistance("all");
+      setDuration("all");
+      setSort("in-season");
+      return;
+    }
+    if (view === "short") {
+      setTreatment("all");
+      setDistance("all");
+      setDuration("day");
+      setSort("distance");
+      return;
+    }
+    setTreatment("استرخاء");
+    setDistance("all");
+    setDuration("all");
+    setSort("distance");
+  }
+
+  const quickTabs: { key: QuickView; label: string; icon: string }[] = [
+    { key: "all", label: locale === "en" ? "All places" : "كل الأماكن", icon: "✨" },
+    { key: "recommended", label: locale === "en" ? "Fits you" : "مناسب لك", icon: "✦" },
+    { key: "near", label: locale === "en" ? "Nearby" : "قريبة", icon: "📍" },
+    { key: "season", label: locale === "en" ? "In season" : "في موسمها", icon: "🌤️" },
+    { key: "short", label: locale === "en" ? "One day" : "يوم واحد", icon: "⏱️" },
+    { key: "calm", label: locale === "en" ? "Calm" : "هادئة", icon: "🧘" },
+  ];
+
+  const recommendationReason = (() => {
+    if (!recommendation) return "";
+    const bits: string[] = [];
+    if (recommendation.need) {
+      const treatmentValue = NEED_TO_TREATMENTS[recommendation.need]?.[0];
+      const labelKey = treatmentValue ? TREATMENT_LABEL_KEYS[treatmentValue] : undefined;
+      if (labelKey) bits.push(t(labelKey));
+    }
+    if (recommendation.environment) {
+      const envLabel: Record<string, { ar: string; en: string }> = {
+        sea: { ar: "بيئة بحرية", en: "sea setting" },
+        desert: { ar: "بيئة صحراوية", en: "desert setting" },
+        mountains: { ar: "بيئة جبلية", en: "mountain setting" },
+        oasis: { ar: "واحات وخضرة", en: "oasis setting" },
+      };
+      const item = envLabel[recommendation.environment];
+      if (item) bits.push(locale === "en" ? item.en : item.ar);
+    }
+    if (bits.length === 0) {
+      return locale === "en"
+        ? "Based on your answers in the opening experience."
+        : "بناءً على إجاباتك في تجربة البداية.";
+    }
+    return locale === "en"
+      ? `Because your answers point toward ${bits.join(" + ")}.`
+      : `لأن إجاباتك تميل إلى ${bits.join(" + ")}.`;
+  })();
+
   return (
     <SiteLayout>
-      <PageHero
-        title={t("destinationsPage.title")}
-        subtitle={t("destinationsPage.subtitle")}
-      />
-
-      <section className="py-10 md:py-16 px-4 bg-[#f5f8fa] dark:bg-[#0a151f]">
-        <div className="max-w-6xl mx-auto" dir="rtl">
-          {/* ── Stats banner ── */}
+      <section className="relative overflow-hidden bg-[#f5f8fa] dark:bg-[#0a151f] px-4 pb-10 pt-24 md:pt-28">
+        <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#1d5770]/15 to-transparent dark:from-[#1d5770]/20" aria-hidden />
+        <div className="relative max-w-6xl mx-auto" dir={locale === "en" ? "ltr" : "rtl"}>
           <Reveal>
-            <div className="mb-6 grid grid-cols-3 gap-3 md:gap-6 text-center">
-              <StatTile
-                value={DESTINATIONS.length}
-                label={t("destinationsPage.stats.destinations")}
-              />
-              <StatTile
-                value={environments}
-                label={t("destinationsPage.stats.environments")}
-              />
-              <StatTile
-                value={totalReviews}
-                label={t("destinationsPage.stats.reviews")}
-                accent
-              />
+            <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#91b149] mb-2">
+                  {locale === "en" ? "Explore after your recommendation" : "استكشف بعد الترشيح"}
+                </p>
+                <h1 className="font-display text-3xl md:text-5xl font-black leading-tight text-[#12394d] dark:text-white">
+                  {t("destinationsPage.title")}
+                </h1>
+                <p className="mt-3 max-w-2xl text-sm md:text-base leading-relaxed text-[#7b7c7d] dark:text-white/60">
+                  {locale === "en"
+                    ? "Compare Egypt's natural healing destinations with awareness-focused information. Waha helps you understand, not book trips."
+                    : "قارن بين وجهات الاستشفاء من الطبيعة في مصر بمعلومات توعوية. واحة تساعدك تفهم وتختار، ولا تنظّم أو تحجز رحلات."}
+                </p>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-[#d0dde4] dark:border-[#1e3a5f] bg-white/90 dark:bg-[#162033] px-5 text-sm font-bold text-[#12394d] dark:text-white no-underline transition-colors hover:border-[#91b149]"
+              >
+                {locale === "en" ? "Retake experience" : "أعد التجربة"}
+              </Link>
             </div>
           </Reveal>
 
-          {/* ── Recently viewed ── */}
+          <Reveal delay={0.05}>
+            <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_0.85fr]">
+              <div className="relative overflow-hidden rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] bg-white dark:bg-[#162033] p-5 md:p-6 shadow-sm">
+                <div className="absolute inset-y-0 right-0 w-1.5 bg-[#91b149]" aria-hidden />
+                {loaded && recommendedDest ? (
+                  <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                    <div className="min-w-0">
+                      <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#f0f7ed] dark:bg-[#91b149]/15 px-3 py-1 text-xs font-bold text-[#6a8435] dark:text-[#91b149]">
+                        <span>{recommendedDest.envIcon}</span>
+                        <span>{locale === "en" ? "Your suggested direction" : "اتجاهك المقترح"}</span>
+                      </div>
+                      <h2 className="font-display text-2xl md:text-3xl font-black text-[#12394d] dark:text-white">
+                        {locale === "en" ? "Start with" : "ابدأ من"} {recommendedDest.name}
+                      </h2>
+                      <p className="mt-2 text-sm leading-relaxed text-[#7b7c7d] dark:text-white/60">
+                        {recommendationReason}
+                      </p>
+                      {recommendedAlternatives.length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                          <span className="font-bold text-[#12394d] dark:text-white">
+                            {locale === "en" ? "Close alternatives:" : "بدائل قريبة:"}
+                          </span>
+                          {recommendedAlternatives.map((d) => (
+                            <Link
+                              key={d.id}
+                              href={`/destination/${d.id}`}
+                              className="rounded-full bg-[#f5f8fa] dark:bg-[#0a151f] px-2.5 py-1 font-bold text-[#1d5770] dark:text-[#91b149] no-underline"
+                            >
+                              {d.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2 md:justify-end">
+                      <Link
+                        href={`/destination/${recommendedDest.id}`}
+                        className="inline-flex h-11 items-center rounded-full bg-[#91b149] px-5 text-sm font-bold text-[#0a0f14] no-underline transition-colors hover:bg-[#a3c45a]"
+                      >
+                        {locale === "en" ? "View details" : "اعرف التفاصيل"}
+                      </Link>
+                      <button
+                        onClick={() => applyQuickView("recommended")}
+                        className="inline-flex h-11 items-center rounded-full bg-[#1d5770] px-5 text-sm font-bold text-white transition-colors hover:bg-[#174860]"
+                      >
+                        {locale === "en" ? "Show similar" : "شوف المشابه"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h2 className="font-display text-2xl md:text-3xl font-black text-[#12394d] dark:text-white">
+                        {locale === "en" ? "No recommendation yet" : "لسه مفيش ترشيح شخصي"}
+                      </h2>
+                      <p className="mt-2 text-sm text-[#7b7c7d] dark:text-white/60">
+                        {locale === "en"
+                          ? "Start the opening experience so we can arrange places around what you need."
+                          : "ابدأ تجربة البداية عشان نرتب الأماكن حسب احتياجك بدل الاختيار العشوائي."}
+                      </p>
+                    </div>
+                    <Link
+                      href="/"
+                      className="inline-flex h-11 items-center rounded-full bg-[#91b149] px-5 text-sm font-bold text-[#0a0f14] no-underline transition-colors hover:bg-[#a3c45a]"
+                    >
+                      {locale === "en" ? "Start experience" : "ابدأ التجربة"}
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 text-center md:gap-3">
+                <StatTile value={DESTINATIONS.length} label={t("destinationsPage.stats.destinations")} />
+                <StatTile value={environments} label={t("destinationsPage.stats.environments")} />
+                <StatTile value={totalReviews} label={t("destinationsPage.stats.reviews")} accent />
+              </div>
+            </div>
+          </Reveal>
+
           {recentDestinations.length > 0 && (
-            <Reveal delay={0.05}>
-              <div className="mb-7">
+            <Reveal delay={0.08}>
+              <div className="mb-5 rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] bg-white dark:bg-[#162033] p-4">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-bold text-[#12394d] dark:text-white flex items-center gap-2">
                     <span>👀</span>
@@ -395,18 +506,15 @@ export default function DestinationsPage() {
                     {t("destinationsPage.clearHistory")}
                   </button>
                 </div>
-                <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
                   {recentDestinations.map((d) => (
                     <Link
                       key={d.id}
                       href={`/destination/${d.id}`}
-                      className="flex-shrink-0 inline-flex items-center gap-2 bg-white dark:bg-[#162033] border border-gray-200 dark:border-[#1e3a5f] rounded-full pl-3 pr-2 py-1.5 hover:border-[#1d5770] dark:hover:border-[#91b149] transition-colors no-underline"
+                      className="flex-shrink-0 inline-flex items-center gap-2 rounded-full bg-[#f5f8fa] dark:bg-[#0a151f] px-3 py-1.5 no-underline transition-colors hover:text-[#91b149]"
                     >
                       <span className="text-lg">{d.envIcon}</span>
-                      <span className="text-xs font-bold text-[#12394d] dark:text-white">
-                        {d.name}
-                      </span>
-                      <span className="text-[#91b149] text-xs">←</span>
+                      <span className="text-xs font-bold text-[#12394d] dark:text-white">{d.name}</span>
                     </Link>
                   ))}
                 </div>
@@ -414,49 +522,23 @@ export default function DestinationsPage() {
             </Reveal>
           )}
 
-          {/* ── Intent presets — bundles of filters in one click ── */}
-          <Reveal delay={0.08}>
-            <div className="mb-6">
-              <h3 className="text-sm font-bold text-[#7b7c7d] dark:text-white/60 mb-3 uppercase tracking-wider">
-                {t("destinationsPage.intentTitle")}
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
-                {INTENT_PRESETS.map((p) => {
-                  const isActive = activePreset === p.key;
+          <Reveal delay={0.1}>
+            <div className="mb-5 overflow-x-auto no-scrollbar">
+              <div className="flex min-w-max gap-2 rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] bg-white dark:bg-[#162033] p-2">
+                {quickTabs.map((tab) => {
+                  const active = quickView === tab.key;
                   return (
                     <button
-                      key={p.key}
-                      onClick={() => applyPreset(p)}
-                      className={`group relative flex items-center gap-2.5 rounded-2xl px-3.5 py-3 text-right transition-all ${
-                        isActive
-                          ? "shadow-lg scale-[1.02]"
-                          : "hover:shadow-md hover:-translate-y-0.5"
+                      key={tab.key}
+                      onClick={() => applyQuickView(tab.key)}
+                      className={`inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors ${
+                        active
+                          ? "bg-[#1d5770] text-white shadow-sm"
+                          : "text-[#7b7c7d] dark:text-white/60 hover:bg-[#f5f8fa] dark:hover:bg-[#0a151f] hover:text-[#12394d] dark:hover:text-white"
                       }`}
-                      style={{
-                        background: isActive
-                          ? `linear-gradient(135deg, ${p.color}, ${p.color}dd)`
-                          : undefined,
-                        backgroundColor: isActive ? p.color : "white",
-                        border: `1.5px solid ${
-                          isActive ? p.color : `${p.color}33`
-                        }`,
-                      }}
                     >
-                      <span
-                        className={`flex-shrink-0 text-2xl ${
-                          isActive ? "" : ""
-                        }`}
-                        aria-hidden
-                      >
-                        {p.icon}
-                      </span>
-                      <span
-                        className={`text-xs md:text-sm font-display font-bold leading-tight ${
-                          isActive ? "text-white" : "text-[#12394d]"
-                        }`}
-                      >
-                        {t(`destinationsPage.intent.${p.key}`)}
-                      </span>
+                      <span>{tab.icon}</span>
+                      <span>{tab.label}</span>
                     </button>
                   );
                 })}
@@ -464,22 +546,62 @@ export default function DestinationsPage() {
             </div>
           </Reveal>
 
-          {/* ── Treatment filter ── */}
-          <Reveal delay={0.1}>
-            <div className="mb-5">
-              <h3 className="text-base font-bold mb-3 text-[#12394d] dark:text-white flex items-center gap-2">
-                <span>🩺</span>
-                <span>{t("destinationsPage.treatmentTitle")}</span>
-              </h3>
-              <div className="flex flex-wrap gap-2">
+          <Reveal delay={0.15}>
+            <div className="mb-5 rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] bg-white dark:bg-[#162033] p-4 md:p-5">
+              <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-[#12394d] dark:text-white">
+                    {locale === "en" ? "Refine the comparison" : "فلتر المقارنة"}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#7b7c7d] dark:text-white/50">
+                    {locale === "en"
+                      ? "Use these only to narrow alternatives after your recommendation."
+                      : "استخدمها لتضييق البدائل بعد الترشيح، مش لاختيار جديد من الصفر."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setShowFilters(!showFilters)}
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#d1d5db] dark:border-[#1e3a5f] px-4 text-sm font-bold text-[#12394d] dark:text-white transition-colors hover:border-[#91b149]"
+                  >
+                    <span>{t("destinationsPage.advancedFilters")}</span>
+                    {activeFilterCount > 0 && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#91b149] text-[10px] text-white">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+                  <div className="inline-flex items-center rounded-full border border-[#d1d5db] dark:border-[#1e3a5f] p-1">
+                    <button
+                      onClick={() => setDensity("grid")}
+                      className={`flex h-8 w-8 items-center justify-center rounded-full transition-all ${density === "grid" ? "bg-[#1d5770] text-white" : "text-[#7b7c7d] hover:text-[#1d5770]"}`}
+                      aria-label={t("destinationsPage.viewGrid")}
+                    >
+                      <span className="text-xs">▦</span>
+                    </button>
+                    <button
+                      onClick={() => setDensity("list")}
+                      className={`flex h-8 w-8 items-center justify-center rounded-full transition-all ${density === "list" ? "bg-[#1d5770] text-white" : "text-[#7b7c7d] hover:text-[#1d5770]"}`}
+                      aria-label={t("destinationsPage.viewList")}
+                    >
+                      <span className="text-xs">☰</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-4 flex flex-wrap gap-2">
                 {TREATMENT_FILTERS.map((f) => (
                   <button
                     key={f.key}
-                    onClick={() => setTreatment(f.key)}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all duration-300 border ${
+                    onClick={() => {
+                      setQuickView("all");
+                      setTreatment(f.key);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold transition-all ${
                       treatment === f.key
-                        ? "bg-[#1d5770] text-white border-[#1d5770] shadow-md"
-                        : "bg-white dark:bg-[#162033] text-[#7b7c7d] dark:text-white/60 border-[#d1d5db] dark:border-[#1e3a5f] hover:border-[#1d5770] hover:text-[#1d5770]"
+                        ? "border-[#1d5770] bg-[#1d5770] text-white shadow-sm"
+                        : "border-[#d1d5db] dark:border-[#1e3a5f] bg-[#f5f8fa] dark:bg-[#0a151f] text-[#7b7c7d] dark:text-white/60 hover:border-[#1d5770] hover:text-[#1d5770]"
                     }`}
                   >
                     <span>{f.icon}</span>
@@ -487,279 +609,87 @@ export default function DestinationsPage() {
                   </button>
                 ))}
               </div>
-            </div>
-          </Reveal>
 
-          {/* ── Recommendation banner ── */}
-          {loaded &&
-            recommendation?.need &&
-            !recoBannerDismissed &&
-            treatment === NEED_TO_TREATMENTS[recommendation.need]?.[0] && (
-              <Reveal delay={0.15}>
-                <div className="mb-5 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#f0f7ed] dark:bg-[#91b149]/10 border border-[#91b149]/30">
-                  <p className="text-xs md:text-sm text-[#12394d] dark:text-white">
-                    {(() => {
-                      const treatmentValue =
-                        NEED_TO_TREATMENTS[recommendation.need]?.[0] ?? "";
-                      // Localise the treatment label too — the data
-                      // value is Arabic, the rendered label may be EN.
-                      const labelKey = TREATMENT_LABEL_KEYS[treatmentValue];
-                      const labelText = labelKey
-                        ? t(labelKey)
-                        : treatmentValue;
-                      return t("destinationsPage.appliedRecommendation").replace(
-                        "{treatment}",
-                        labelText,
-                      );
-                    })()}
-                  </p>
-                  <button
-                    onClick={() => {
-                      setRecoBannerDismissed(true);
-                      setTreatment("all");
-                    }}
-                    className="text-xs font-bold text-[#1d5770] dark:text-[#91b149] hover:underline whitespace-nowrap"
-                  >
-                    {t("destinationsPage.change")}
-                  </button>
-                </div>
-              </Reveal>
-            )}
-
-          {/* ── Advanced filters toggle + sort + view toggle ── */}
-          <Reveal delay={0.18}>
-            <div className="flex items-center justify-between gap-3 mb-5 pb-5 border-b border-[#d0dde4] dark:border-[#1e3a5f] flex-wrap">
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold bg-white dark:bg-[#162033] text-[#12394d] dark:text-white border border-[#d1d5db] dark:border-[#1e3a5f] hover:border-[#91b149] transition-colors"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                  </svg>
-                  <span>{t("destinationsPage.advancedFilters")}</span>
-                  {activeFilterCount > 0 && (
-                    <span className="flex items-center justify-center w-5 h-5 bg-[#91b149] text-white text-[10px] font-bold rounded-full">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                </button>
-
-                {/* View density toggle */}
-                <div className="inline-flex items-center bg-white dark:bg-[#162033] border border-[#d1d5db] dark:border-[#1e3a5f] rounded-full p-1">
-                  <button
-                    onClick={() => setDensity("grid")}
-                    className={`flex items-center justify-center w-8 h-8 rounded-full transition-all ${
-                      density === "grid"
-                        ? "bg-[#1d5770] text-white"
-                        : "text-[#7b7c7d] hover:text-[#1d5770]"
-                    }`}
-                    aria-label={t("destinationsPage.viewGrid")}
-                    title={t("destinationsPage.viewGrid")}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                    >
-                      <rect x="3" y="3" width="7" height="7" rx="1" />
-                      <rect x="14" y="3" width="7" height="7" rx="1" />
-                      <rect x="3" y="14" width="7" height="7" rx="1" />
-                      <rect x="14" y="14" width="7" height="7" rx="1" />
-                    </svg>
-                  </button>
-                  <button
-                    onClick={() => setDensity("list")}
-                    className={`flex items-center justify-center w-8 h-8 rounded-full transition-all ${
-                      density === "list"
-                        ? "bg-[#1d5770] text-white"
-                        : "text-[#7b7c7d] hover:text-[#1d5770]"
-                    }`}
-                    aria-label={t("destinationsPage.viewList")}
-                    title={t("destinationsPage.viewList")}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                    >
-                      <line x1="3" y1="6" x2="21" y2="6" />
-                      <line x1="3" y1="12" x2="21" y2="12" />
-                      <line x1="3" y1="18" x2="21" y2="18" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="px-4 py-2 rounded-full text-sm font-bold bg-white dark:bg-[#162033] text-[#12394d] dark:text-white border border-[#d1d5db] dark:border-[#1e3a5f] hover:border-[#91b149] transition-colors cursor-pointer"
-              >
-                {SORT_OPTIONS.map((s) => (
-                  <option key={s.key} value={s.key}>
-                    {t(s.labelKey)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </Reveal>
-
-          {/* ── Advanced filters panel ── */}
-          {showFilters && (
-            <Reveal delay={0.2}>
-              <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-xs font-bold text-[#7b7c7d] mb-2 block">
-                    {t("destinationsPage.distance.label")}
-                  </label>
-                  <select
+              {showFilters && (
+                <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <FilterSelect
+                    label={t("destinationsPage.distance.label")}
                     value={distance}
-                    onChange={(e) => setDistance(e.target.value)}
-                    className="w-full px-4 py-2 rounded-lg text-sm bg-white dark:bg-[#162033] text-[#12394d] dark:text-white border border-[#d1d5db] dark:border-[#1e3a5f] focus:border-[#91b149] outline-none"
-                  >
-                    {DISTANCE_FILTERS.map((f) => (
-                      <option key={f.key} value={f.key}>
-                        {t(f.labelKey)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-[#7b7c7d] mb-2 block">
-                    {t("destinationsPage.budget.label")}
-                  </label>
-                  <select
+                    onChange={(value) => {
+                      setQuickView("all");
+                      setDistance(value);
+                    }}
+                    options={DISTANCE_FILTERS}
+                    t={t}
+                  />
+                  <FilterSelect
+                    label={t("destinationsPage.budget.label")}
                     value={budget}
-                    onChange={(e) => setBudget(e.target.value)}
-                    className="w-full px-4 py-2 rounded-lg text-sm bg-white dark:bg-[#162033] text-[#12394d] dark:text-white border border-[#d1d5db] dark:border-[#1e3a5f] focus:border-[#91b149] outline-none"
-                  >
-                    {BUDGET_FILTERS.map((f) => (
-                      <option key={f.key} value={f.key}>
-                        {t(f.labelKey)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-[#7b7c7d] mb-2 block">
-                    {t("destinationsPage.duration.label")}
-                  </label>
-                  <select
+                    onChange={(value) => {
+                      setQuickView("all");
+                      setBudget(value);
+                    }}
+                    options={BUDGET_FILTERS}
+                    t={t}
+                  />
+                  <FilterSelect
+                    label={t("destinationsPage.duration.label")}
                     value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                    className="w-full px-4 py-2 rounded-lg text-sm bg-white dark:bg-[#162033] text-[#12394d] dark:text-white border border-[#d1d5db] dark:border-[#1e3a5f] focus:border-[#91b149] outline-none"
+                    onChange={(value) => {
+                      setQuickView("all");
+                      setDuration(value);
+                    }}
+                    options={DURATION_FILTERS}
+                    t={t}
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-col gap-3 border-t border-[#d0dde4] dark:border-[#1e3a5f] pt-4 md:flex-row md:items-center md:justify-between">
+                <p className="text-sm text-[#7b7c7d] dark:text-white/50">
+                  <span className="font-bold text-[#12394d] dark:text-white">{filtered.length}</span>{" "}
+                  {t("destinationsPage.filterCount").replace("{count}", "").trim()}
+                  {inSeasonCount > 0 && filtered.length > 0 && (
+                    <>
+                      {" "}· <span className="font-bold text-[#91b149]">{inSeasonCount}</span>{" "}
+                      {t("destinationsPage.inSeasonNow").replace("{count}", "").trim()}
+                    </>
+                  )}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {activeFilterCount > 0 && (
+                    <button onClick={resetAll} className="text-xs font-bold text-[#91b149] hover:underline">
+                      {t("destinationsPage.clearFilters")}
+                    </button>
+                  )}
+                  <select
+                    value={sort}
+                    onChange={(e) => {
+                      setQuickView("all");
+                      setSort(e.target.value);
+                    }}
+                    className="rounded-full border border-[#d1d5db] dark:border-[#1e3a5f] bg-white dark:bg-[#0a151f] px-4 py-2 text-sm font-bold text-[#12394d] dark:text-white"
                   >
-                    {DURATION_FILTERS.map((f) => (
-                      <option key={f.key} value={f.key}>
-                        {t(f.labelKey)}
-                      </option>
+                    {SORT_OPTIONS.map((s) => (
+                      <option key={s.key} value={s.key}>{t(s.labelKey)}</option>
                     ))}
                   </select>
                 </div>
               </div>
-            </Reveal>
-          )}
-
-          {/* ── Stats line ── */}
-          <Reveal delay={0.25}>
-            <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
-              <p className="text-sm text-[#7b7c7d] dark:text-white/50">
-                <span className="font-bold text-[#12394d] dark:text-white">
-                  {filtered.length}
-                </span>{" "}
-                {t("destinationsPage.filterCount")
-                  .replace("{count}", "")
-                  .trim()}
-                {inSeasonCount > 0 && filtered.length > 0 && (
-                  <>
-                    {" "}·{" "}
-                    <span className="text-[#91b149] font-bold">
-                      {inSeasonCount}
-                    </span>{" "}
-                    {t("destinationsPage.inSeasonNow")
-                      .replace("{count}", "")
-                      .trim()}
-                  </>
-                )}
-              </p>
-              {activeFilterCount > 0 && (
-                <button
-                  onClick={resetAll}
-                  className="text-xs text-[#91b149] hover:underline font-bold"
-                >
-                  {t("destinationsPage.clearFilters")}
-                </button>
-              )}
             </div>
           </Reveal>
 
-        </div>
-      </section>
-
-      {/* ── BODY ──────────────────────────────────────────────────────
-          Two render paths:
-            · No filters active → full-bleed narrative chapters (default).
-              The page reads like a journey: sea → mountain → oasis → desert.
-            · Any filter active → flat grid/list of just the matches. We
-              switch out of narrative because chapters with mixed/empty
-              destinations break the storytelling. */}
-      {activeFilterCount === 0 ? (
-        <div className="bg-white dark:bg-[#0d1b2a]">
-          {/* Sticky dot navigation — desktop only, jumps between chapters. */}
-          <ChapterNav />
-          {ENVIRONMENT_CHAPTERS.map((chapter, idx) => {
-            const destsForChapter = filtered.filter((d) =>
-              chapter.matchesEnvironment.includes(d.environment),
-            );
-            return (
-              <EnvironmentChapter
-                key={chapter.key}
-                chapter={chapter}
-                destinations={destsForChapter}
-                index={idx}
-              />
-            );
-          })}
-        </div>
-      ) : (
-        <section className="py-10 md:py-16 px-4 bg-[#f5f8fa] dark:bg-[#0a151f]">
-          <div
-            className="max-w-6xl mx-auto"
-            dir={locale === "en" ? "ltr" : "rtl"}
-          >
+          <section className="pt-2">
             {filtered.length > 0 ? (
-              <div
-                className={
-                  density === "grid"
-                    ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8"
-                    : "flex flex-col gap-3"
-                }
-              >
+              <div className={density === "grid" ? "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 md:gap-8" : "flex flex-col gap-3"}>
                 {filtered.map((dest, i) => (
-                  <Reveal key={dest.id} delay={Math.min(i * 0.06, 0.5)}>
+                  <Reveal key={dest.id} delay={Math.min(i * 0.05, 0.35)}>
                     <DestinationCard
                       dest={dest}
                       compact={density === "list"}
                       isRecommended={
                         !!recommendation &&
-                        (dest.id === recommendation.destinationId ||
-                          relevanceScore(dest, recommendation) >= 3)
+                        (dest.id === recommendation.destinationId || relevanceScore(dest, recommendation) >= 3)
                       }
                     />
                   </Reveal>
@@ -773,22 +703,54 @@ export default function DestinationsPage() {
                 action={
                   <button
                     onClick={resetAll}
-                    className="px-6 py-3 rounded-full bg-gradient-to-l from-[#91b149] to-[#6a8435] text-white font-bold text-sm hover:shadow-lg transition-all hover:scale-[1.03]"
+                    className="rounded-full bg-gradient-to-l from-[#91b149] to-[#6a8435] px-6 py-3 text-sm font-bold text-white transition-all hover:scale-[1.03] hover:shadow-lg"
                   >
                     {t("destinationsPage.clearFilters")}
                   </button>
                 }
               />
             )}
-          </div>
-        </section>
-      )}
-
+          </section>
+        </div>
+      </section>
     </SiteLayout>
   );
 }
 
 /* ── Sub-components ─────────────────────────────────────── */
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+  t,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { key: string; labelKey: string }[];
+  t: (key: string) => string;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-xs font-bold text-[#7b7c7d] dark:text-white/50">
+        {label}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-xl border border-[#d1d5db] dark:border-[#1e3a5f] bg-[#f5f8fa] dark:bg-[#0a151f] px-4 py-2.5 text-sm font-bold text-[#12394d] dark:text-white outline-none transition-colors focus:border-[#91b149]"
+      >
+        {options.map((option) => (
+          <option key={option.key} value={option.key}>
+            {t(option.labelKey)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function StatTile({
   value,
   label,

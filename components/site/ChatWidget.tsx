@@ -31,9 +31,9 @@ function parseSuggestions(content: string): [string, string[]] {
 }
 
 /**
- * Parse the optional BOOK directive — the model emits "BOOK: id|tier"
- * when it has confidently recommended a specific destination, so the
- * UI can render an inline "احجز X" CTA below the bubble.
+ * Legacy parser for old cached assistant messages that may include a
+ * BOOK directive. New model instructions do not emit BOOK anymore.
+ * If an old message has one, the UI renders an inline guidance CTA.
  *
  * Validates the destination ID and tier against known values; rejects
  * anything else to avoid letting the model render arbitrary URLs.
@@ -722,12 +722,9 @@ export default function ChatWidget() {
                               )}
                             </div>
 
-                            {/* Inline booking CTA — when the model
-                                confidently recommended a destination + tier,
-                                we surface a one-click route to the
-                                destination page (which scrolls to the
-                                pricing card and pre-selects the tier via
-                                sessionStorage for the lead form). */}
+                            {/* Legacy inline guidance CTA for old cached
+                                messages that still include BOOK. New model
+                                instructions no longer emit this directive. */}
                             {showBookCta && book && (
                               <motion.a
                                 initial={{ opacity: 0, y: 5 }}
@@ -748,8 +745,8 @@ export default function ChatWidget() {
                                 <div className={`flex-1 ${locale === "en" ? "text-left" : "text-right"}`}>
                                   <div className="text-[10px] font-bold opacity-80">
                                     {locale === "en"
-                                      ? `Book the ${TIER_LABEL_EN[book.tier]} package`
-                                      : `احجز الباقة ${TIER_LABEL_AR[book.tier]}`}
+                                      ? `Ask about the ${TIER_LABEL_EN[book.tier]} example`
+                                      : `اسأل عن النموذج ${TIER_LABEL_AR[book.tier]}`}
                                   </div>
                                   <div className="text-xs font-bold">
                                     {locale === "en"

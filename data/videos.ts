@@ -239,7 +239,7 @@ export const VIDEOS: Video[] = [
     description: "تقرير عام عن أهمية الوقاية الصحية وكيف تساعد السياحة العلاجية في الحفاظ على الصحة قبل المرض.",
     descriptionEn: "A general report on the importance of preventive health and how wellness tourism helps maintain health before illness strikes.",
     category: "report",
-    bunnyId: "",
+    bunnyId: "2a23ffbf-f774-4b9e-aba1-d40743bf01af",
     bunnyLibraryId: LIB,
     thumbnail: THUMB_WQAYA,
   },

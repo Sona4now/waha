@@ -62,7 +62,6 @@ function TherapyRoomContent() {
     settings,
     stats,
     meditatedToday,
-    records,
     recordSession,
     updateSettings,
     toggleFavorite,

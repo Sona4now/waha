@@ -4,7 +4,7 @@
     {
       "name": "waaha-dev",
       "runtimeExecutable": "/Users/youseffouad1icloud.com/.nvm/versions/node/v24.14.1/bin/node",
-      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev", "--webpack", "--port", "3000"],
+      "runtimeArgs": ["/Users/youseffouad1icloud.com/Desktop/mahaaa/node_modules/next/dist/bin/next", "dev", "--webpack", "--port", "3000"],
       "port": 3000
     }
   ]

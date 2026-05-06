@@ -9,7 +9,7 @@ import { localizePricing } from "@/lib/localize";
 interface Props {
   destinationId: string;
   destinationName: string;
-  /** Scrolls to the lead form when "احجز" is clicked. Caller passes the
+  /** Scrolls to the guidance form when the CTA is clicked. Caller passes the
    *  selector of the form section. */
   bookCtaTarget?: string;
 }
@@ -127,7 +127,7 @@ export default function PricingPackages({
 
   if (!pricing || pricing.packages.length === 0) return null;
 
-  function handleBook(tier: Tier) {
+  function handleAsk(tier: Tier) {
     if (typeof window === "undefined") return;
     // Stash the chosen tier so the lead form can pre-fill ملاحظات
     try {
@@ -147,7 +147,7 @@ export default function PricingPackages({
       <div className="max-w-6xl mx-auto px-4">
         <div className="text-center mb-10">
           <span className="inline-block text-xs font-bold text-[#91b149] uppercase tracking-wider mb-3">
-            {locale === "en" ? "Pricing & Packages" : "الأسعار والباقات"}
+            {locale === "en" ? "Example Plans" : "نماذج إرشادية"}
           </span>
           <h2 className="font-display text-3xl md:text-4xl font-black text-[#12394d] dark:text-white mb-3">
             {t("packages.sectionTitle").replace("{name}", destinationName)}
@@ -168,7 +168,7 @@ export default function PricingPackages({
               onToggleDetails={() =>
                 setOpenTier(openTier === pkg.tier ? null : pkg.tier)
               }
-              onBook={() => handleBook(pkg.tier)}
+              onBook={() => handleAsk(pkg.tier)}
             />
           ))}
         </div>

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { DestinationFull } from "@/data/siteData";
 import { showToast } from "./Toast";
 import { useTranslations } from "@/components/site/LocaleProvider";
+import { CONTACT_PHONE_INTL } from "@/lib/siteMeta";
 
 interface Props {
   destination: DestinationFull;
@@ -95,7 +96,7 @@ export default function QuickActions({ destination }: Props) {
         ? `Hi, I'm interested in wellness tourism information for ${destination.name}. Can you help me?`
         : `مرحباً، أنا مهتم بمعلومات السياحة العلاجية في ${destination.name}. هل يمكنكم مساعدتي؟`
     );
-    window.open(`https://wa.me/?text=${text}`, "_blank");
+    window.open(`https://wa.me/${CONTACT_PHONE_INTL}?text=${text}`, "_blank");
   }
 
   function openMaps() {

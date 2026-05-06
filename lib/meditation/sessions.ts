@@ -35,7 +35,9 @@ export interface VoClip {
 export interface Session {
   id: string;
   name: string;
+  nameEn?: string;
   subtitle: string;
+  subtitleEn?: string;
   /** Total duration in seconds */
   duration: number;
   pattern: Pattern;
@@ -48,6 +50,7 @@ export interface Session {
   timings?: BreathTimings;
   /** Short visible description in the library card */
   description?: string;
+  descriptionEn?: string;
   /** Ambient music track (mp3). Loops for the whole session.
    *  Resolved from env.ambientUrl if not specified. */
   audioTrack?: string;
@@ -75,8 +78,11 @@ export const SESSIONS: Session[] = [
   {
     id: "quick-calm",
     name: "البداية الهادئة",
+    nameEn: "Gentle Start",
     subtitle: "أول جلسة ليك — 3 دقايق",
+    subtitleEn: "Your first session — 3 minutes",
     description: "لو ده أول تأمل ليك، ابدأ هنا. مفيش ضغط.",
+    descriptionEn: "If this is your first meditation, start here. No pressure.",
     duration: 180,
     pattern: "breathe",
     env: "sea",
@@ -143,8 +149,11 @@ export const SESSIONS: Session[] = [
   {
     id: "box-focus",
     name: "تهدئة سريعة",
+    nameEn: "Quick Calm",
     subtitle: "قبل اجتماع أو امتحان — 5 دقايق",
+    subtitleEn: "Before a meeting or exam — 5 minutes",
     description: "تمرين التنفس المربع — نفس طريقة الـ Navy SEALs.",
+    descriptionEn: "Box breathing — the same method used by Navy SEALs.",
     duration: 300,
     pattern: "box",
     env: "sea",
@@ -211,8 +220,11 @@ export const SESSIONS: Session[] = [
   {
     id: "sleep-478",
     name: "قبل النوم",
+    nameEn: "Before Sleep",
     subtitle: "للأرق والتفكير الليلي — 10 دقايق",
+    subtitleEn: "For insomnia and night-time overthinking — 10 minutes",
     description: "تقنية 4-7-8 — معتمدة طبياً لتسريع النوم.",
+    descriptionEn: "The 4-7-8 technique — a clinically used sleep aid.",
     duration: 600,
     pattern: "478",
     env: "oasis",
@@ -288,8 +300,11 @@ export const SESSIONS: Session[] = [
   {
     id: "body-scan",
     name: "مسح الجسم",
+    nameEn: "Body Scan",
     subtitle: "تأمل موجه — 10 دقايق",
+    subtitleEn: "Guided meditation — 10 minutes",
     description: "هنمشي بالـ attention من فوق لتحت، نلاحظ كل جزء.",
+    descriptionEn: "Move attention from head to toe and notice each part.",
     duration: 600,
     pattern: "bodyscan",
     env: "mountain",
@@ -392,8 +407,11 @@ export const SESSIONS: Session[] = [
   {
     id: "beach-visualization",
     name: "رحلة الشاطئ",
+    nameEn: "Beach Visualization",
     subtitle: "تخيل موجه لسفاجا — 10 دقايق",
+    subtitleEn: "Guided Safaga visualization — 10 minutes",
     description: "هخدك لشط سفاجا وقت الغروب.",
+    descriptionEn: "A guided walk to Safaga's beach at sunset.",
     duration: 600,
     pattern: "guided",
     env: "sea",
@@ -469,8 +487,11 @@ export const SESSIONS: Session[] = [
   {
     id: "desert-silence",
     name: "صمت الصحراء",
+    nameEn: "Desert Silence",
     subtitle: "تأمل عميق في سيوة — 20 دقيقة",
+    subtitleEn: "Deep Siwa meditation — 20 minutes",
     description: "جلسة طويلة للمتقدمين. عشرين دقيقة صمت.",
+    descriptionEn: "A longer session for deeper practice: twenty minutes of quiet.",
     duration: 1200,
     pattern: "guided",
     env: "desert",
@@ -546,8 +567,11 @@ export const SESSIONS: Session[] = [
   {
     id: "mountain-focus",
     name: "تركيز جبل سيناء",
+    nameEn: "Sinai Mountain Focus",
     subtitle: "صفاء ذهن قبل يوم — 15 دقيقة",
+    subtitleEn: "Mental clarity before the day — 15 minutes",
     description: "إنت على قمة جبل سيناء، وقت الفجر.",
+    descriptionEn: "Imagine yourself at sunrise on a Sinai mountain summit.",
     duration: 900,
     pattern: "box",
     env: "mountain",
@@ -623,8 +647,11 @@ export const SESSIONS: Session[] = [
   {
     id: "gratitude",
     name: "الامتنان",
+    nameEn: "Gratitude",
     subtitle: "صباحية — 7 دقايق",
+    subtitleEn: "Morning practice — 7 minutes",
     description: "ابدأ يومك باحترام لكل حاجة جميلة.",
+    descriptionEn: "Start the day by noticing what is good.",
     duration: 420,
     pattern: "breathe",
     env: "oasis",
@@ -691,8 +718,11 @@ export const SESSIONS: Session[] = [
   {
     id: "anxiety-release",
     name: "التخلص من القلق",
+    nameEn: "Anxiety Release",
     subtitle: "في لحظة توتر — 10 دقايق",
+    subtitleEn: "For a tense moment — 10 minutes",
     description: "تقنية 5-4-3-2-1 + تنفس 4-7-8.",
+    descriptionEn: "5-4-3-2-1 grounding plus 4-7-8 breathing.",
     duration: 600,
     pattern: "478",
     env: "sea",
@@ -768,8 +798,11 @@ export const SESSIONS: Session[] = [
   {
     id: "deep-relax",
     name: "استرخاء عميق",
+    nameEn: "Deep Relaxation",
     subtitle: "نهاية الأسبوع — 30 دقيقة",
+    subtitleEn: "End-of-week reset — 30 minutes",
     description: "نص ساعة بالكامل ليك. تجديد شامل.",
+    descriptionEn: "A full half-hour for you. A complete reset.",
     duration: 1800,
     pattern: "bodyscan",
     env: "oasis",
@@ -856,15 +889,25 @@ export function getSession(id: string): Session {
   return SESSIONS.find((s) => s.id === id) || SESSIONS[0];
 }
 
+export function localizeSession(session: Session, locale: "ar" | "en"): Session {
+  if (locale !== "en") return session;
+  return {
+    ...session,
+    name: session.nameEn ?? session.name,
+    subtitle: session.subtitleEn ?? session.subtitle,
+    description: session.descriptionEn ?? session.description,
+  };
+}
+
 export const SESSION_TAGS = [
-  { id: "all", label: "الكل", icon: "✨" },
-  { id: "بداية", label: "للمبتدئين", icon: "🌱" },
-  { id: "تركيز", label: "تركيز", icon: "🎯" },
-  { id: "تهدئة", label: "تهدئة", icon: "💨" },
-  { id: "قلق", label: "للقلق", icon: "💚" },
-  { id: "نوم", label: "للنوم", icon: "🌙" },
-  { id: "تأمل", label: "تأمل عميق", icon: "🧘" },
-  { id: "صباح", label: "صباحية", icon: "☀️" },
+  { id: "all", label: "الكل", labelEn: "All", icon: "✨" },
+  { id: "بداية", label: "للمبتدئين", labelEn: "Beginner", icon: "🌱" },
+  { id: "تركيز", label: "تركيز", labelEn: "Focus", icon: "🎯" },
+  { id: "تهدئة", label: "تهدئة", labelEn: "Calm", icon: "💨" },
+  { id: "قلق", label: "للقلق", labelEn: "Anxiety", icon: "💚" },
+  { id: "نوم", label: "للنوم", labelEn: "Sleep", icon: "🌙" },
+  { id: "تأمل", label: "تأمل عميق", labelEn: "Deep meditation", icon: "🧘" },
+  { id: "صباح", label: "صباحية", labelEn: "Morning", icon: "☀️" },
 ] as const;
 
 /** Helper: the flat array of narration lines for the given locale. */
