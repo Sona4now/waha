@@ -58,17 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = normaliseLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   const isEn = locale === "en";
 
-  const title = isEn
-    ? "Therapeutic tourism in Egypt | Waaha — Book your healing trip"
-    : "السياحة الاستشفائية في مصر | واحة — احجز رحلتك العلاجية";
+  const title = "Waha Website";
 
   const description = isEn
     ? "Therapeutic tourism in Egypt — Waaha is a platform for booking natural-therapy trips in Safaga, Siwa, Sinai, Fayoum, and the oases. Sulphur water, black sand, and climate therapy with curated packages and transparent prices."
     : "السياحة الاستشفائية في مصر — منصة واحة لحجز رحلات العلاج الطبيعي في سفاجا، سيوة، سيناء، الفيوم، والواحات. علاج بالمياه الكبريتية، الرمال السوداء، والعلاج بالمناخ مع باقات مدروسة وأسعار شفافة.";
 
-  const ogTitle = isEn
-    ? "Therapeutic tourism in Egypt | Waaha"
-    : "السياحة الاستشفائية في مصر | واحة";
+  const ogTitle = "Waha Website";
 
   const ogDescription = isEn
     ? "Book your therapeutic trip in Egypt — Safaga (psoriasis & rheumatism), Siwa (sulphur water), Sinai (mountains & asthma), Fayoum (relaxation). Transparent pricing and WhatsApp booking."
