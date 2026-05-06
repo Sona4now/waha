@@ -28,15 +28,26 @@ const FALLBACK_AMBIENT: Record<IntroAmbient, string> = {
    ───────────────────────────────────────────────────────── */
 
 export type IntroVoId =
+  // Hook
   | "hook-1"
   | "hook-2"
+  // Discovery
+  | "discovery-question"
   | "discovery-sea"
   | "discovery-desert"
   | "discovery-mountains"
   | "discovery-oasis"
-  | "q1"
-  | "q2"
-  | "q3"
+  // Questions — narrative versions (q1/q2/q3 kept for compat)
+  | "q1" | "q2" | "q3"
+  | "need-question"
+  | "need-body"
+  | "need-mind"
+  | "need-relax"
+  | "style-question"
+  | "style-calm"
+  | "style-exploratory"
+  | "style-deep"
+  // Processing + Reveal
   | "processing"
   | "reveal-safaga"
   | "reveal-siwa"
@@ -45,6 +56,7 @@ export type IntroVoId =
   | "reveal-bahariya"
   | "reveal-wadi-degla"
   | "reveal-shagie-farms"
+  // Transition
   | "transition";
 
 /** Quick map from clip id to the spoken text in each locale.
@@ -62,22 +74,33 @@ export const INTRO_VO_TEXT: Record<
     ar: "أحياناً... يبدأ من مكان",
     en: "Sometimes… it starts with a place",
   },
-  "discovery-sea": { ar: "البحر", en: "The sea" },
-  "discovery-desert": { ar: "الصحراء", en: "The desert" },
-  "discovery-mountains": { ar: "الجبال", en: "The mountains" },
-  "discovery-oasis": { ar: "الواحات", en: "The oases" },
-  q1: {
-    ar: "ما الذي تبحث عنه؟",
-    en: "What are you looking for?",
-  },
-  q2: {
+  "discovery-question": {
     ar: "أين تجد راحتك؟",
     en: "Where do you find peace?",
   },
-  q3: {
-    ar: "كيف تتخيّل رحلتك؟",
-    en: "How do you imagine your journey?",
+  "discovery-sea":       { ar: "البحر",     en: "The sea"       },
+  "discovery-desert":    { ar: "الصحراء",   en: "The desert"    },
+  "discovery-mountains": { ar: "الجبال",    en: "The mountains" },
+  "discovery-oasis":     { ar: "الواحات",   en: "The oases"     },
+  // Legacy compat
+  q1: { ar: "ما الذي تبحث عنه؟",     en: "What are you looking for?"       },
+  q2: { ar: "أين تجد راحتك؟",         en: "Where do you find peace?"        },
+  q3: { ar: "كيف تتخيّل رحلتك؟",     en: "How do you imagine your journey?" },
+  // Narrative question VOs
+  "need-question": {
+    ar: "ما الذي يحتاج أن يهدأ؟",
+    en: "What needs to find calm?",
   },
+  "need-body":  { ar: "الجسد",  en: "The body"  },
+  "need-mind":  { ar: "العقل",  en: "The mind"  },
+  "need-relax": { ar: "النفس",  en: "The soul"  },
+  "style-question": {
+    ar: "أي طريق يشبهك الآن؟",
+    en: "Which path feels like you right now?",
+  },
+  "style-calm":        { ar: "طريق هادئ",      en: "A calm path"       },
+  "style-exploratory": { ar: "طريق مفتوح",     en: "An open path"      },
+  "style-deep":        { ar: "طريق عميق",      en: "A deep path"       },
   processing: {
     ar: "نرسم لك رحلتك",
     en: "Mapping your journey",

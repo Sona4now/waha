@@ -42,24 +42,24 @@ export default function QuestionStep({
   const question = localizeQuestion(rawQuestion, locale);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [selectionVoId, setSelectionVoId] = useState<IntroVoId | null>(null);
 
   const activeBg = hovered || selected;
 
-  // Map question step index → VO id. The clip is read 300ms after
-  // the question fades in (matching the heading animation delay).
-  const voId: IntroVoId | null =
-    stepIndex === 0
-      ? "q1"
-      : stepIndex === 1
-        ? "q2"
-        : stepIndex === 2
-          ? "q3"
-          : null;
-  useIntroVoice(voId, { delay: 300 });
+  // Narrative question VO — reads the question text after it fades in.
+  const questionVoId: IntroVoId | null =
+    stepIndex === 0 ? "need-question" :
+    stepIndex === 1 ? "style-question" : null;
+  useIntroVoice(questionVoId, { delay: 300 });
+
+  // Selection confirmation VO — reads the chosen option label.
+  useIntroVoice(selectionVoId, { delay: 0 });
 
   function handleSelect(id: string) {
     if (selected) return;
     setSelected(id);
+    const prefix = stepIndex === 0 ? "need" : "style";
+    setSelectionVoId(`${prefix}-${id}` as IntroVoId);
     setTimeout(() => onAnswer(id), 600);
   }
 

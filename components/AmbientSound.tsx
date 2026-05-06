@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { resolveIntroAmbient, type IntroAmbient } from "@/lib/introAudio";
+import { registerAmbient, unregisterAmbient } from "@/lib/audioOrchestrator";
 
 interface Props {
   track?: IntroAmbient;
@@ -43,6 +44,7 @@ export default function AmbientSound({
     audio.volume = volume;
     audio.preload = "auto";
     audioRef.current = audio;
+    registerAmbient(audio, volume);
 
     audio.addEventListener("canplaythrough", () => setReady(true), {
       once: true,
@@ -51,6 +53,7 @@ export default function AmbientSound({
     return () => {
       audio.pause();
       audio.src = "";
+      unregisterAmbient();
     };
   }, [resolvedSrc, volume]);
 

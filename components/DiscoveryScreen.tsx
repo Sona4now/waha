@@ -57,7 +57,8 @@ export default function DiscoveryScreen({ onDone }: Props) {
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
-  // Only announce the environment the user explicitly picks — not on every auto-cycle tick.
+  // Question narration on mount, selection narration on pick.
+  useIntroVoice("discovery-question", { delay: 700 });
   const [voiceId, setVoiceId] = useState<IntroVoId | null>(null);
   useIntroVoice(voiceId, { delay: 200 });
 

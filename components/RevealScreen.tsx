@@ -5,6 +5,7 @@ import { Destination } from "@/data/destinations";
 import Particles from "./Particles";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { useIntroVoice } from "@/hooks/useIntroVoice";
+import { useSpeakText } from "@/hooks/useSpeakText";
 import type { IntroVoId } from "@/lib/introAudio";
 import type { Answers } from "@/utils/getRecommendation";
 
@@ -47,10 +48,12 @@ export default function RevealScreen({ destination, answers, onExplore, on360, o
   const { locale } = useTranslations();
   const why = buildWhy(answers, locale);
 
-  // Play the destination's reveal VO once the screen mounts. The
-  // 1200ms delay matches the heading's animation timing — the spoken
-  // name lands as the visual name finishes its fade-in.
+  // Destination reveal VO — fires with the heading fade-in at 1200ms.
   useIntroVoice(`reveal-${destination.id}` as IntroVoId, { delay: 1200 });
+
+  // Personalised "why" VO — fires after the reveal VO finishes (~5s total).
+  // Dynamic text so Web Speech is used automatically (no MP3 needed).
+  useSpeakText(why || null, { delay: 5500 });
 
   return (
     <motion.div
