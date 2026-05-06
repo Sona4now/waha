@@ -15,10 +15,8 @@ export default function LanguageSwitcher() {
 
   const next: Locale = locale === "ar" ? "en" : "ar";
   const label = locale === "ar" ? "EN" : "ع";
-  // The hint text is shown in the OPPOSITE language so it's legible
-  // in both states ("Switch to English" when AR, "العربية" when EN).
   const tooltip =
-    locale === "ar" ? "Switch to English" : "التحويل للعربية";
+    locale === "ar" ? "Switch to English" : "Switch to Arabic";
 
   return (
     <button

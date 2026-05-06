@@ -1432,6 +1432,534 @@ const BAHARIYA_SITES: TherapeuticSite[] = [
   },
 ];
 
+type TherapeuticSiteEn = {
+  name: string;
+  subtitle: string;
+  sections: { title: string; content: string[] }[];
+  warnings?: string[];
+  quickFacts: { label: string; value: string }[];
+};
+
+const THERAPEUTIC_SITE_EN: Record<string, TherapeuticSiteEn> = {
+  "wadi-asal": {
+    name: "Wadi Asal",
+    subtitle: "Sulfur lake — Ras Sudr",
+    sections: [
+      {
+        title: "Geographic setting",
+        content: [
+          "Located south of Ras Sudr in South Sinai, about 10 km from the city, in a coastal desert area near the Gulf of Suez.",
+          "The site sits in a low geological zone where faults allow hot groundwater to reach the surface.",
+          "The setting is open desert; a tree barrier was planted around the spring to make the wellness experience more suitable.",
+        ],
+      },
+      {
+        title: "Sulfur water",
+        content: [
+          "The water comes from a very deep aquifer, with source temperature reported at about 200°C.",
+          "It forms a natural 100-meter channel and collects in a natural lake of about 150 m² and 2 meters deep.",
+          "The temperature is highest at the source and cools in the lake, allowing safer bathing.",
+        ],
+      },
+      {
+        title: "Therapeutic value",
+        content: [
+          "Heat can relax muscles, reduce tension, support circulation, and ease joint and rheumatic pain.",
+          "Sulfur may be absorbed through the skin and is commonly associated with psoriasis and eczema relief.",
+          "Steam inhalation may support breathing in asthma and sinus cases.",
+        ],
+      },
+    ],
+    warnings: ["Not suitable for pregnancy", "Risky for high blood pressure", "Not suitable for kidney failure"],
+    quickFacts: [
+      { label: "Source heat", value: "200°C" },
+      { label: "Lake area", value: "150 m²" },
+      { label: "Depth", value: "2 m" },
+      { label: "Daily flow", value: "20 m³" },
+    ],
+  },
+  serabit: {
+    name: "Serabit el-Khadim",
+    subtitle: "Mountain plateau — South Sinai",
+    sections: [
+      {
+        title: "Geographic setting",
+        content: [
+          "In the mountains of South Sinai, around 1,100-1,200 meters above sea level.",
+          "A mountain climate: cold in winter and milder in summer. The plateau is sandstone and quartz, rich in turquoise and copper.",
+        ],
+      },
+      {
+        title: "Wellness environment",
+        content: [
+          "Indirect wellness through isolation, quiet, and mountain atmosphere.",
+          "Summer sand therapy is locally used to ease rheumatic pain.",
+          "Rock-salt rooms are used for respiratory support.",
+          "Bedouin traditions connect quartz and turquoise with calming energy.",
+        ],
+      },
+      {
+        title: "Historical value",
+        content: [
+          "A turquoise mining center since Egypt's Fourth Dynasty.",
+          "Temple of Hathor, the Lady of Turquoise, with carved caves and rare inscriptions.",
+          "Home to Proto-Sinaitic inscriptions, one of the earliest known alphabetic writing systems.",
+        ],
+      },
+    ],
+    quickFacts: [
+      { label: "Elevation", value: "1,200 m" },
+      { label: "Rocks", value: "Quartz + turquoise" },
+      { label: "History", value: "Fourth Dynasty" },
+      { label: "Key find", value: "Early alphabet" },
+    ],
+  },
+  "hammam-musa": {
+    name: "Hammam Musa",
+    subtitle: "El Tor — Gulf of Suez coast",
+    sections: [
+      {
+        title: "Geographic setting",
+        content: [
+          "Located in El Tor on the Gulf of Suez coast, between mountain, oasis, and bay.",
+          "Natural sulfur springs rise from beneath the mountain and flow into prepared bathing basins.",
+          "A major therapeutic tourism point in the area.",
+        ],
+      },
+      {
+        title: "Therapeutic properties",
+        content: [
+          "Warm sulfur water around 37°C, renewed year-round, rich in sulfur, sodium, magnesium, and calcium.",
+          "Commonly associated with psoriasis, eczema, rheumatism, and circulation support.",
+          "The area contains algae valued locally for skin and hair.",
+          "Five main springs flow into prepared bathing pools.",
+        ],
+      },
+      {
+        title: "Historical value",
+        content: [
+          "Associated in local tradition with Prophet Moses during the Exodus route from Egypt.",
+          "Stories say the springs were used for skin ailments among his people.",
+        ],
+      },
+    ],
+    quickFacts: [
+      { label: "Water heat", value: "37°C" },
+      { label: "Springs", value: "5" },
+      { label: "Minerals", value: "Sulfur + sodium" },
+      { label: "Flow", value: "Year-round" },
+    ],
+  },
+  "uyun-musa": {
+    name: "Uyun Musa",
+    subtitle: "Gulf of Suez coast",
+    sections: [
+      {
+        title: "Geographic setting",
+        content: [
+          "A tourism and heritage area on the Gulf of Suez coast, 35 km from Ahmed Hamdy Tunnel.",
+          "One of the first stops travelers see on the way to Sharm El Sheikh.",
+        ],
+      },
+      {
+        title: "Historical value",
+        content: [
+          "Linked to the story of Moses striking the rock and twelve springs emerging.",
+          "Tradition mentions 12 springs and 70 palm trees; the palm trees remain part of the site's identity.",
+        ],
+      },
+      {
+        title: "Development work",
+        content: [
+          "Seven springs were cleaned, analyzed, and reopened on February 10, 2018.",
+          "Water analysis by heritage authorities classified it as fresh water.",
+        ],
+      },
+    ],
+    quickFacts: [
+      { label: "Springs", value: "12" },
+      { label: "Palm trees", value: "70" },
+      { label: "Reopened", value: "2018" },
+      { label: "Distance", value: "35 km" },
+    ],
+  },
+  "ain-birizi": {
+    name: "Ain Birizi",
+    subtitle: "Mineral mud",
+    sections: [
+      { title: "Properties", content: ["Warm sulfur water with natural mud rich in minerals and iron.", "Associated with skin wellness and fresher-looking skin."] },
+    ],
+    quickFacts: [
+      { label: "Type", value: "Sulfuric" },
+      { label: "Mud", value: "Iron-rich" },
+      { label: "Focus", value: "Skin" },
+      { label: "Skin", value: "Freshness" },
+    ],
+  },
+  "bir-wahid": {
+    name: "Bir Wahed",
+    subtitle: "Hot and cold spring — thermal contrast",
+    sections: [
+      { title: "Properties", content: ["The hot spring reaches up to 70°C and is used for muscle relaxation and rheumatic pain.", "The cold lake supports swimming and psychological relaxation.", "Moving between hot and cold creates thermal contrast that can stimulate circulation."] },
+    ],
+    quickFacts: [
+      { label: "Heat", value: "70°C" },
+      { label: "Contrast", value: "Hot + cold" },
+      { label: "Focus", value: "Rheumatism" },
+      { label: "Effect", value: "Circulation" },
+    ],
+  },
+  "ain-cleopatra": {
+    name: "Cleopatra Spring",
+    subtitle: "Juba spring — cultural and recreational",
+    sections: [
+      { title: "Properties", content: ["Mineral and sulfur water with seasonal temperature contrast.", "Close to the Temple of Amun, linking wellness with historical value.", "A local tradition connects the spring with bridal bathing rituals.", "The water also supports nearby palms and olive trees."] },
+    ],
+    quickFacts: [
+      { label: "Temperature", value: "Stable" },
+      { label: "History", value: "Amun temple" },
+      { label: "Use", value: "Swimming" },
+      { label: "Nature", value: "Mineral" },
+    ],
+  },
+  "salt-lakes": {
+    name: "Salt Lakes",
+    subtitle: "Thalassotherapy and halotherapy",
+    sections: [
+      { title: "Properties", content: ["Salinity can reach very high levels and the water is mineral-rich.", "Key minerals include magnesium, potassium, and calcium.", "Commonly linked to skin conditions, joint pain, and circulation support.", "Floating reduces pressure on the spine and joints."] },
+    ],
+    quickFacts: [
+      { label: "Salinity", value: "Very high" },
+      { label: "Elements", value: "84 minerals" },
+      { label: "Method", value: "Floating" },
+      { label: "Focus", value: "Skin + joints" },
+    ],
+  },
+  "salt-cave": {
+    name: "Salt Cave",
+    subtitle: "Respiratory halotherapy",
+    sections: [
+      { title: "Properties", content: ["Rock-salt and iodine particles are used locally for asthma, chest sensitivity, and sinus comfort.", "May support thyroid balance.", "Sessions are time-limited, usually around 45 minutes, with psychological relaxation."] },
+    ],
+    quickFacts: [
+      { label: "Duration", value: "45 min" },
+      { label: "Focus", value: "Respiratory" },
+      { label: "Components", value: "Iodine + salt" },
+      { label: "Thyroid", value: "Balance" },
+    ],
+  },
+  dakrour: {
+    name: "Dakrour Mountain Sand Baths",
+    subtitle: "Hot sand burial therapy",
+    sections: [
+      { title: "Properties", content: ["The body is covered with hot sand for about 10-15 minutes.", "Used locally for rheumatism, back pain, disc issues, and gout.", "Dakrour Mountain retains heat with low natural radiation, making it suitable for sand therapy."] },
+    ],
+    quickFacts: [
+      { label: "Duration", value: "10-15 min" },
+      { label: "Focus", value: "Rheumatism" },
+      { label: "Method", value: "Sand burial" },
+      { label: "Radiation", value: "Low" },
+    ],
+  },
+  "wadi-hitan": {
+    name: "Wadi El Hitan",
+    subtitle: "World Heritage — Wadi El Rayan Protectorate",
+    sections: [
+      { title: "Global significance", content: ["UNESCO listed it as a World Heritage Site in 2005, Egypt's first natural site on the list.", "An open geological museum with more than 400 fossils and 205 complete skeletons.", "It helps scientists trace whale evolution from land mammals to sea creatures."] },
+      { title: "Biodiversity", content: ["Home to gazelles, desert foxes, wolves, and falcons.", "Varied terrain makes it strong for astronomy watching.", "Dry air may suit people seeking respiratory comfort and a lighter nature reset."] },
+    ],
+    quickFacts: [
+      { label: "Listed", value: "UNESCO 2005" },
+      { label: "Fossils", value: "400+" },
+      { label: "Skeletons", value: "205" },
+      { label: "Environment", value: "Desert" },
+    ],
+  },
+  "uyun-rayan": {
+    name: "Rayan Springs",
+    subtitle: "Wadi El Rayan Protectorate — sulfur springs",
+    sections: [
+      { title: "Sulfur springs", content: ["Four natural warm sulfur springs emerge through the rocks.", "Rich in hydrogen sulfide, magnesium, and calcium.", "Surrounded by palms, green pasture, and more than 100 bird species."] },
+      { title: "Common uses", content: ["Linked locally to rheumatism, back and neck pain, joint pain, and disc issues.", "Also used for chronic skin discomfort and dryness.", "Warmth may support muscle relaxation and circulation."] },
+    ],
+    quickFacts: [
+      { label: "Springs", value: "4" },
+      { label: "Minerals", value: "Sulfur + calcium" },
+      { label: "Birds", value: "100+ species" },
+      { label: "Focus", value: "Joints + skin" },
+    ],
+  },
+  "magic-lake": {
+    name: "Magic Lake",
+    subtitle: "Wadi El Rayan — mental wellness",
+    sections: [
+      { title: "Properties", content: ["A quiet lake around 35 meters deep; its color shifts with the angle of sunlight.", "The surrounding mountain has natural pits known locally as Angel Holes.", "A natural setting for relaxation, walking, meditation, and sand activities."] },
+      { title: "Wellness", content: ["Suitable for daily stress relief and light nature reset.", "Clear desert weather attracts visitors looking for psychological calm."] },
+    ],
+    quickFacts: [
+      { label: "Depth", value: "35 m" },
+      { label: "Phenomenon", value: "Color shift" },
+      { label: "Type", value: "Mental reset" },
+      { label: "Activities", value: "Meditation + walking" },
+    ],
+  },
+  "tunis-village": {
+    name: "Tunis Village",
+    subtitle: "Eco-tourism and traditional wellness",
+    sections: [
+      { title: "Environment", content: ["Green farmland, mud-brick homes, and palms shading the roads.", "A village model that blends tourism with nature, known for handmade pottery workshops."] },
+      { title: "Wellness", content: ["A calming environment that can reduce mental stress and support a lighter mood.", "Traditional practices include cupping and natural massage for back, neck, and spine discomfort."] },
+    ],
+    quickFacts: [
+      { label: "Style", value: "Eco village" },
+      { label: "Crafts", value: "Hand pottery" },
+      { label: "Wellness", value: "Massage + cupping" },
+      { label: "Air", value: "Clean" },
+    ],
+  },
+  "white-desert": {
+    name: "White Desert",
+    subtitle: "Natural protectorate — limestone and chalk formations",
+    sections: [
+      { title: "Nature", content: ["A unique protectorate with stone formations carved by wind over millions of years.", "Activities include walking, camping, nature watching, and photography."] },
+      { title: "Mental wellness", content: ["Immersion in vast scenery can trigger awe and reduce mental stress.", "Supports mindfulness and digital detox."] },
+    ],
+    quickFacts: [
+      { label: "Type", value: "Protectorate" },
+      { label: "Formations", value: "Limestone + chalk" },
+      { label: "Activities", value: "Camping + walking" },
+      { label: "Focus", value: "Mental" },
+    ],
+  },
+  "black-desert": {
+    name: "Black Desert",
+    subtitle: "Volcanic terrain — basalt and quartz",
+    sections: [
+      { title: "Nature", content: ["Distinct volcanic terrain with basalt and quartz rocks, hills, and clear geological variety."] },
+      { title: "Wellness", content: ["May help reduce mental pressure and support focus and relaxation.", "Clean, quiet surroundings create distance from pollution and noise."] },
+    ],
+    quickFacts: [
+      { label: "Rocks", value: "Basalt + quartz" },
+      { label: "Effect", value: "Stress relief" },
+      { label: "Environment", value: "Clean + quiet" },
+      { label: "Focus", value: "Burnout" },
+    ],
+  },
+  "crystal-mountain": {
+    name: "Crystal Mountain",
+    subtitle: "Open natural museum — quartz crystals",
+    sections: [
+      { title: "Properties", content: ["Transparent quartz crystals reveal mineral and salt deposits accumulated over millions of years.", "Watching rare crystals can support mental reset after stress.", "The place strengthens a sense of grounding with the environment."] },
+    ],
+    quickFacts: [
+      { label: "Type", value: "Clear quartz" },
+      { label: "Age", value: "Millions of years" },
+      { label: "Focus", value: "Mental balance" },
+      { label: "Technique", value: "Grounding" },
+    ],
+  },
+  "gara-cave": {
+    name: "Gara Cave",
+    subtitle: "Rock formations and Stone Age drawings",
+    sections: [
+      { title: "Properties", content: ["Rising and hanging rock formations that resemble stone waterfalls.", "Rock drawings date back to the Neolithic period."] },
+      { title: "Wellness", content: ["Encourages deep focus and separation from daily noise.", "Cognitive and aesthetic stimulation can support recovery from burnout."] },
+    ],
+    quickFacts: [
+      { label: "History", value: "Stone Age" },
+      { label: "Formations", value: "Stalactites + stalagmites" },
+      { label: "Focus", value: "Mental focus" },
+      { label: "Effect", value: "Cognitive spark" },
+    ],
+  },
+  "bir-sigam": {
+    name: "Bir Sigam",
+    subtitle: "Hot sulfur water around 45°C",
+    sections: [
+      { title: "Therapeutic properties", content: ["Hot sulfur water around 45°C, used locally for rheumatism, arthritis, and digestive discomfort.", "May help relaxation and stress reduction with possible support for gut microbiome balance."] },
+    ],
+    quickFacts: [
+      { label: "Heat", value: "45°C" },
+      { label: "Focus", value: "Rheumatism" },
+      { label: "Digestion", value: "Microbiome" },
+      { label: "Mental", value: "Relaxation" },
+    ],
+  },
+  "sphinx-rock": {
+    name: "Sphinx Rock",
+    subtitle: "Rare geological formation — desert icon",
+    sections: [
+      { title: "Wellness", content: ["The route requires physical effort followed by a strong visual reward.", "This effort-reward loop can ease burnout and redirect negative energy."] },
+    ],
+    quickFacts: [
+      { label: "Type", value: "Geological formation" },
+      { label: "Sculpted by", value: "Erosion" },
+      { label: "Technique", value: "Effort-reward" },
+      { label: "Focus", value: "Burnout" },
+    ],
+  },
+  "palm-farms": {
+    name: "Palm Farms and Diet",
+    subtitle: "Nutritional detox",
+    sections: [
+      { title: "Therapeutic food", content: ["Dates, olives, olive oil, and desert honey form a natural diet that may support the microbiome and reduce inflammation.", "Nutritional detox means replacing processed foods with natural ingredients.", "Bedouin bread is traditionally made without industrial yeast.", "Local herbs such as wormwood, karkade, wild mint, and sidr support digestion and calm."] },
+    ],
+    quickFacts: [
+      { label: "Food", value: "Dates + olives" },
+      { label: "Bread", value: "Natural Bedouin" },
+      { label: "Herbs", value: "Wormwood + anise" },
+      { label: "Focus", value: "Nutritional detox" },
+    ],
+  },
+  "wadi-hiz": {
+    name: "Wadi El Heiz",
+    subtitle: "Eco and heritage value — ancient desert church",
+    sections: [
+      { title: "Properties", content: ["South of the oasis by about 40-45 km; an area with high environmental and heritage value.", "Known for one of the oldest churches in Egypt's Western Desert.", "One of the richest agricultural areas for Siwan dates, olives, and pomegranates."] },
+      { title: "Wellness", content: ["Good for light exercises such as breathing and stretching.", "Helps reduce fatigue from moving between different environments.", "Locally associated with joint pain, back pain, and nervous exhaustion relief.", "Medicinal herbs include wormwood, hibiscus, wild mint, and sidr."] },
+    ],
+    quickFacts: [
+      { label: "Distance", value: "40-45 km" },
+      { label: "Heritage", value: "Ancient church" },
+      { label: "Focus", value: "Joints + nerves" },
+      { label: "Farming", value: "Dates + olives" },
+    ],
+  },
+};
+
+const SAFAGA_ELEMENTS_EN: Record<string, { name: string; content: string[] }> = {
+  geography: {
+    name: "Geographic setting",
+    content: [
+      "Safaga is surrounded by high mountain chains that act as a natural barrier against wind, dust, and pollutants.",
+      "The air is dry, clean, and low in impurities.",
+      "Clear skies allow ultraviolet rays to arrive with stronger and more stable intensity.",
+      "Heliotherapy in Safaga can be stronger than humid or misty coastal locations.",
+    ],
+  },
+  sun: {
+    name: "Sunlight",
+    content: [
+      "Safaga is known for high UVA and UVB exposure, often discussed in relation to psoriasis care.",
+      "Sunlight helps the body produce vitamin D3, which is connected to immune regulation.",
+      "Best exposure times are sunrise and sunset, when rays are longer and gentler.",
+      "Safaga has almost continuous sunshine throughout the year.",
+    ],
+  },
+  sea: {
+    name: "Sea water",
+    content: [
+      "The gulf has islands and coral reefs, so currents are weaker and water movement is calmer.",
+      "Salinity is reported around 35%, a high level compared with many seas.",
+      "The body floats more easily, reducing joint pressure and pain sensation.",
+      "Circulation can improve, helping blood reach the skin and limbs more comfortably.",
+      "Low strontium in Safaga water is one explanation often discussed for its psoriasis value.",
+    ],
+  },
+  sand: {
+    name: "Black sand",
+    content: [
+      "Black sand is mineral-rich and contains safe low levels of natural radioactive elements.",
+      "Sand therapy is usually done by covering the body with hot sand for 15-30 minutes.",
+      "Heat may expand blood vessels, stimulate circulation, reduce inflammation, and ease pain.",
+      "It is commonly associated with rheumatoid conditions, arthritis, and bone pain.",
+    ],
+  },
+};
+
+const SAFAGA_DISEASES_EN: Record<string, { name: string; description: string; treatment: string; warning: string }> = {
+  الصدفية: {
+    name: "Psoriasis",
+    description: "A non-contagious immune-related skin condition; it is not caused by food.",
+    treatment: "Sun exposure twice daily plus regular sea bathing for two to four weeks.",
+    warning: "Cortisone should not be used during environmental therapy without medical supervision.",
+  },
+  الروماتويد: {
+    name: "Rheumatoid arthritis",
+    description: "An autoimmune condition affecting joints, causing pain, swelling, and sometimes deformity.",
+    treatment: "Hot sand burial with regular sessions for two to four weeks.",
+    warning: "Not suitable for some heart, diabetes, or blood pressure patients.",
+  },
+};
+
+const SAFAGA_CENTERS_EN: Record<string, { name: string; desc: string }> = {
+  "مينا فيل": { name: "Menaville", desc: "Mineral-rich black sand — joint care + diving" },
+  "خليج أبو سوما": { name: "Abu Soma Bay", desc: "Soft sand and clear water — marine therapy" },
+  "لوتس باي": { name: "Lotus Bay", desc: "High salinity — water-based wellness programs" },
+};
+
+const SIWA_QUICK_STATS_EN = [
+  { label: "Springs", value: "200" },
+  { label: "Wells", value: "1,000" },
+  { label: "Water output", value: "190,000 m³/day" },
+  { label: "Reserve area", value: "7,800 km²" },
+  { label: "Plant species", value: "154" },
+  { label: "Palm trees", value: "300,000" },
+];
+
+function localizeTherapeuticSite(
+  site: TherapeuticSite,
+  locale: "ar" | "en",
+): TherapeuticSite {
+  if (locale !== "en") return site;
+  const en = THERAPEUTIC_SITE_EN[site.id];
+  if (!en) return site;
+  return {
+    ...site,
+    name: en.name,
+    subtitle: en.subtitle,
+    sections: site.sections.map((section, index) => ({
+      ...section,
+      title: en.sections[index]?.title ?? section.title,
+      content: en.sections[index]?.content ?? section.content,
+    })),
+    warnings: en.warnings ?? site.warnings,
+    quickFacts: site.quickFacts.map((fact, index) => ({
+      ...fact,
+      label: en.quickFacts[index]?.label ?? fact.label,
+      value: en.quickFacts[index]?.value ?? fact.value,
+    })),
+  };
+}
+
+function localizeSafagaElement(
+  element: SafagaElement,
+  locale: "ar" | "en",
+): SafagaElement {
+  if (locale !== "en") return element;
+  const en = SAFAGA_ELEMENTS_EN[element.id];
+  if (!en) return element;
+  return { ...element, name: en.name, content: en.content };
+}
+
+function localizeSafagaDisease(
+  disease: (typeof SAFAGA_DISEASES)[number],
+  locale: "ar" | "en",
+) {
+  if (locale !== "en") return disease;
+  const en = SAFAGA_DISEASES_EN[disease.name];
+  return en ? { ...disease, ...en } : disease;
+}
+
+function localizeSafagaCenter(
+  center: (typeof SAFAGA_CENTERS)[number],
+  locale: "ar" | "en",
+) {
+  if (locale !== "en") return center;
+  const en = SAFAGA_CENTERS_EN[center.name];
+  return en ? { ...center, ...en } : center;
+}
+
+function localizeSiwaQuickStat(
+  stat: (typeof SIWA_QUICK_STATS)[number],
+  index: number,
+  locale: "ar" | "en",
+) {
+  if (locale !== "en") return stat;
+  const en = SIWA_QUICK_STATS_EN[index];
+  return en ? { ...stat, ...en } : stat;
+}
+
 export default function DestinationDetailPage() {
   const { locale } = useTranslations();
   const params = useParams();
@@ -1513,10 +2041,20 @@ export default function DestinationDetailPage() {
   const baseTabs = getBaseTabs(locale);
   const specialTab = getSpecialTab(id, locale);
   const TABS = specialTab ? [...baseTabs, specialTab] : baseTabs;
-  const activeSinaiSite = SINAI_SITES.find((s) => s.id === activeSiteId)!;
-  const activeSiwaSite = SIWA_SITES.find((s) => s.id === activeSiwaId)!;
-  const activeFayoumSite = FAYOUM_SITES.find((s) => s.id === activeFayoumId)!;
-  const activeBahariyaSite = BAHARIYA_SITES.find((s) => s.id === activeBahariyaId)!;
+  const sinaiSites = SINAI_SITES.map((site) => localizeTherapeuticSite(site, locale));
+  const safagaElements = SAFAGA_ELEMENTS.map((el) => localizeSafagaElement(el, locale));
+  const safagaDiseases = SAFAGA_DISEASES.map((disease) => localizeSafagaDisease(disease, locale));
+  const safagaCenters = SAFAGA_CENTERS.map((center) => localizeSafagaCenter(center, locale));
+  const siwaSites = SIWA_SITES.map((site) => localizeTherapeuticSite(site, locale));
+  const siwaQuickStats = SIWA_QUICK_STATS.map((stat, index) =>
+    localizeSiwaQuickStat(stat, index, locale),
+  );
+  const fayoumSites = FAYOUM_SITES.map((site) => localizeTherapeuticSite(site, locale));
+  const bahariyaSites = BAHARIYA_SITES.map((site) => localizeTherapeuticSite(site, locale));
+  const activeSinaiSite = sinaiSites.find((s) => s.id === activeSiteId)!;
+  const activeSiwaSite = siwaSites.find((s) => s.id === activeSiwaId)!;
+  const activeFayoumSite = fayoumSites.find((s) => s.id === activeFayoumId)!;
+  const activeBahariyaSite = bahariyaSites.find((s) => s.id === activeBahariyaId)!;
   const uxProfile = DESTINATION_UX[dest.id];
   const recommendationBits = getRecommendationBits(recommendation, locale);
   const isRecommendedDestination = recommendation?.destinationId === dest.id;
@@ -2188,7 +2726,7 @@ export default function DestinationDetailPage() {
 
                     {/* Site Selector Pills */}
                     <div className="flex flex-wrap gap-2 mb-8">
-                      {SINAI_SITES.map((site) => (
+                      {sinaiSites.map((site) => (
                         <button
                           key={site.id}
                           onClick={() => setActiveSiteId(site.id)}
@@ -2302,7 +2840,7 @@ export default function DestinationDetailPage() {
 
                     {/* 4 Elements Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-                      {SAFAGA_ELEMENTS.map((el) => (
+                      {safagaElements.map((el) => (
                         <div
                           key={el.id}
                           className="rounded-xl border border-gray-100 bg-gray-50 p-5 hover:shadow-md transition-shadow"
@@ -2337,7 +2875,7 @@ export default function DestinationDetailPage() {
                       {locale === "en" ? "🏥 Conditions and treatment in detail" : "🏥 الأمراض والعلاج بالتفصيل"}
                     </h3>
                     <div className="space-y-4 mb-10">
-                      {SAFAGA_DISEASES.map((disease) => (
+                      {safagaDiseases.map((disease) => (
                         <div
                           key={disease.name}
                           className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm"
@@ -2374,7 +2912,7 @@ export default function DestinationDetailPage() {
                       {locale === "en" ? "🏨 Most popular healing centers" : "🏨 أشهر أماكن الاستشفاء"}
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
-                      {SAFAGA_CENTERS.map((center) => (
+                      {safagaCenters.map((center) => (
                         <div
                           key={center.name}
                           className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center"
@@ -2432,7 +2970,7 @@ export default function DestinationDetailPage() {
 
                     {/* Quick Stats */}
                     <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mb-8">
-                      {SIWA_QUICK_STATS.map((s) => (
+                      {siwaQuickStats.map((s) => (
                         <div key={s.label} className="bg-[#f5f8fa] rounded-lg p-3 text-center border border-gray-100">
                           <span className="text-lg block">{s.icon}</span>
                           <div className="text-sm font-bold text-[#12394d]">{s.value}</div>
@@ -2443,7 +2981,7 @@ export default function DestinationDetailPage() {
 
                     {/* Site Selector */}
                     <div className="flex flex-wrap gap-2 mb-6">
-                      {SIWA_SITES.map((site) => (
+                      {siwaSites.map((site) => (
                         <button
                           key={site.id}
                           onClick={() => setActiveSiwaId(site.id)}
@@ -2513,7 +3051,7 @@ export default function DestinationDetailPage() {
 
                     {/* Site Selector */}
                     <div className="flex flex-wrap gap-2 mb-6">
-                      {FAYOUM_SITES.map((site) => (
+                      {fayoumSites.map((site) => (
                         <button
                           key={site.id}
                           onClick={() => setActiveFayoumId(site.id)}
@@ -2583,7 +3121,7 @@ export default function DestinationDetailPage() {
 
                     {/* Site Selector */}
                     <div className="flex flex-wrap gap-2 mb-6">
-                      {BAHARIYA_SITES.map((site) => (
+                      {bahariyaSites.map((site) => (
                         <button
                           key={site.id}
                           onClick={() => setActiveBahariyaId(site.id)}
@@ -2931,50 +3469,6 @@ function SuitabilityPanel({
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function DecisionList({
-  title,
-  items,
-  locale,
-  tone,
-}: {
-  title: string;
-  items: LocalText[];
-  locale: "ar" | "en";
-  tone: "positive" | "caution";
-}) {
-  const positive = tone === "positive";
-
-  return (
-    <div className="rounded-2xl border border-[#d0dde4] bg-white p-4 shadow-sm dark:border-[#1e3a5f] dark:bg-[#162033]">
-      <h3
-        className={`mb-3 text-base font-black ${
-          positive ? "text-[#6a8435]" : "text-[#b45309]"
-        }`}
-        style={{ fontFamily: "var(--font-display)" }}
-      >
-        {title}
-      </h3>
-      <ul className="space-y-2">
-        {items.map((item) => (
-          <li
-            key={pickText(item, locale)}
-            className="flex gap-2 text-sm leading-relaxed text-[#12394d] dark:text-white/80"
-          >
-            <span
-              className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-black text-white ${
-                positive ? "bg-[#91b149]" : "bg-[#d98b2b]"
-              }`}
-            >
-              {positive ? "✓" : "!"}
-            </span>
-            <span>{pickText(item, locale)}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

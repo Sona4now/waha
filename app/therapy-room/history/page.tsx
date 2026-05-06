@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { SESSIONS, getSession } from "@/lib/meditation/sessions";
+import { SESSIONS, getSession, localizeSession } from "@/lib/meditation/sessions";
 import {
   useSessionHistory,
   type SessionRecord,
 } from "@/hooks/meditation/useSessionHistory";
-import { readJourneyProgress, JOURNEYS } from "@/lib/meditation/journeys";
+import { readJourneyProgress, JOURNEYS, localizeJourney } from "@/lib/meditation/journeys";
 import { useTranslations } from "@/components/site/LocaleProvider";
 
 /* ═══════════════════════════════════════════════════════════
@@ -198,7 +198,7 @@ function SessionList({
         </div>
       )}
       {sorted.slice(0, 50).map((r, idx) => {
-        const s = getSession(r.sessionId);
+        const s = localizeSession(getSession(r.sessionId), locale);
         const isFav = favorites.includes(r.sessionId);
         const dt = new Date(r.completedAt);
         const timeStr = `${dt.getHours().toString().padStart(2, "0")}:${dt.getMinutes().toString().padStart(2, "0")}`;
@@ -297,6 +297,7 @@ function JourneyRings({
   return (
     <div className="grid grid-cols-2 gap-3">
       {active.map((j) => {
+        const displayJourney = localizeJourney(j, locale);
         const p = progress[j.id];
         const done = p.completedDays.length;
         const total = j.days.length;
@@ -310,7 +311,7 @@ function JourneyRings({
             <div className="flex items-center gap-2 mb-2">
               <span className="text-xl">{j.icon}</span>
               <span className="text-white text-xs font-bold truncate">
-                {j.name}
+                {displayJourney.name}
               </span>
             </div>
             <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -359,6 +360,9 @@ export default function TherapyHistoryPage() {
       count: top[1],
     };
   })();
+  const mostPlayedSession = mostPlayed?.session
+    ? localizeSession(mostPlayed.session, locale)
+    : null;
 
   /* ─────────── Export / Import ─────────── */
   const handleExport = () => {
@@ -496,18 +500,18 @@ export default function TherapyHistoryPage() {
                 {formatDuration(longest, locale)}
               </div>
             </div>
-            {mostPlayed?.session && (
+            {mostPlayedSession && (
               <div className="bg-white/5 rounded-2xl p-3">
                 <div className="text-[10px] text-white/50 mb-1">
                   {isEn ? "Most played" : "الأكتر تكراراً"}
                 </div>
                 <div className="text-sm font-bold text-white truncate">
-                  {mostPlayed.session.icon} {mostPlayed.session.name}
+                  {mostPlayedSession.icon} {mostPlayedSession.name}
                 </div>
                 <div className="text-[10px] text-white/40 mt-0.5">
                   {isEn
-                    ? `${mostPlayed.count} times`
-                    : `${mostPlayed.count} مرة`}
+                    ? `${mostPlayed?.count ?? 0} times`
+                    : `${mostPlayed?.count ?? 0} مرة`}
                 </div>
               </div>
             )}

@@ -5,7 +5,7 @@ import "./globals.css";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { SITE_URL } from "@/lib/siteMeta";
+import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/siteMeta";
 import { organizationSchema } from "@/lib/structuredData";
 import { LOCALE_COOKIE, normaliseLocale, localeDir } from "@/lib/i18n";
 import LocaleProvider from "@/components/site/LocaleProvider";
@@ -59,36 +59,37 @@ export async function generateMetadata(): Promise<Metadata> {
   const isEn = locale === "en";
 
   const title = isEn
-    ? "Therapeutic tourism in Egypt | Waaha — Learn where nature can help"
-    : "السياحة الاستشفائية في مصر | واحة — دليلك للتعرّف على وجهات الاستشفاء";
+    ? "Explore natural wellness in Egypt | Waaha"
+    : "استكشف رحلتك العلاجية في مصر | واحة";
 
   const description = isEn
-    ? "Therapeutic tourism in Egypt — Waaha is an awareness platform that helps people learn about natural healing destinations such as Safaga, Siwa, Sinai, Fayoum, and the oases. We provide educational guidance, not trip booking."
-    : "السياحة الاستشفائية في مصر — واحة منصة توعوية تساعد الناس تتعرّف على وجهات الاستشفاء من الطبيعة مثل سفاجا، سيوة، سيناء، الفيوم، والواحات. نقدّم معلومات وإرشاد، ولا ننظم أو نحجز رحلات.";
+    ? "Explore Egypt's natural wellness destinations: Safaga, Siwa, Sinai, Fayoum, and the oases. Waaha helps you learn, compare, and choose what may fit your needs."
+    : "استكشف وجهات الاستشفاء من الطبيعة في مصر: سفاجا، سيوة، سيناء، الفيوم، والواحات. واحة تساعدك تتعرّف وتقارن وتفهم الأنسب لاحتياجك.";
 
   const ogTitle = isEn
-    ? "Therapeutic tourism in Egypt | Waaha"
-    : "السياحة الاستشفائية في مصر | واحة";
+    ? "Explore natural wellness in Egypt | Waaha"
+    : "استكشف رحلتك العلاجية في مصر | واحة";
 
   const ogDescription = isEn
-    ? "Learn about Egypt's natural healing destinations — Safaga, Siwa, Sinai, Fayoum, and more. Waaha helps you compare places and understand what may fit your needs."
-    : "تعرّف على وجهات الاستشفاء من الطبيعة في مصر — سفاجا، سيوة، سيناء، الفيوم وغيرها. واحة تساعدك تقارن وتفهم الأنسب لاحتياجك.";
+    ? "Explore Egypt's natural wellness destinations: Safaga, Siwa, Sinai, Fayoum, and more. Waaha helps you compare places and understand what may fit your needs."
+    : "استكشف وجهات الاستشفاء من الطبيعة في مصر: سفاجا، سيوة، سيناء، الفيوم وغيرها. واحة تساعدك تقارن وتفهم الأنسب لاحتياجك.";
 
   const twitterDescription = isEn
-    ? "Discover Egypt's natural healing destinations with awareness-focused guidance from Waaha."
-    : "اكتشف وجهات الاستشفاء من الطبيعة في مصر بمحتوى توعوي وإرشادي من واحة.";
+    ? "Explore Egypt's natural wellness destinations with awareness-focused guidance from Waaha."
+    : "استكشف وجهات الاستشفاء من الطبيعة في مصر بمحتوى توعوي وإرشادي من واحة.";
 
   const ogAlt = isEn
-    ? "Therapeutic tourism in Egypt — Waaha"
-    : "السياحة الاستشفائية في مصر — واحة";
+    ? "Explore natural wellness in Egypt - Waaha"
+    : "استكشف رحلتك العلاجية في مصر - واحة";
 
   return {
     metadataBase: new URL(SITE_URL),
+    applicationName: isEn ? "Waaha" : "واحة",
     title: {
       default: title,
       template: isEn
-        ? "%s | Therapeutic tourism in Egypt — Waaha"
-        : "%s | السياحة الاستشفائية في مصر — واحة",
+        ? "%s | Waaha"
+        : "%s | واحة",
     },
     description,
     keywords: isEn
@@ -149,7 +150,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: ogDescription,
       images: [
         {
-          url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
+          url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
           alt: ogAlt,
@@ -160,9 +161,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: ogTitle,
       description: twitterDescription,
-      images: [
-        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
-      ],
+      images: [DEFAULT_OG_IMAGE],
     },
     robots: {
       index: true,

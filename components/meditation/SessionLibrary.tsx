@@ -3,7 +3,12 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { SESSIONS, SESSION_TAGS, type Session } from "@/lib/meditation/sessions";
+import {
+  SESSIONS,
+  SESSION_TAGS,
+  localizeSession,
+  type Session,
+} from "@/lib/meditation/sessions";
 import { getEnvironment } from "@/lib/meditation/environments";
 import type { Stats } from "@/hooks/meditation/useSessionHistory";
 import { useTranslations } from "@/components/site/LocaleProvider";
@@ -42,8 +47,11 @@ export default function SessionLibrary({
     return SESSIONS.filter((s) => s.tag === filter);
   }, [filter, favorites]);
 
-  const lastSession = lastSessionId
+  const lastSessionRaw = lastSessionId
     ? SESSIONS.find((s) => s.id === lastSessionId)
+    : null;
+  const lastSession = lastSessionRaw
+    ? localizeSession(lastSessionRaw, locale)
     : null;
 
   return (
@@ -121,7 +129,7 @@ export default function SessionLibrary({
               }`}
             >
               <span>{t.icon}</span>
-              <span>{t.label}</span>
+              <span>{isEn && "labelEn" in t ? t.labelEn : t.label}</span>
             </button>
           ))}
         </div>
@@ -129,6 +137,7 @@ export default function SessionLibrary({
         {/* Session grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {filtered.map((s, i) => {
+            const displaySession = localizeSession(s, locale);
             const env = getEnvironment(s.env);
             const fav = favorites.includes(s.id);
             return (
@@ -151,16 +160,20 @@ export default function SessionLibrary({
                     </div>
                   </div>
                   <h3 className="text-white font-display font-bold text-base mb-1">
-                    {s.name}
+                    {displaySession.name}
                   </h3>
                   <p className="text-white/60 text-xs leading-relaxed mb-3 line-clamp-2">
-                    {s.subtitle}
+                    {displaySession.subtitle}
                   </p>
                   <div className="flex items-center gap-2 text-[10px] text-white/50">
                     <span>{env.emoji}</span>
                     <span>{env.name}</span>
                     <span className="text-white/20">·</span>
-                    <span className="uppercase tracking-wider">{s.tag}</span>
+                    <span className="uppercase tracking-wider">
+                      {isEn
+                        ? SESSION_TAGS.find((tag) => tag.id === s.tag)?.labelEn ?? s.tag
+                        : s.tag}
+                    </span>
                   </div>
                 </button>
 
