@@ -267,7 +267,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "d8d572ee-d862-4c9f-a625-dffeea196c09",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/qabela_thumbnail_svcvbz.png",
   },
 
   // ── عن واحة ──────────────────────────────────────────────────────
