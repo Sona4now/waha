@@ -54,7 +54,7 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.5, duration: 1.2, ease: "easeOut" }}
-          className="w-28 h-28 md:w-36 md:h-36 object-contain rounded-full bg-white/90 p-1 shadow-[0_0_40px_rgba(145,177,73,0.2)] border border-white/20"
+          className="w-28 h-28 md:w-36 md:h-36 object-contain"
         />
 
         {/* Tag */}
