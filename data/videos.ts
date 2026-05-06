@@ -44,7 +44,22 @@ export interface Video {
 }
 
 /** Your bunny.net Library ID — set in .env.local as NEXT_PUBLIC_BUNNY_LIBRARY_ID */
-const LIB = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID ?? "";
+const LIB = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID ?? "653146";
+
+const THUMB_FAYOUM    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/fayoum_thumbnail_o264e4.png";
+const THUMB_BAHARIYA  = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/Wahat_thumbnail_fj82vb.png";
+const THUMB_DEGLA     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/wadi_degla_thumbnail_1_gaswbc.png";
+const THUMB_PODCAST   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020673/Vodcast_design_3_fyofsv.png";
+const THUMB_PALMS     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020672/nakhel_doc_ie40pk.png";
+const THUMB_CHINESE   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/chinese_doc_olapdr.png";
+const THUMB_AWARENESS = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/awareness_thumbnail_eshsrm.png";
+const THUMB_SAFARI    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033519/SAFARI_thumbnail_1_1_direpd.png";
+const THUMB_SAFAGA2   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033516/Safaga_thumbnail_1_tozr38.png";
+const THUMB_SOUQ      = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033517/souq_thumbnail_1_ezzvap.png";
+const THUMB_AMAZIGH   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033517/amazeghy_thumbnail_z2cxsd.png";
+const THUMB_WQAYA     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033517/wqaya_thumbnail_1_zgtdk7.png";
+const THUMB_BO7ERA    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033519/BO7ERA_thumbnail_1_iyzj7n.png";
+const THUMB_SIWA2     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033518/SIWA_2_thumbnail_1_pp1azw.png";
 
 export const VIDEOS: Video[] = [
 
@@ -56,8 +71,9 @@ export const VIDEOS: Video[] = [
     description: "نظرة شاملة على مفهوم السياحة البيئية الاستشفائية وأهميتها لصحة الإنسان وارتباطها بالطبيعة.",
     descriptionEn: "A comprehensive look at eco-healing tourism, its importance for human health, and its connection to nature.",
     category: "documentary",
-    bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
+    bunnyId: "a51372a7-60ef-44fb-a9f6-15e87381d0f9",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_AWARENESS,
     featured: true,
   },
 
@@ -70,8 +86,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "A full field experience in Bahariya — White Desert, hot springs, and camping under the stars.",
     category: "destination",
     destination: "bahariya",
-    bunnyId: "",
+    bunnyId: "a645c865-006e-46a8-9cdc-742a00c05be7",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_BAHARIYA,
     featured: true,
   },
   {
@@ -82,8 +99,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Safari adventure in Siwa's desert — sand dunes and an unforgettable sunset.",
     category: "destination",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "527c45e9-c3ae-4001-9fa0-097d8a3cc862",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SAFARI,
   },
   {
     id: "safaga-video",
@@ -93,8 +111,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Full coverage of Safaga: black sands, healing Red Sea waters, and quiet coastal life.",
     category: "destination",
     destination: "safaga",
-    bunnyId: "",
+    bunnyId: "3c565ef5-ec37-428b-85ba-4c651621c7e0",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SAFAGA2,
     featured: true,
   },
   {
@@ -105,8 +124,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "A trip to Fayoum: Lake Qarun, Wadi Al-Hitan, and stunning nature just an hour from Cairo.",
     category: "destination",
     destination: "fayoum",
-    bunnyId: "",
+    bunnyId: "21004f03-9dc4-4bff-9cb9-6c8ccb32277b",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_FAYOUM,
   },
   {
     id: "wadi-degla-video",
@@ -116,8 +136,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Exploring Wadi Degla Reserve — canyons, trails, and desert silence at Cairo's edge.",
     category: "destination",
     destination: "wadi-degla",
-    bunnyId: "",
+    bunnyId: "adeee22a-18e3-4342-b0f4-932b303af5a1",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_DEGLA,
   },
   {
     id: "shagie-farms-video",
@@ -127,8 +148,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "The Shagie Farms experience: mango picking, rural life, and eco-therapy in Ismailia.",
     category: "destination",
     destination: "shagie-farms",
-    bunnyId: "",
+    bunnyId: "265cf6c9-149c-4680-b76f-4166cacbf9a0",
     bunnyLibraryId: LIB,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033520/SHAGIE_thumbnail_1_utojeb.png",
   },
 
   // ── وثائقيات ─────────────────────────────────────────────────────
@@ -140,8 +162,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "A full documentary about Siwa: its history, Amazigh culture, and unique nature.",
     category: "documentary",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "ce03a577-d971-46b9-a389-1966ba286782",
     bunnyLibraryId: LIB,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076030/siwa_1thumbnail_1_dcizf5.png",
     featured: true,
   },
 
@@ -154,8 +177,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "A comprehensive field report from Siwa Oasis — sulfur springs, salt lakes, and historic landmarks.",
     category: "report",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "a8f64e74-01ac-4ab4-a86d-9b24e0699c2e",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SIWA2,
   },
   {
     id: "report-salt-lakes",
@@ -165,8 +189,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Report on Siwa's therapeutic salt lakes and their unique health benefits.",
     category: "report",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "34e55829-7f10-4394-bdb0-c4cd7cdb4733",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_BO7ERA,
   },
   {
     id: "report-siwa-market",
@@ -176,8 +201,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Report from inside Siwa's market — crafts, spices, and indigenous daily life.",
     category: "report",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "70985554-4919-4683-9984-d781e29d2e6a",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_SOUQ,
   },
   {
     id: "report-amazigh",
@@ -187,8 +213,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Report on the Amazigh language in Siwa: its origins, speakers, and future.",
     category: "report",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "8cae449a-24b8-4f04-8c12-6dbca5096409",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_AMAZIGH,
   },
   {
     id: "report-palms",
@@ -198,8 +225,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Report on Siwa's Amazigh palm trees and their role in local economy and culture.",
     category: "report",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "a49d8ec0-dbff-4377-8fc0-5ce85549c07f",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_PALMS,
   },
   {
     id: "report-prevention",
@@ -208,8 +236,9 @@ export const VIDEOS: Video[] = [
     description: "تقرير عام عن أهمية الوقاية الصحية وكيف تساعد السياحة العلاجية في الحفاظ على الصحة قبل المرض.",
     descriptionEn: "A general report on the importance of preventive health and how wellness tourism helps maintain health before illness strikes.",
     category: "report",
-    bunnyId: "",
+    bunnyId: "2a23ffbf-f774-4b9e-aba1-d40743bf01af",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_WQAYA,
   },
 
   // ── مقابلات ──────────────────────────────────────────────────────
@@ -221,8 +250,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "Interview with a Chinese traveler sharing his experience in Siwa, Egypt, and healing tourism.",
     category: "interview",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "5e20c21e-294d-4267-8ccd-aa1a4fa9add6",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_CHINESE,
   },
   {
     id: "interview-sheikh-dhanain",
@@ -232,8 +262,9 @@ export const VIDEOS: Video[] = [
     descriptionEn: "An exclusive interview with the Sheikh of the Al-Dhanain tribe — tribal heritage, nature, and life in the desert.",
     category: "interview",
     destination: "siwa",
-    bunnyId: "",
+    bunnyId: "d8d572ee-d862-4c9f-a625-dffeea196c09",
     bunnyLibraryId: LIB,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/qabela_thumbnail_svcvbz.png",
   },
 
   // ── عن واحة ──────────────────────────────────────────────────────
@@ -244,8 +275,9 @@ export const VIDEOS: Video[] = [
     description: "فيديو يشرح فكرة منصة واحة وكيف بدأت والهدف منها.",
     descriptionEn: "A video explaining the Waaha platform concept, how it started, and its mission.",
     category: "about",
-    bunnyId: "",
+    bunnyId: "d1eac2c8-b7fd-4670-836a-170210047405",
     bunnyLibraryId: LIB,
+    thumbnail: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033518/Website_thumbnail_1_lerhyr.png",
     featured: true,
   },
 
@@ -257,8 +289,9 @@ export const VIDEOS: Video[] = [
     description: "جلسة بودكاست مع محمد درباله، خبير متخصص في السياحة العلاجية، يتحدث عن مستقبل القطاع في مصر.",
     descriptionEn: "Podcast session with Mohamed Derbala, a healing tourism expert, discussing the future of the sector in Egypt.",
     category: "podcast",
-    bunnyId: "",
+    bunnyId: "f0020fc3-ed17-4af7-a732-a2f72db8bcd6",
     bunnyLibraryId: LIB,
+    thumbnail: THUMB_PODCAST,
     featured: true,
   },
 ];

@@ -12,7 +12,7 @@ export const SITE_DESCRIPTION =
   "منصة محتوى رقمية للتوعية حول السياحة البيئية والاستشفاء من الطبيعة في مصر.";
 
 export const DEFAULT_OG_IMAGE =
-  `${SITE_URL}/waha-og.png`;
+  `${SITE_URL}/waha-og-logo.png`;
 
 /**
  * Contact channels. Edit here once and it propagates to: the WhatsApp

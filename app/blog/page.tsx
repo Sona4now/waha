@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,7 +10,6 @@ import { getBlogProgress } from "@/components/site/BlogReadingTracker";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { BLOG_POSTS, type BlogPost } from "@/data/siteData";
 import { localizeBlogPost } from "@/lib/localize";
-import { BLOG_CATEGORY_EN } from "@/data/translations/blog.en";
 
 /**
  * Category filter. The `id` matches `post.category` in data/siteData.ts
