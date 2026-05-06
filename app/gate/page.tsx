@@ -19,7 +19,8 @@ function getTimeLeft() {
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  return { days, hours, minutes, seconds };
+  const ms = Math.floor((diff % 1000) / 10);
+  return { days, hours, minutes, seconds, ms };
 }
 
 export default function GatePage() {
@@ -28,11 +29,12 @@ export default function GatePage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+  const [timeLeft, setTimeLeft] = useState<ReturnType<typeof getTimeLeft>>(null);
   const router = useRouter();
 
   useEffect(() => {
-    const id = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    setTimeLeft(getTimeLeft());
+    const id = setInterval(() => setTimeLeft(getTimeLeft()), 30);
     return () => clearInterval(id);
   }, []);
 
@@ -91,26 +93,35 @@ export default function GatePage() {
       <div className="relative z-10 w-full max-w-sm mx-4">
         <div className="flex flex-col items-center gap-6 text-center">
 
-          {/* Logo */}
-          <Image
-            src="/logo-trimmed.png"
-            alt={isEn ? "Waaha" : "واحة"}
-            width={200}
-            height={80}
-            className="object-contain"
-          />
+          {/* Logo lockup: icon + wordmark */}
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo.png"
+              alt={isEn ? "Waaha" : "واحة"}
+              width={52}
+              height={52}
+              className="rounded-full bg-white/90 p-1 shrink-0"
+            />
+            <Image
+              src="/waha-wordmark.png"
+              alt={isEn ? "Waaha" : "واحة"}
+              width={130}
+              height={52}
+              className="object-contain"
+            />
+          </div>
 
           {/* Subtitle */}
           <p className="text-white/40 text-sm -mt-2">
             {timeLeft
-              ? isEn ? "Launching soon" : "قريبًا — الموقع يفتح الليلة"
+              ? isEn ? "Coming soon" : "قريبًا"
               : isEn ? "Enter password to continue" : "أدخل كلمة المرور للدخول"}
           </p>
 
           {/* Countdown */}
           {timeLeft && (
-            <div className="flex flex-col items-center gap-4 w-full">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col items-center gap-3 w-full">
+              <div className="flex items-center justify-center gap-2">
                 {(isEn
                   ? [
                       { label: "Days", value: timeLeft.days },
@@ -126,16 +137,27 @@ export default function GatePage() {
                     ]
                 ).map(({ label, value }) => (
                   <div key={label} className="flex flex-col items-center gap-1">
-                    <div className="w-16 h-16 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center">
-                      <span className="text-white font-bold text-2xl tabular-nums">
+                    <div className="w-14 h-14 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center">
+                      <span className="text-white font-bold text-xl tabular-nums">
                         {pad(value)}
                       </span>
                     </div>
-                    <span className="text-white/30 text-[10px] font-bold tracking-wider">
+                    <span className="text-white/30 text-[9px] font-bold tracking-wider">
                       {label}
                     </span>
                   </div>
                 ))}
+
+                <div className="flex flex-col items-center gap-1">
+                  <div className="w-10 h-14 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
+                    <span className="text-white/40 font-bold text-base tabular-nums">
+                      {pad(timeLeft.ms)}
+                    </span>
+                  </div>
+                  <span className="text-white/15 text-[9px] font-bold">
+                    {isEn ? "ms" : "جزء"}
+                  </span>
+                </div>
               </div>
 
               <p className="text-white/20 text-xs">

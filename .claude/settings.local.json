@@ -266,7 +266,23 @@
       "Bash(grep -E \"\\\\.tsx$\")",
       "Bash(grep -v \"^--$\")",
       "Bash(npx eslint *)",
-      "Bash(grep -v \"^$\")"
+      "Bash(grep -v \"^$\")",
+      "Bash(identify /Users/youseffouad1icloud.com/Desktop/mahaaa/public/logo.png)",
+      "Bash(sips -g all /Users/youseffouad1icloud.com/Desktop/mahaaa/public/logo.png)",
+      "Bash(sips -s format jpeg /Users/youseffouad1icloud.com/Desktop/mahaaa/.claude/worktrees/stoic-bell-ecc0f5/public/logo.png --out /tmp/logo_preview.jpg)",
+      "Bash(curl -s \"https://res.cloudinary.com/dbkawwpoj/image/upload/v1778018464/waha_site_fom175.png\" -o /tmp/waha_text.png)",
+      "Bash(sips -g pixelWidth -g pixelHeight /tmp/waha_text.png)",
+      "Bash(sips -s format jpeg /tmp/waha_text.png --out /tmp/waha_text_preview.jpg)",
+      "Bash(ln -s /Users/youseffouad1icloud.com/Desktop/mahaaa/.env.local /Users/youseffouad1icloud.com/Desktop/mahaaa/.claude/worktrees/stoic-bell-ecc0f5/.env.local)",
+      "Bash(curl -L \"https://res.cloudinary.com/dbkawwpoj/image/upload/c_trim,q_auto,f_auto/v1778018464/waha_site_fom175.png\" -o \"/Users/youseffouad1icloud.com/Desktop/mahaaa/.claude/worktrees/stoic-bell-ecc0f5/public/waaha-text.png\")",
+      "Bash(curl -L \"https://res.cloudinary.com/dbkawwpoj/image/upload/v1778018464/waha_site_fom175.png\" -o \"/Users/youseffouad1icloud.com/Desktop/mahaaa/.claude/worktrees/stoic-bell-ecc0f5/public/waaha-text.png\")",
+      "Bash(convert --version)",
+      "Bash(python3 -c ' *)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(git fetch *)",
+      "Bash(git rebase *)",
+      "Bash(git stash *)",
+      "Bash(git merge *)"
     ]
   }
 }
