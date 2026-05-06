@@ -43,7 +43,7 @@ export function middleware(request: NextRequest) {
   // Check auth cookie
   const authCookie = request.cookies.get("waaha_auth");
 
-  if (authCookie?.value === "authenticated") {
+  if (authCookie?.value === "authenticated_v2") {
     return NextResponse.next();
   }
 
