@@ -269,15 +269,15 @@ export default async function RootLayout({
         <Analytics />
         <SpeedInsights />
 
-        {/* Clear all localStorage and sessionStorage */}
+        {/* Clear app-specific sessionStorage keys only */}
         <Script
           id="clear-storage"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                localStorage.clear();
-                sessionStorage.clear();
+                sessionStorage.removeItem("therapy_unlocked");
+                sessionStorage.removeItem("therapy_unlocked_v2");
               } catch(e) {}
             `,
           }}
