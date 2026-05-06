@@ -30,7 +30,7 @@ export default function VideoCard({ video, className = "" }: Props) {
     <>
       {/* Card */}
       <motion.div
-        className={`group cursor-pointer rounded-2xl overflow-hidden bg-[#111c29] border border-white/[0.07] hover:border-[#91b149]/40 transition-colors duration-300 ${className}`}
+        className={`group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-[#111c29] border border-[#d0dde4] dark:border-white/[0.07] hover:border-[#91b149]/40 dark:hover:border-[#91b149]/40 shadow-sm dark:shadow-none transition-colors duration-300 ${className}`}
         whileHover={{ y: -3 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
         onClick={() => !isComingSoon && setOpen(true)}
@@ -45,14 +45,14 @@ export default function VideoCard({ video, className = "" }: Props) {
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#0e2a3d] to-[#1a3a2a]" />
+            <div className="w-full h-full bg-gradient-to-br from-[#c8dce8] to-[#b8d4c0] dark:from-[#0e2a3d] dark:to-[#1a3a2a]" />
           )}
-          <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors duration-300" />
+          <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors duration-300" />
 
           {/* Play / Coming soon */}
           <div className="absolute inset-0 flex items-center justify-center">
             {isComingSoon ? (
-              <span className="bg-black/50 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1 text-white/50 text-[10px] font-bold tracking-widest uppercase">
+              <span className="bg-black/50 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1 text-white/70 text-[10px] font-bold tracking-widest uppercase">
                 {isEn ? "Soon" : "قريباً"}
               </span>
             ) : (
@@ -83,8 +83,8 @@ export default function VideoCard({ video, className = "" }: Props) {
           <span className="inline-block text-[10px] font-bold tracking-wider text-[#91b149] uppercase mb-2">
             {categoryLabel}
           </span>
-          <h3 className="text-white font-bold text-sm leading-snug mb-1.5 line-clamp-2">{title}</h3>
-          <p className="text-white/40 text-xs leading-relaxed line-clamp-2">{description}</p>
+          <h3 className="text-[#12394d] dark:text-white font-bold text-sm leading-snug mb-1.5 line-clamp-2">{title}</h3>
+          <p className="text-[#12394d]/50 dark:text-white/40 text-xs leading-relaxed line-clamp-2">{description}</p>
         </div>
       </motion.div>
 

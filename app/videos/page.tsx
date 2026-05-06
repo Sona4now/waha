@@ -30,7 +30,7 @@ export default function VideosPage() {
     <SiteLayout>
       <div
         dir={isEn ? "ltr" : "rtl"}
-        className="min-h-screen bg-[#070d15] pt-24 pb-20 px-4"
+        className="min-h-screen bg-[#f0f5f8] dark:bg-[#070d15] pt-24 pb-20 px-4"
       >
         <div className="max-w-6xl mx-auto">
 
@@ -44,10 +44,10 @@ export default function VideosPage() {
             <p className="text-[#91b149] text-xs font-bold tracking-[0.3em] uppercase mb-3">
               {isEn ? "Waaha Media" : "واحة ميديا"}
             </p>
-            <h1 className="text-white font-display font-black text-4xl md:text-5xl mb-4">
+            <h1 className="text-[#12394d] dark:text-white font-display font-black text-4xl md:text-5xl mb-4">
               {isEn ? "Videos" : "الفيديوهات"}
             </h1>
-            <p className="text-white/50 text-sm max-w-xl mx-auto leading-relaxed">
+            <p className="text-[#12394d]/60 dark:text-white/50 text-sm max-w-xl mx-auto leading-relaxed">
               {isEn
                 ? "Documentaries, field trips, reports, and interviews about Egypt's healing destinations."
                 : "وثائقيات، رحلات ميدانية، تقارير، ومقابلات عن وجهات الاستشفاء في مصر."}
@@ -61,7 +61,7 @@ export default function VideosPage() {
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 border ${
                 activeCategory === "all"
                   ? "bg-[#91b149] border-[#91b149] text-white"
-                  : "bg-white/[0.05] border-white/10 text-white/60 hover:text-white hover:bg-white/10"
+                  : "bg-white dark:bg-white/[0.05] border-[#d0dde4] dark:border-white/10 text-[#12394d]/70 dark:text-white/60 hover:text-[#1d5770] dark:hover:text-white hover:bg-[#e4edf2] dark:hover:bg-white/10"
               }`}
             >
               {isEn ? "All" : "الكل"} ({VIDEOS.length})
@@ -76,7 +76,7 @@ export default function VideosPage() {
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 border ${
                     activeCategory === cat
                       ? "bg-[#91b149] border-[#91b149] text-white"
-                      : "bg-white/[0.05] border-white/10 text-white/60 hover:text-white hover:bg-white/10"
+                      : "bg-white dark:bg-white/[0.05] border-[#d0dde4] dark:border-white/10 text-[#12394d]/70 dark:text-white/60 hover:text-[#1d5770] dark:hover:text-white hover:bg-[#e4edf2] dark:hover:bg-white/10"
                   }`}
                 >
                   {CATEGORY_LABELS[cat][isEn ? "en" : "ar"]} ({count})
@@ -107,7 +107,7 @@ export default function VideosPage() {
 
           {/* Empty state */}
           {filtered.length === 0 && (
-            <div className="text-center py-20 text-white/30 text-sm">
+            <div className="text-center py-20 text-[#12394d]/30 dark:text-white/30 text-sm">
               {isEn ? "No videos in this category yet." : "لا توجد فيديوهات في هذا التصنيف بعد."}
             </div>
           )}
