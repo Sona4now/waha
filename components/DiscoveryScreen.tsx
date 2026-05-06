@@ -57,8 +57,8 @@ export default function DiscoveryScreen({ onDone }: Props) {
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
-  // Only announce the environment the user explicitly picks — not on every auto-cycle tick.
   const [voiceId, setVoiceId] = useState<IntroVoId | null>(null);
+  useIntroVoice("discovery-question", { delay: 650 });
   useIntroVoice(voiceId, { delay: 200 });
 
   // Preload all images on mount so background transitions are instant (no network fetch on cycle).
@@ -177,6 +177,7 @@ export default function DiscoveryScreen({ onDone }: Props) {
             <motion.button
               key={p.id}
               onClick={() => handleSelect(p.id)}
+              onMouseEnter={() => !selected && setVoiceId(p.voId)}
               disabled={!!selected}
               animate={{
                 scale: isActive ? 1.08 : 1,

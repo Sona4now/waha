@@ -3,6 +3,9 @@
 import { motion } from "framer-motion";
 import Particles from "./Particles";
 import { useTranslations } from "@/components/site/LocaleProvider";
+import { useIntroVoice } from "@/hooks/useIntroVoice";
+import type { IntroVoId } from "@/lib/introAudio";
+import { useState } from "react";
 
 interface Props {
   onStart: () => void;
@@ -11,6 +14,11 @@ interface Props {
 
 export default function EntryScreen({ onStart, onSkip }: Props) {
   const { locale } = useTranslations();
+  const [actionVoice, setActionVoice] = useState<IntroVoId | null>(null);
+  useIntroVoice("entry-tag", { delay: 1000 });
+  useIntroVoice("entry-title", { delay: 1600 });
+  useIntroVoice(actionVoice, { delay: 80 });
+
   return (
     <motion.div
       className="fixed inset-0 flex flex-col items-center justify-center overflow-hidden"
@@ -85,13 +93,21 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
           className="flex flex-col items-center gap-3.5 w-full max-w-xs"
         >
           <button
-            onClick={onStart}
+            onClick={() => {
+              setActionVoice("entry-start");
+              onStart();
+            }}
+            onMouseEnter={() => setActionVoice("entry-start")}
             className="w-full py-4 px-8 bg-[#91b149] hover:bg-[#a3c45a] text-[#0a0f14] font-bold text-base rounded-full transition-all duration-300 hover:scale-[1.03] active:scale-95 shadow-[0_4px_30px_rgba(145,177,73,0.3)]"
           >
             {locale === "en" ? "Begin the experience" : "ابدأ التجربة"}
           </button>
           <button
-            onClick={onSkip}
+            onClick={() => {
+              setActionVoice("entry-skip");
+              onSkip();
+            }}
+            onMouseEnter={() => setActionVoice("entry-skip")}
             className="w-full py-3.5 px-8 border border-white/20 hover:border-white/50 text-white/50 hover:text-white/80 text-sm rounded-full transition-all duration-300"
           >
             {locale === "en" ? "Skip to site" : "ادخل للموقع مباشرة"}

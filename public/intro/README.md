@@ -10,9 +10,9 @@
 public/intro/
 ├── vo/
 │   ├── ar/             ← Arabic voice-overs
-│   │   └── *.mp3
+│   │   └── *.mp3 أو *.m4a
 │   └── en/             ← English voice-overs
-│       └── *.mp3
+│       └── *.mp3 أو *.m4a
 └── ambient/            ← Background music (no language)
     └── intro__*.mp3
 ```
@@ -44,7 +44,7 @@ public/intro/
 ### VO (Voice-Over)
 | Property | Value |
 |----------|-------|
-| Format | MP3 |
+| Format | MP3 أو M4A |
 | Bitrate | 96 kbps |
 | Channels | Mono |
 | Sample Rate | 44.1 kHz |
@@ -67,27 +67,13 @@ public/intro/
 
 ### VO (18 clips × 2 لغات = 36 ملف)
 
-`public/intro/vo/ar/` و `public/intro/vo/en/` فيهم نفس الـ 18:
+`public/intro/vo/ar/` و `public/intro/vo/en/` فيهم نفس أسماء الملفات. الكود بيدوّر بالترتيب: `.mp3` ثم `.m4a`.
 
 ```
-hook-1.mp3
-hook-2.mp3
-discovery-sea.mp3
-discovery-desert.mp3
-discovery-mountains.mp3
-discovery-oasis.mp3
-q1.mp3
-q2.mp3
-q3.mp3
-processing.mp3
-reveal-safaga.mp3
-reveal-siwa.mp3
-reveal-sinai.mp3
-reveal-fayoum.mp3
-reveal-bahariya.mp3
-reveal-wadi-degla.mp3
-reveal-shagie-farms.mp3
-transition.mp3
+hook-1.mp3 أو hook-1.m4a
+hook-2.mp3 أو hook-2.m4a
+discovery-sea.mp3 أو discovery-sea.m4a
+...
 ```
 
 ### Ambient (3 ملفات بس)

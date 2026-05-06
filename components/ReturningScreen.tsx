@@ -3,6 +3,9 @@
 import { motion } from "framer-motion";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import type { Destination } from "@/data/destinations";
+import { useState } from "react";
+import { useIntroVoice } from "@/hooks/useIntroVoice";
+import type { IntroVoId } from "@/lib/introAudio";
 
 interface Props {
   destination: Destination;
@@ -12,6 +15,9 @@ interface Props {
 
 export default function ReturningScreen({ destination, onContinue, onRestart }: Props) {
   const { locale } = useTranslations();
+  const [actionVoice, setActionVoice] = useState<IntroVoId | null>(null);
+  useIntroVoice("returning-title", { delay: 700 });
+  useIntroVoice(actionVoice, { delay: 80 });
 
   return (
     <motion.div
@@ -72,13 +78,21 @@ export default function ReturningScreen({ destination, onContinue, onRestart }: 
           dir={locale === "en" ? "ltr" : "rtl"}
         >
           <button
-            onClick={onContinue}
+            onClick={() => {
+              setActionVoice("returning-continue");
+              onContinue();
+            }}
+            onMouseEnter={() => setActionVoice("returning-continue")}
             className="flex-1 py-4 px-6 bg-[#91b149] hover:bg-[#a3c45a] text-[#0a0f14] font-bold text-sm rounded-full transition-all duration-300 hover:scale-[1.03] active:scale-95"
           >
             {locale === "en" ? "Continue journey" : "كمّل رحلتك"}
           </button>
           <button
-            onClick={onRestart}
+            onClick={() => {
+              setActionVoice("returning-restart");
+              onRestart();
+            }}
+            onMouseEnter={() => setActionVoice("returning-restart")}
             className="flex-1 py-4 px-6 border border-white/25 hover:border-white/50 text-white/65 hover:text-white text-sm rounded-full transition-all duration-300 hover:bg-white/[0.06]"
           >
             {locale === "en" ? "Start fresh" : "ابدأ من جديد"}

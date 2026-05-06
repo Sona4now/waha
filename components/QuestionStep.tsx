@@ -32,6 +32,20 @@ const bgImages: Record<string, string> = {
   deep: "https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=1920&q=80",
 };
 
+const QUESTION_VO: Record<string, IntroVoId> = {
+  need: "need-question",
+  journeyStyle: "style-question",
+};
+
+const OPTION_VO: Record<string, IntroVoId> = {
+  body: "need-body",
+  mind: "need-mind",
+  relax: "need-relax",
+  calm: "style-calm",
+  exploratory: "style-exploratory",
+  deep: "style-deep",
+};
+
 export default function QuestionStep({
   question: rawQuestion,
   stepIndex,
@@ -42,23 +56,19 @@ export default function QuestionStep({
   const question = localizeQuestion(rawQuestion, locale);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [optionVoice, setOptionVoice] = useState<IntroVoId | null>(null);
 
   const activeBg = hovered || selected;
 
-  // Map question step index → VO id. The clip is read 300ms after
-  // the question fades in (matching the heading animation delay).
-  const voId: IntroVoId | null =
-    stepIndex === 0
-      ? "q1"
-      : stepIndex === 1
-        ? "q2"
-        : stepIndex === 2
-          ? "q3"
-          : null;
+  // Speak the actual question id rather than the visual index, so the
+  // narration stays correct if the flow order changes.
+  const voId: IntroVoId | null = QUESTION_VO[rawQuestion.id] ?? null;
   useIntroVoice(voId, { delay: 300 });
+  useIntroVoice(optionVoice, { delay: 80 });
 
   function handleSelect(id: string) {
     if (selected) return;
+    setOptionVoice(OPTION_VO[id] ?? null);
     setSelected(id);
     setTimeout(() => onAnswer(id), 600);
   }
@@ -152,7 +162,11 @@ export default function QuestionStep({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 + i * 0.08, duration: 0.5 }}
                 onClick={() => handleSelect(opt.id)}
-                onMouseEnter={() => !selected && setHovered(opt.id)}
+                onMouseEnter={() => {
+                  if (selected) return;
+                  setHovered(opt.id);
+                  setOptionVoice(OPTION_VO[opt.id] ?? null);
+                }}
                 onMouseLeave={() => setHovered(null)}
                 disabled={!!selected}
                 className={`
