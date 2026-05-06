@@ -97,8 +97,8 @@ export default function GatePage() {
           <Image
             src="/waaha-full-logo.png"
             alt={isEn ? "Waaha — شفاؤك من الطبيعة" : "واحة — شفاؤك من الطبيعة"}
-            width={700}
-            height={700}
+            width={200}
+            height={200}
             className="object-contain"
           />
 
