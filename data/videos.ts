@@ -56,7 +56,11 @@ const THUMB_PODCAST   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_aut
 const THUMB_PALMS     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020672/nakhel_doc_ie40pk.png";
 const THUMB_CHINESE   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/chinese_doc_olapdr.png";
 const THUMB_AWARENESS = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020671/awareness_thumbnail_eshsrm.png";
-const THUMB_SAFARI    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778020670/safari_thumbnail_1_b16pyv.png";
+const THUMB_SAFARI    = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033519/SAFARI_thumbnail_1_1_direpd.png";
+const THUMB_SAFAGA2   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033516/Safaga_thumbnail_1_tozr38.png";
+const THUMB_SOUQ      = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033517/souq_thumbnail_1_ezzvap.png";
+const THUMB_AMAZIGH   = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033517/amazeghy_thumbnail_z2cxsd.png";
+const THUMB_WQAYA     = "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778033517/wqaya_thumbnail_1_zgtdk7.png";
 
 export const VIDEOS: Video[] = [
 
@@ -110,7 +114,7 @@ export const VIDEOS: Video[] = [
     destination: "safaga",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SAFAGA,
+    thumbnail: THUMB_SAFAGA2,
     featured: true,
   },
   {
@@ -199,7 +203,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "70985554-4919-4683-9984-d781e29d2e6a",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
+    thumbnail: THUMB_SOUQ,
   },
   {
     id: "report-amazigh",
@@ -211,7 +215,7 @@ export const VIDEOS: Video[] = [
     destination: "siwa",
     bunnyId: "8cae449a-24b8-4f04-8c12-6dbca5096409",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SIWA,
+    thumbnail: THUMB_AMAZIGH,
   },
   {
     id: "report-palms",
@@ -234,7 +238,7 @@ export const VIDEOS: Video[] = [
     category: "report",
     bunnyId: "15022c84-028f-4a15-aaa6-0ec3ca08b952",
     bunnyLibraryId: LIB,
-    thumbnail: THUMB_SINAI,
+    thumbnail: THUMB_WQAYA,
   },
 
   // ── مقابلات ──────────────────────────────────────────────────────
