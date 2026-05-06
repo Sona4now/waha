@@ -537,7 +537,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "الشمس، البحر، الرمل — استجابة طبيعية مبرمجة جوا جسمنا. عن العلاقة البسيطة بين الإنسان والبيئة اللي حواليه.",
     image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076059/gsmk_3arf_el_3lag_gapbqf.png",
     date: "2026-04-02",
     category: "صحة",
     readTime: 4,
@@ -733,7 +733,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "تعرّف على مفهوم السياحة العلاجية وكيف تمتلك مصر ثروات طبيعية فريدة تجعلها من أفضل الوجهات الاستشفائية في العالم.",
     image:
-      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076047/ma_hya_el_sya7a_el_estshfa2ia_aiigmg.png",
     date: "2025-03-15",
     category: "معلومات",
     readTime: 5,
@@ -782,7 +782,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "اكتشف لماذا تعتبر الرمال السوداء في سفاجا من أندر الظواهر الطبيعية العلاجية في العالم، وكيف تساعد في علاج الصدفية والروماتيزم.",
     image:
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076049/al_remal_el_soda_safagaa_ws95cx.png",
     date: "2025-03-10",
     category: "وجهات",
     readTime: 7,
@@ -899,7 +899,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "الهواء الجبلي النقي والأعشاب البدوية في سيناء يقدمان تجربة استشفائية فريدة بعيداً عن صخب المدينة.",
     image:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076057/el_3lag_b_el_gbal_ngugix.png",
     date: "2025-02-28",
     category: "صحة",
     readTime: 5,
@@ -1101,7 +1101,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "بحيرة قارون، شلالات وادي الريان، ومناخ صحراوي معتدل — الفيوم بتقدّم تجربة استشفائية قريبة، رخيصة، ومناسبة للعائلات في أي وقت من السنة.",
     image:
-      "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1200&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778076055/fayoum_blog_a2bstx.png",
     date: "2026-04-22",
     category: "وجهات",
     readTime: 6,
