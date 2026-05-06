@@ -195,11 +195,7 @@ export default function MapPage() {
   }
 
   if (!recommendation || !recommendedDest) {
-    return (
-      <SiteLayout>
-        <NoRecommendationScreen locale={locale} />
-      </SiteLayout>
-    );
+    if (!freeExplore) setFreeExplore(true);
   }
 
   const rawHighlighted = manualHighlight
