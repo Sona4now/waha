@@ -1,5 +1,6 @@
 "use client";
 
+import TherapyRoomGate from "@/components/site/TherapyRoomGate";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
@@ -40,7 +41,7 @@ type Stage =
  *   · moodBefore/moodAfter — captured in the check-in screens
  *   · resumeFromSec — if the user had an interrupted session to resume
  */
-export default function TherapyRoomPage() {
+function TherapyRoomContent() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("entry");
   const [activeSession, setActiveSession] = useState<Session | null>(null);
@@ -371,5 +372,13 @@ export default function TherapyRoomPage() {
         />
       )}
     </AnimatePresence>
+  );
+}
+
+export default function TherapyRoomPage() {
+  return (
+    <TherapyRoomGate>
+      <TherapyRoomContent />
+    </TherapyRoomGate>
   );
 }
