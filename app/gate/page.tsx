@@ -93,14 +93,22 @@ export default function GatePage() {
       <div className="relative z-10 w-full max-w-sm mx-4">
         <div className="flex flex-col items-center gap-6 text-center">
 
-          {/* Full logo */}
-          <Image
-            src="/waaha-full-logo.png"
-            alt={isEn ? "Waaha — شفاؤك من الطبيعة" : "واحة — شفاؤك من الطبيعة"}
-            width={200}
-            height={200}
-            className="object-contain"
-          />
+          {/* Logo lockup: icon above wordmark */}
+          <div className="flex flex-col items-center gap-2">
+            <Image
+              src="/logo.png"
+              alt={isEn ? "Waaha" : "واحة"}
+              width={90}
+              height={90}
+            />
+            <Image
+              src="/waha-wordmark.png"
+              alt={isEn ? "Waaha" : "واحة"}
+              width={160}
+              height={64}
+              className="object-contain"
+            />
+          </div>
 
           {/* Subtitle */}
           <p className="text-white/40 text-sm -mt-2">
