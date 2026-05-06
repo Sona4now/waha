@@ -269,20 +269,6 @@ export default async function RootLayout({
         <Analytics />
         <SpeedInsights />
 
-        {/* Clear app-specific sessionStorage keys only */}
-        <Script
-          id="clear-storage"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                sessionStorage.removeItem("therapy_unlocked");
-                sessionStorage.removeItem("therapy_unlocked_v2");
-              } catch(e) {}
-            `,
-          }}
-        />
-
         {/* Register Service Worker */}
         <Script
           id="sw-register"
