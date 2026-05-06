@@ -37,9 +37,9 @@ export default function TherapyRoomGate({ children }: { children: React.ReactNod
     return () => clearInterval(id);
   }, [unlocked]);
 
-  // Restore session from sessionStorage
+  // Restore from localStorage so unlock persists across sessions
   useEffect(() => {
-    if (sessionStorage.getItem("therapy_unlocked") === "1") {
+    if (localStorage.getItem("therapy_unlocked") === "1") {
       setUnlocked(true);
     }
   }, []);
@@ -47,7 +47,7 @@ export default function TherapyRoomGate({ children }: { children: React.ReactNod
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (input.trim().toUpperCase() === PASSWORD) {
-      sessionStorage.setItem("therapy_unlocked", "1");
+      localStorage.setItem("therapy_unlocked", "1");
       setUnlocked(true);
     } else {
       setError(true);
