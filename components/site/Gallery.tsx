@@ -322,34 +322,34 @@ export function getGalleryForDestination(destId: string): GalleryImage[] {
   const galleries: Record<string, GalleryImage[]> = {
     safaga: [
       {
-        url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
-        caption: "البحر الأحمر — سفاجا",
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_lotas_bay_ryqc3f.png",
+        caption: "خليج اللوتس — سفاجا",
         category: "البحر",
       },
       {
-        url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1200&q=80",
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001098/safag_exploring_sea_spnv1p.png",
+        caption: "استكشاف البحر",
+        category: "البحر",
+      },
+      {
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001098/mennaviille_ezwayu.png",
+        caption: "منافيل",
+        category: "الطبيعة",
+      },
+      {
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001097/safagaa_corals_vqqesi.png",
         caption: "الشعاب المرجانية",
         category: "البحر",
       },
       {
-        url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
-        caption: "مياه سفاجا الزرقاء",
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001097/safaga_bary_exipjs.png",
+        caption: "الخليج",
         category: "البحر",
       },
       {
-        url: "https://images.unsplash.com/photo-1582738412039-00fb3d80d6a3?w=1200&q=80",
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001096/safaaga_sunset_funcog.png",
         caption: "غروب الشمس في سفاجا",
         category: "الطبيعة",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1200&q=80",
-        caption: "الرمال الذهبية",
-        category: "الطبيعة",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=80",
-        caption: "العلاج بالشمس",
-        category: "العلاج",
       },
     ],
     siwa: [

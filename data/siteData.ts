@@ -70,9 +70,9 @@ export const DESTINATIONS: DestinationFull[] = [
       "تجربة هادئة بعيدة عن الزحام السياحي",
     ],
     image:
-      "https://res.cloudinary.com/dzfcvki9z/image/upload/c_fill,w_800,h_600,q_90,f_auto/v1777479624/Screenshot_2026-04-29_at_7.20.12_PM_rxrpej.png",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png",
     heroBg:
-      "https://res.cloudinary.com/dzfcvki9z/image/upload/c_fill,w_1920,h_900,q_90,f_auto/v1777479624/Screenshot_2026-04-29_at_7.20.12_PM_rxrpej.png",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png",
     trustSignal: "معتمدة من منظمة الصحة العالمية",
     lat: 26.73,
     lng: 33.94,
