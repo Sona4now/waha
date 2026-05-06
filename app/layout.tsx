@@ -269,6 +269,20 @@ export default async function RootLayout({
         <Analytics />
         <SpeedInsights />
 
+        {/* Clear all localStorage and sessionStorage */}
+        <Script
+          id="clear-storage"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                localStorage.clear();
+                sessionStorage.clear();
+              } catch(e) {}
+            `,
+          }}
+        />
+
         {/* Register Service Worker */}
         <Script
           id="sw-register"
