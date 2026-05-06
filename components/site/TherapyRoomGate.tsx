@@ -73,15 +73,10 @@ export default function TherapyRoomGate({ children }: { children: React.ReactNod
         </div>
 
         <div className="relative z-10 flex flex-col items-center gap-8 max-w-lg">
-          {/* Icon */}
-          <div className="w-20 h-20 rounded-full bg-[#1d5770]/30 border border-[#1d5770]/50 flex items-center justify-center text-4xl">
-            🌿
-          </div>
+          {/* Logo */}
+          <img src="/waaha-text.png" alt="واحة" className="h-[56px] w-auto object-contain" />
 
           <div>
-            <p className="text-[#91b149] text-xs font-bold tracking-[0.3em] uppercase mb-3">
-              واحة ميديا
-            </p>
             <h1 className="text-white font-display font-black text-3xl md:text-4xl mb-3">
               غرفة العلاج
             </h1>
@@ -130,14 +125,10 @@ export default function TherapyRoomGate({ children }: { children: React.ReactNod
       </div>
 
       <div className="relative z-10 flex flex-col items-center gap-6 max-w-sm w-full">
-        <div className="w-20 h-20 rounded-full bg-[#1d5770]/30 border border-[#1d5770]/50 flex items-center justify-center text-4xl">
-          🌿
-        </div>
+        {/* Logo */}
+        <img src="/waaha-text.png" alt="واحة" className="h-[56px] w-auto object-contain" />
 
         <div>
-          <p className="text-[#91b149] text-xs font-bold tracking-[0.3em] uppercase mb-3">
-            واحة ميديا
-          </p>
           <h1 className="text-white font-display font-black text-3xl mb-2">
             غرفة العلاج
           </h1>
