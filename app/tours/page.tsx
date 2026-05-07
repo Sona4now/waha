@@ -181,6 +181,13 @@ const TOURS: Tour[] = [
   },
 ];
 
+const TOUR_THUMBNAIL_VERSION = "2026-05-07-360-thumbs";
+
+function tourThumbnailUrl(url: string) {
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}v=${TOUR_THUMBNAIL_VERSION}`;
+}
+
 /**
  * Build a Kuula embed URL. Params chosen to match the official "Embed HTML"
  * snippet from Kuula's share dialog with logo hidden:
@@ -447,7 +454,7 @@ export default function ToursPage() {
               {/* Thumbnail */}
               <div className="relative h-48 overflow-hidden">
                 <Image
-                  src={tour.thumbnail}
+                  src={tourThumbnailUrl(tour.thumbnail)}
                   alt={tour.name}
                   fill
                   className="object-cover group-hover:scale-110 transition-transform duration-500"
