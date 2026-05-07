@@ -33,7 +33,7 @@ const TOURS: Tour[] = [
     color: "#92400e",
     kuulaId: "7MMg7",
     thumbnail:
-      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090290/jara_cave_exilff.png",
     description: "استكشف كهف الجارة بتشكيلاته الصخرية الفريدة ورسوماته التاريخية في جولة افتراضية غامرة.",
   },
   {
@@ -46,7 +46,7 @@ const TOURS: Tour[] = [
     color: "#065f46",
     kuulaId: "7MM8W",
     thumbnail:
-      "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090282/nakhel_wahat_shef4m.png",
     description: "جولة في مزارع الواحات الخضراء حيث النخيل والزيتون والحياة الصحراوية.",
   },
   {
@@ -59,7 +59,7 @@ const TOURS: Tour[] = [
     color: "#1e293b",
     kuulaId: "7MM8T",
     thumbnail:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090274/kahf_el_qmar_rjdovi.png",
     description: "استكشف كهف القمر بتكويناته الصخرية الفريدة التي تبدو وكأنها من عالم آخر.",
   },
   {
@@ -72,7 +72,7 @@ const TOURS: Tour[] = [
     color: "#1e293b",
     kuulaId: "7MM8q",
     thumbnail:
-      "https://images.unsplash.com/photo-1504198266287-1659872e6590?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090272/black_desert_tmm91l.png",
     description: "انغمس في أجواء الصحراء السوداء البركانية — تجربة بصرية استثنائية تقلل التوتر وتعزز التركيز.",
   },
   {
@@ -85,7 +85,7 @@ const TOURS: Tour[] = [
     color: "#7b7c7d",
     kuulaId: "7MM8p",
     thumbnail:
-      "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090284/sahra_beda_u2pead.png",
     description: "اكتشف الصحراء البيضاء بتكويناتها الكونية الفريدة — رحلة استشفائية للروح والعقل.",
   },
   {
@@ -98,7 +98,7 @@ const TOURS: Tour[] = [
     color: "#065f46",
     kuulaId: "7MM6B",
     thumbnail:
-      "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090298/nakhel_siwa_zt78ht.png",
     description: "تجول بين مزارع النخيل في واحة سيوة واستمتع بجمال الطبيعة الصحراوية.",
   },
   {
@@ -111,7 +111,7 @@ const TOURS: Tour[] = [
     color: "#7c3aed",
     kuulaId: "7MM6C",
     thumbnail:
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090279/keleopatra_zzjmuh.png",
     description: "زُر عين كليوباترا الشهيرة حيث كانت تستحم العروس قبل الفرح — ينبوع معدني وثقافي فريد.",
   },
   {
@@ -124,7 +124,7 @@ const TOURS: Tour[] = [
     color: "#b45309",
     kuulaId: "7MMcL",
     thumbnail:
-      "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090273/shali_ft46aq.png",
     description: "استكشف قلعة شالي المبنية من الكرشيف — شاهد على التراث الأمازيغي العريق في سيوة.",
   },
   {
@@ -137,7 +137,7 @@ const TOURS: Tour[] = [
     color: "#ca8a04",
     kuulaId: "7M8SP",
     thumbnail:
-      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090280/mzr3a_1_lvhoa8.png",
     description: "ادخل المزرعة من بوابتها واستكشف المنظر العام للأرض الخضراء وتنوّع المحاصيل.",
   },
   {
@@ -150,7 +150,7 @@ const TOURS: Tour[] = [
     color: "#d97706",
     kuulaId: "7M8Sh",
     thumbnail:
-      "https://images.unsplash.com/photo-1572883454114-1cf0031ede2a?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090292/shagie_2_wmnuv4.png",
     description: "تجوّل بين بساتين المانجو السكري والأشجار المثمرة — أكثر من 10 أصناف زراعية عضوية.",
   },
   {
@@ -163,7 +163,7 @@ const TOURS: Tour[] = [
     color: "#92400e",
     kuulaId: "7M8QV",
     thumbnail:
-      "https://images.unsplash.com/photo-1535378917042-10a22c95931a?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090303/shagie_3_sdf0aj.png",
     description: "اكتشف منطقة الأنشطة التفاعلية — حظائر الحيوانات، إسطبل الخيل، وتجربة الحياة الزراعية.",
   },
   {
@@ -176,7 +176,7 @@ const TOURS: Tour[] = [
     color: "#78350f",
     kuulaId: "7M8QX",
     thumbnail:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090285/shagie_4_dbhslw.png",
     description: "ادخل القرية التراثية بطابعها الريفي — البيوت التقليدية، خيم الإقامة، وأماكن الطهي البلدي.",
   },
 ];
