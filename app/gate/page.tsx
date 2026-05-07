@@ -93,8 +93,8 @@ export default function GatePage() {
       <div className="relative z-10 w-full max-w-sm mx-4">
         <div className="flex flex-col items-center gap-6 text-center">
 
-          {/* Logo: icon on top, wordmark below */}
-          <div className="flex flex-col items-center gap-2">
+          {/* Logo lockup: icon above wordmark */}
+          <div className="flex flex-col items-center gap-4">
             <Image
               src="/logo.png"
               alt={isEn ? "Waaha" : "واحة"}
@@ -106,8 +106,8 @@ export default function GatePage() {
               src="/waha-wordmark.png"
               alt={isEn ? "Waaha" : "واحة"}
               width={160}
-              height={85}
-              style={{ width: 160, height: "auto" }}
+              height={64}
+              className="object-contain"
             />
           </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import TherapyRoomGate from "@/components/site/TherapyRoomGate";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { type Session, getSession } from "@/lib/meditation/sessions";

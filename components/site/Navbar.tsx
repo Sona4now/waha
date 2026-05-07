@@ -59,21 +59,17 @@ export default function Navbar() {
           href="/home"
           className="flex items-center gap-2 no-underline flex-shrink-0"
         >
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/logo.png"
-            alt={locale === "en" ? "Waaha" : "واحة"}
-            width={50}
-            height={50}
-            className="h-[44px] w-[44px] md:h-[50px] md:w-[50px] object-contain"
-            priority
+            alt=""
+            className="h-[42px] md:h-[48px] w-auto object-contain"
           />
-          <Image
-            src="/waha-wordmark.png"
-            alt={locale === "en" ? "Waaha wordmark" : "شعار واحة المكتوب"}
-            width={140}
-            height={75}
-            className="h-[34px] w-auto md:h-[38px] object-contain"
-            priority
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/waaha-text.png"
+            alt={locale === "en" ? "Waaha" : "واحة"}
+            className="h-[42px] md:h-[48px] w-auto object-contain"
           />
         </Link>
 

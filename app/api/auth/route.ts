@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   if (safeCompare(password, PASSWORD)) {
     const response = NextResponse.json({ success: true });
-    response.cookies.set("waaha_auth", "authenticated", {
+    response.cookies.set("waaha_auth", "authenticated_v2", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",

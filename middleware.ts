@@ -1,8 +1,26 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+// Social media crawlers that need to scrape OG tags
+const SOCIAL_BOTS = [
+  "facebookexternalhit",
+  "Facebot",
+  "Twitterbot",
+  "WhatsApp",
+  "LinkedInBot",
+  "TelegramBot",
+  "Slackbot",
+  "Googlebot",
+];
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Allow social media bots to read OG tags
+  const userAgent = request.headers.get("user-agent") || "";
+  if (SOCIAL_BOTS.some((bot) => userAgent.includes(bot))) {
+    return NextResponse.next();
+  }
 
   // Allow gate page, API routes, and static assets
   if (
@@ -25,7 +43,7 @@ export function middleware(request: NextRequest) {
   // Check auth cookie
   const authCookie = request.cookies.get("waaha_auth");
 
-  if (authCookie?.value === "authenticated") {
+  if (authCookie?.value === "authenticated_v2") {
     return NextResponse.next();
   }
 

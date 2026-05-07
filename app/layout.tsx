@@ -58,17 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = normaliseLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   const isEn = locale === "en";
 
-  const title = isEn
-    ? "Explore natural wellness in Egypt | Waaha"
-    : "استكشف رحلتك العلاجية في مصر | واحة";
+  const title = "Waha Website";
 
   const description = isEn
     ? "Explore Egypt's natural wellness destinations: Safaga, Siwa, Sinai, Fayoum, and the oases. Waaha helps you learn, compare, and choose what may fit your needs."
     : "استكشف وجهات الاستشفاء من الطبيعة في مصر: سفاجا، سيوة، سيناء، الفيوم، والواحات. واحة تساعدك تتعرّف وتقارن وتفهم الأنسب لاحتياجك.";
 
-  const ogTitle = isEn
-    ? "Explore natural wellness in Egypt | Waaha"
-    : "استكشف رحلتك العلاجية في مصر | واحة";
+  const ogTitle = "Waha Website";
 
   const ogDescription = isEn
     ? "Explore Egypt's natural wellness destinations: Safaga, Siwa, Sinai, Fayoum, and more. Waaha helps you compare places and understand what may fit your needs."
@@ -150,7 +146,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: ogDescription,
       images: [
         {
-          url: DEFAULT_OG_IMAGE,
+          url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png",
           width: 1200,
           height: 630,
           alt: ogAlt,
@@ -161,7 +157,9 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: ogTitle,
       description: twitterDescription,
-      images: [DEFAULT_OG_IMAGE],
+      images: [
+        "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png",
+      ],
     },
     robots: {
       index: true,

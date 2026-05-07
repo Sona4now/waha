@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useState, useRef } from "react";
 
-// Launch: May 8, 2026 at 22:00 Cairo time.
-const LAUNCH_TIME = new Date("2026-05-08T22:00:00+03:00").getTime();
+// Launch: May 8, 2026 at 22:00 Cairo time (UTC+2)
+const LAUNCH_TIME = new Date("2026-05-08T22:00:00+02:00").getTime();
 const PASSWORD = "ROZA";
 
 function pad(n: number) {
@@ -18,66 +17,75 @@ function getTimeLeft() {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  return { hours, minutes, seconds };
+  return { hours, minutes, seconds, total: diff };
 }
 
 export default function TherapyRoomGate({ children }: { children: React.ReactNode }) {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
-  const [unlocked, setUnlocked] = useState(
-    () => typeof window !== "undefined" && sessionStorage.getItem("therapy_unlocked") === "1",
-  );
+  const [unlocked, setUnlocked] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState(false);
   const [shake, setShake] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Countdown tick
   useEffect(() => {
     if (unlocked) return;
-    const id = window.setInterval(() => {
+    const id = setInterval(() => {
       setTimeLeft(getTimeLeft());
     }, 1000);
-    return () => window.clearInterval(id);
+    return () => clearInterval(id);
   }, [unlocked]);
+
+  // Restore from localStorage so unlock persists across sessions
+  useEffect(() => {
+    if (localStorage.getItem("therapy_unlocked") === "1") {
+      setUnlocked(true);
+    }
+  }, []);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (input.trim().toUpperCase() === PASSWORD) {
-      sessionStorage.setItem("therapy_unlocked", "1");
+      localStorage.setItem("therapy_unlocked", "1");
       setUnlocked(true);
-      return;
+    } else {
+      setError(true);
+      setShake(true);
+      setInput("");
+      setTimeout(() => setShake(false), 600);
+      inputRef.current?.focus();
     }
-
-    setError(true);
-    setShake(true);
-    setInput("");
-    window.setTimeout(() => setShake(false), 600);
-    inputRef.current?.focus();
   }
 
   if (unlocked) return <>{children}</>;
 
+  // --- Countdown screen ---
   if (timeLeft) {
     return (
       <div
-        className="relative min-h-screen flex flex-col items-center justify-center bg-[#070d15] px-4 text-center overflow-hidden"
+        className="min-h-screen flex flex-col items-center justify-center bg-[#070d15] px-4 text-center"
         dir="rtl"
       >
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1d5770]/20 blur-[100px]" />
+        {/* Glow orb */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#1d5770]/20 blur-[100px]" />
         </div>
 
-        <div className="relative z-10 flex max-w-lg flex-col items-center gap-8">
-          <Image src="/waha-wordmark.png" alt="واحة" width={154} height={56} className="h-[56px] w-auto object-contain" />
+        <div className="relative z-10 flex flex-col items-center gap-8 max-w-lg">
+          {/* Logo */}
+          <img src="/waaha-text.png" alt="واحة" className="h-[56px] w-auto object-contain" />
 
           <div>
-            <h1 className="mb-3 font-display text-3xl font-black text-white md:text-4xl">
+            <h1 className="text-white font-display font-black text-3xl md:text-4xl mb-3">
               غرفة العلاج
             </h1>
-            <p className="text-sm leading-relaxed text-white/40">
+            <p className="text-white/40 text-sm leading-relaxed">
               تفتح أبوابها قريبًا — استعد لتجربة استشفائية فريدة
             </p>
           </div>
 
+          {/* Countdown */}
           <div className="flex items-center gap-4 md:gap-6">
             {[
               { label: "ساعة", value: timeLeft.hours },
@@ -85,19 +93,19 @@ export default function TherapyRoomGate({ children }: { children: React.ReactNod
               { label: "ثانية", value: timeLeft.seconds },
             ].map(({ label, value }) => (
               <div key={label} className="flex flex-col items-center gap-1">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-[#1e3a5f] bg-[#0e1e2e] md:h-24 md:w-24">
-                  <span className="font-display text-3xl font-black tabular-nums text-white md:text-4xl">
+                <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-[#0e1e2e] border border-[#1e3a5f] flex items-center justify-center">
+                  <span className="text-white font-display font-black text-3xl md:text-4xl tabular-nums">
                     {pad(value)}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold tracking-wider text-white/30">
+                <span className="text-white/30 text-[10px] font-bold tracking-wider">
                   {label}
                 </span>
               </div>
             ))}
           </div>
 
-          <p className="text-xs text-white/20">
+          <p className="text-white/20 text-xs">
             يفتح يوم ٨ مايو ٢٠٢٦ الساعة ١٠ مساءً بتوقيت مصر
           </p>
         </div>
@@ -105,53 +113,55 @@ export default function TherapyRoomGate({ children }: { children: React.ReactNod
     );
   }
 
+  // --- Password screen ---
   return (
     <div
-      className="relative min-h-screen flex flex-col items-center justify-center bg-[#070d15] px-4 text-center overflow-hidden"
+      className="min-h-screen flex flex-col items-center justify-center bg-[#070d15] px-4 text-center"
       dir="rtl"
     >
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1d5770]/20 blur-[100px]" />
+      {/* Glow */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#1d5770]/20 blur-[100px]" />
       </div>
 
-      <div className="relative z-10 flex w-full max-w-sm flex-col items-center gap-6">
-        <Image src="/waha-wordmark.png" alt="واحة" width={154} height={56} className="h-[56px] w-auto object-contain" />
+      <div className="relative z-10 flex flex-col items-center gap-6 max-w-sm w-full">
+        {/* Logo */}
+        <img src="/waaha-text.png" alt="واحة" className="h-[56px] w-auto object-contain" />
 
         <div>
-          <h1 className="mb-2 font-display text-3xl font-black text-white">
+          <h1 className="text-white font-display font-black text-3xl mb-2">
             غرفة العلاج
           </h1>
-          <p className="text-sm text-white/40">أدخل كلمة المرور للدخول</p>
+          <p className="text-white/40 text-sm">
+            أدخل كلمة المرور للدخول
+          </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className={`flex w-full flex-col gap-3 ${shake ? "animate-[shake_0.5s_ease]" : ""}`}
+          className={`w-full flex flex-col gap-3 ${shake ? "animate-[shake_0.5s_ease]" : ""}`}
         >
           <input
             ref={inputRef}
             type="password"
             value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              setError(false);
-            }}
+            onChange={(e) => { setInput(e.target.value); setError(false); }}
             placeholder="••••••"
             autoFocus
-            className={`w-full rounded-xl border bg-[#0e1e2e] px-4 py-3 text-center text-lg font-bold tracking-widest text-white outline-none transition-colors ${
+            className={`w-full text-center text-white bg-[#0e1e2e] border rounded-xl px-4 py-3 text-lg font-bold tracking-widest outline-none transition-colors ${
               error
                 ? "border-red-500/60 placeholder-red-500/30"
-                : "border-[#1e3a5f] placeholder-white/20 focus:border-[#1d5770]"
+                : "border-[#1e3a5f] focus:border-[#1d5770] placeholder-white/20"
             }`}
           />
           {error && (
-            <p className="text-xs font-bold text-red-400">
+            <p className="text-red-400 text-xs font-bold">
               كلمة المرور غير صحيحة
             </p>
           )}
           <button
             type="submit"
-            className="w-full rounded-xl bg-[#1d5770] py-3 font-bold text-white transition-colors duration-200 hover:bg-[#246585]"
+            className="w-full bg-[#1d5770] hover:bg-[#246585] text-white font-bold py-3 rounded-xl transition-colors duration-200"
           >
             دخول
           </button>
@@ -160,22 +170,11 @@ export default function TherapyRoomGate({ children }: { children: React.ReactNod
 
       <style jsx>{`
         @keyframes shake {
-          0%,
-          100% {
-            transform: translateX(0);
-          }
-          20% {
-            transform: translateX(-8px);
-          }
-          40% {
-            transform: translateX(8px);
-          }
-          60% {
-            transform: translateX(-6px);
-          }
-          80% {
-            transform: translateX(6px);
-          }
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-8px); }
+          40% { transform: translateX(8px); }
+          60% { transform: translateX(-6px); }
+          80% { transform: translateX(6px); }
         }
       `}</style>
     </div>
