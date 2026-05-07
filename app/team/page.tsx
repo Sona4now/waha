@@ -21,8 +21,10 @@ const TypographyGridView = dynamic(() => import("@/components/team/TypographyGri
 const ScrollStoryView    = dynamic(() => import("@/components/team/ScrollStoryView"));
 const InteractiveTreeView = dynamic(() => import("@/components/team/InteractiveTreeView"));
 const MinimalWallView    = dynamic(() => import("@/components/team/MinimalWallView"));
+const CosmicRevealView   = dynamic(() => import("@/components/team/CosmicRevealView"));
 
 const TABS = [
+  { id: "cosmic",     label: "كون",           en: "Cosmos",      Component: CosmicRevealView },
   { id: "magazine",   label: "مجلة",          en: "Magazine",    Component: MagazineView },
   { id: "hall",       label: "قاعة المشاهير",  en: "Hall of Fame",Component: HallOfFameView },
   { id: "credits",    label: "تتر النهاية",    en: "Credits",     Component: CreditsTickerView },
@@ -59,8 +61,8 @@ export default function TeamPage() {
           </h1>
           <p className="text-white/50 text-sm max-w-md mx-auto">
             {locale === "en"
-              ? "Pick a view style — 11 different team layouts"
-              : "اختر طريقة العرض — 11 تصميم مختلف للفريق"}
+              ? "Pick a view style — 12 different team layouts"
+              : "اختر طريقة العرض — 12 تصميم مختلف للفريق"}
           </p>
         </div>
 
