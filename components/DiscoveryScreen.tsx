@@ -23,7 +23,7 @@ const panels: {
     word: "البحر",
     wordEn: "The sea",
     voId: "discovery-sea",
-    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80",
+    image: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778096848/website_sea_2_yq0fmt.png",
     color: "#0e7490",
   },
   {
@@ -31,7 +31,7 @@ const panels: {
     word: "الصحراء",
     wordEn: "The desert",
     voId: "discovery-desert",
-    image: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1920&q=80",
+    image: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778095181/website_desert_tyakdl.png",
     color: "#d97706",
   },
   {
@@ -39,7 +39,7 @@ const panels: {
     word: "الجبال",
     wordEn: "The mountains",
     voId: "discovery-mountains",
-    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80",
+    image: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778080690/ChatGPT_Image_May_6_2026_03_35_38_PM_xmfiu9.png",
     color: "#78716c",
   },
   {
@@ -47,7 +47,7 @@ const panels: {
     word: "الواحات",
     wordEn: "The oases",
     voId: "discovery-oasis",
-    image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1920&q=80",
+    image: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778095124/website_oasiis_cdrjim.png",
     color: "#16a34a",
   },
 ];
