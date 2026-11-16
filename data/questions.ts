@@ -3,6 +3,8 @@ export type QuestionOption = {
   label: string;
   /** Optional English label — falls back to `label` if not provided. */
   labelEn?: string;
+  desc?: string;
+  descEn?: string;
 };
 
 export type Question = {
@@ -19,9 +21,9 @@ export const questions: Question[] = [
     text: "ما الذي تبحث عنه؟",
     textEn: "What are you looking for?",
     options: [
-      { id: "body", label: "راحة جسدية", labelEn: "Physical relief" },
-      { id: "mind", label: "صفاء نفسي", labelEn: "Mental clarity" },
-      { id: "relax", label: "استرخاء", labelEn: "Relaxation" },
+      { id: "body", label: "راحة جسدية", labelEn: "Physical relief", desc: "آلام، مفاصل، بشرة", descEn: "Pain, joints, skin" },
+      { id: "mind", label: "صفاء نفسي", labelEn: "Mental clarity", desc: "توتر، قلق، إرهاق ذهني", descEn: "Stress, anxiety, burnout" },
+      { id: "relax", label: "استرخاء", labelEn: "Relaxation", desc: "هدوء وتغيير جو", descEn: "Quiet and a change of scene" },
     ],
   },
   {
@@ -29,9 +31,9 @@ export const questions: Question[] = [
     text: "كيف تتخيّل رحلتك؟",
     textEn: "How do you imagine your journey?",
     options: [
-      { id: "calm", label: "هادئة", labelEn: "Calm" },
-      { id: "exploratory", label: "استكشافية", labelEn: "Exploratory" },
-      { id: "deep", label: "عميقة", labelEn: "Deep" },
+      { id: "calm", label: "هادئة", labelEn: "Calm", desc: "قريبة وبإيقاع بطيء", descEn: "Close by, slow-paced" },
+      { id: "exploratory", label: "استكشافية", labelEn: "Exploratory", desc: "أماكن وتجارب جديدة", descEn: "New places and experiences" },
+      { id: "deep", label: "عميقة", labelEn: "Deep", desc: "عزلة وتأمل طويل", descEn: "Solitude and long reflection" },
     ],
   },
 ];
@@ -48,6 +50,7 @@ export function localizeQuestion(q: Question, locale: "ar" | "en"): Question {
     options: q.options.map((o) => ({
       ...o,
       label: o.labelEn ?? o.label,
+      desc: o.descEn ?? o.desc,
     })),
   };
 }

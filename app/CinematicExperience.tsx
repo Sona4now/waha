@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import LanguageGate from "@/components/LanguageGate";
 import EntryScreen from "@/components/EntryScreen";
 import HookScreen from "@/components/HookScreen";
@@ -10,7 +10,6 @@ import QuestionStep from "@/components/QuestionStep";
 import ProcessingScreen from "@/components/ProcessingScreen";
 import RevealScreen from "@/components/RevealScreen";
 import ReturningScreen from "@/components/ReturningScreen";
-import Teaser360 from "@/components/Teaser360";
 import TransitionScreen from "@/components/TransitionScreen";
 import AmbientSound from "@/components/AmbientSound";
 import ShareCard from "@/components/ShareCard";
@@ -18,6 +17,8 @@ import CustomCursor from "@/components/CustomCursor";
 import { questions } from "@/data/questions";
 import { getRecommendation, type Answers } from "@/utils/getRecommendation";
 import { destinations, type Destination } from "@/data/destinations";
+import { useTranslations } from "@/components/site/LocaleProvider";
+import { INTRO_SOUND_ENABLED } from "@/lib/introAudio";
 
 type Step =
   | "language"
@@ -29,7 +30,6 @@ type Step =
   | "q-1"
   | "processing"
   | "reveal"
-  | "teaser360"
   | "transition";
 
 const SOUND_MAP: Record<string, "waves" | "wind" | "nature"> = {
@@ -42,7 +42,6 @@ const SOUND_MAP: Record<string, "waves" | "wind" | "nature"> = {
   "q-1": "nature",
   processing: "wind",
   reveal: "waves",
-  teaser360: "waves",
   transition: "waves",
 };
 
@@ -115,7 +114,10 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
 
   const handleLanguagePicked = useCallback(() => { setStep("entry"); }, []);
   const handleStart = useCallback(() => setStep("hook"), []);
-  const handleHookDone = useCallback(() => setStep("discovery"), []);
+  const handleHookDone = useCallback((rest: string) => {
+    setAnswers((prev) => ({ ...prev, rest }));
+    setStep("discovery");
+  }, []);
 
   const handleBackFromDiscovery = useCallback(() => setStep("hook"), []);
   const handleBackFromQ0 = useCallback(() => setStep("discovery"), []);
@@ -129,8 +131,6 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
 
   const handleProcessingDone = useCallback(() => setStep("reveal"), []);
   const handleExplore = useCallback(() => setStep("transition"), []);
-  const handle360 = useCallback(() => setStep("teaser360"), []);
-  const handleTeaserContinue = useCallback(() => setStep("transition"), []);
   const handleShare = useCallback(() => setShowShareCard(true), []);
 
   // Re-entry: "continue" goes straight to the destination page.
@@ -144,6 +144,12 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
     setAnswers({});
     setDestination(null);
     setStep("hook");
+  }, []);
+
+  const handleRetry = useCallback(() => {
+    setAnswers((prev) => ({ rest: prev.rest }));
+    setDestination(null);
+    setStep("discovery");
   }, []);
 
   const handleEnterSite = useCallback(() => {
@@ -191,18 +197,22 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
     : -1;
 
   const progressStep = STEP_PROGRESS[step];
+  const isEn = useTranslations().locale === "en";
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="fixed inset-0 bg-[#070d15]">
       <CustomCursor />
-      <AmbientSound track={SOUND_MAP[step] || "nature"} volume={step === "reveal" ? 0.25 : 0.12} />
+      {INTRO_SOUND_ENABLED && (
+        <AmbientSound track={SOUND_MAP[step] || "nature"} volume={step === "reveal" ? 0.25 : 0.12} />
+      )}
 
       {/* Progress bar — thin line at top, only visible during the quiz flow */}
       <AnimatePresence>
         {progressStep !== undefined && (
           <motion.div
             key="progress-bar"
-            className="fixed top-0 left-0 right-0 z-50 h-[2px] bg-white/[0.07]"
+            className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-white/[0.12]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -215,6 +225,22 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
               transition={{ duration: 0.7, ease: "easeInOut" }}
             />
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {progressStep !== undefined && (
+          <motion.button
+            key="skip"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            onClick={goToMainSite}
+            className="fixed top-5 end-5 z-50 h-10 px-4 rounded-full bg-black/30 backdrop-blur-sm border border-white/15 text-white/80 hover:text-white hover:bg-black/45 text-xs transition-colors duration-200"
+          >
+            {isEn ? "Skip to site" : "ادخل للموقع"}
+          </motion.button>
         )}
       </AnimatePresence>
 
@@ -252,8 +278,6 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
           <QuestionStep
             key={step}
             question={questions[questionIndex]}
-            stepIndex={questionIndex}
-            totalSteps={questions.length}
             onAnswer={(id) => handleAnswer(questionIndex, id)}
             onBack={questionIndex === 0 ? handleBackFromQ0 : handleBackFromQ1}
           />
@@ -269,16 +293,8 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
             destination={destination}
             answers={answers}
             onExplore={handleExplore}
-            on360={handle360}
             onShare={handleShare}
-          />
-        )}
-
-        {step === "teaser360" && destination && (
-          <Teaser360
-            key="teaser360"
-            destination={destination}
-            onContinue={handleTeaserContinue}
+            onRetry={handleRetry}
           />
         )}
 
@@ -301,5 +317,6 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

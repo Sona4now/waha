@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { useIntroVoice } from "@/hooks/useIntroVoice";
@@ -48,21 +48,20 @@ const panels: {
     word: "الواحات",
     wordEn: "The oases",
     voId: "discovery-oasis",
-    image: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778095124/website_oasiis_cdrjim.png",
+    image: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813873/siwa_oasis_uit0zr.png",
     color: "#16a34a",
   },
 ];
 
 export default function DiscoveryScreen({ onDone, onBack }: Props) {
   const { locale } = useTranslations();
-  const [current, setCurrent] = useState(0);
+  const isEn = locale === "en";
+  const [focused, setFocused] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [flash, setFlash] = useState(false);
   const [voiceId, setVoiceId] = useState<IntroVoId | null>(null);
-  useIntroVoice("discovery-question", { delay: 650 });
-  useIntroVoice(voiceId, { delay: 200 });
+  useIntroVoice("discovery-question", { delay: 400 });
+  useIntroVoice(voiceId, { delay: 150 });
 
-  // Preload all images on mount so background transitions are instant (no network fetch on cycle).
   useEffect(() => {
     panels.forEach((p) => {
       const img = new window.Image();
@@ -70,165 +69,121 @@ export default function DiscoveryScreen({ onDone, onBack }: Props) {
     });
   }, []);
 
-  // Auto-cycle backgrounds so the user sees all options even before tapping.
-  useEffect(() => {
+  function handleSelect(p: (typeof panels)[number]) {
     if (selected) return;
-    const t = setInterval(() => {
-      setCurrent((c) => (c + 1) % panels.length);
-    }, 2600);
-    return () => clearInterval(t);
-  }, [selected]);
-
-  function handleSelect(id: string) {
-    if (selected) return;
-    const idx = panels.findIndex((p) => p.id === id);
-    setSelected(id);
-    setCurrent(idx);
-    setFlash(true);
-    setVoiceId(panels[idx].voId);
-    setTimeout(() => setFlash(false), 350);
-    setTimeout(() => onDone(id), 700);
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(40);
+    setSelected(p.id);
+    setVoiceId(p.voId);
+    setTimeout(() => onDone(p.id), 750);
   }
 
-  const activePanel = panels[current];
+  const backdropId = selected ?? focused;
 
   return (
     <motion.div
-      className="fixed inset-0 overflow-hidden"
+      className="fixed inset-0 overflow-hidden bg-[#070d15]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.8 }}
+      transition={{ duration: 0.6 }}
     >
-      {/* All backgrounds rendered simultaneously — opacity-only crossfade eliminates
-          per-cycle network fetches that caused the visible freeze. */}
-      {panels.map((p, i) => (
-        <motion.div
+      {/* Blurred backdrop follows the hovered / chosen card */}
+      {panels.map((p) => (
+        <div
           key={p.id}
-          className="absolute inset-0 bg-cover bg-center will-change-transform"
-          style={{ backgroundImage: `url('${p.image}')` }}
-          animate={{
-            opacity: i === current ? 1 : 0,
-            scale: i === current ? 1 : 1.06,
+          className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 transition-opacity duration-700"
+          style={{
+            backgroundImage: `url('${p.image}')`,
+            opacity: backdropId === p.id ? (selected ? 0.7 : 0.4) : 0,
           }}
-          transition={{ duration: 1.5, ease: "easeInOut" }}
         />
       ))}
+      <div className="absolute inset-0 bg-black/45 pointer-events-none" />
 
-      {/* Selection flash */}
-      <AnimatePresence>
-        {flash && (
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: activePanel.color }}
-            initial={{ opacity: 0.35 }}
-            animate={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Vignette */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/75 pointer-events-none" />
-
-      {/* Label */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-full px-6 text-center">
-        <motion.p
+      <div className="relative z-10 h-full flex flex-col items-center px-4 pt-20 pb-6 sm:pb-10 gap-5 sm:gap-8">
+        <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.7 }}
-          className="font-display text-xl sm:text-2xl md:text-3xl text-white font-semibold"
-          style={{ textShadow: "0 2px 24px rgba(0,0,0,0.8)" }}
+          transition={{ delay: 0.15, duration: 0.5 }}
+          className="text-center"
         >
-          {locale === "en" ? "Where do you find peace?" : "أين تكون راحتك؟"}
-        </motion.p>
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl text-white font-bold">
+            {isEn ? "Where do you find peace?" : "أين تكون راحتك؟"}
+          </h2>
+          <p className="mt-2 text-sm text-white/70">
+            {isEn ? "Pick the place that calls you" : "اختار المكان اللي بيناديك"}
+          </p>
+        </motion.div>
+
+        <div className="flex-1 min-h-0 w-full max-w-5xl grid grid-cols-2 grid-rows-2 md:grid-cols-4 md:grid-rows-1 gap-3 md:gap-4 md:max-h-[520px] md:my-auto">
+          {panels.map((p, i) => {
+            const isSelected = selected === p.id;
+            const dimmed = !!selected && !isSelected;
+            return (
+              <motion.button
+                key={p.id}
+                type="button"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: dimmed ? 0.25 : 1, y: 0, scale: isSelected ? 1.03 : 1 }}
+                transition={{ delay: selected ? 0 : 0.25 + i * 0.07, duration: 0.4 }}
+                whileTap={!selected ? { scale: 0.97 } : undefined}
+                onClick={() => handleSelect(p)}
+                onMouseEnter={() => {
+                  if (selected) return;
+                  setFocused(p.id);
+                  setVoiceId(p.voId);
+                }}
+                onMouseLeave={() => setFocused(null)}
+                onFocus={() => !selected && setFocused(p.id)}
+                onBlur={() => setFocused(null)}
+                disabled={!!selected}
+                className="group relative overflow-hidden rounded-3xl border-2 text-start transition-[border-color,box-shadow] duration-300 focus-visible:outline-none focus-visible:border-white"
+                style={{
+                  borderColor: isSelected ? p.color : "rgba(255,255,255,0.18)",
+                  boxShadow: isSelected ? `0 0 60px ${p.color}99` : "none",
+                }}
+              >
+                <div
+                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                  style={{ backgroundImage: `url('${p.image}')` }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+
+                {isSelected && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute top-3 end-3 w-8 h-8 rounded-full flex items-center justify-center text-white"
+                    style={{ background: p.color }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20,6 9,17 4,12" />
+                    </svg>
+                  </motion.span>
+                )}
+
+                <span
+                  className="absolute bottom-0 inset-x-0 p-4 md:p-5 font-display text-xl sm:text-3xl font-bold text-white leading-tight"
+                  style={{ textShadow: "0 2px 16px rgba(0,0,0,0.7)" }}
+                >
+                  {isEn ? p.wordEn : p.word}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Big word */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={`word-${current}`}
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-        >
-          <span
-            className="font-display text-6xl sm:text-7xl md:text-9xl font-bold text-white/90 tracking-wide"
-            style={{
-              textShadow: `0 0 80px ${activePanel.color}88, 0 4px 40px rgba(0,0,0,0.8)`,
-            }}
-          >
-            {locale === "en" ? activePanel.wordEn : activePanel.word}
-          </span>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Choice buttons */}
-      <motion.div
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-2.5"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8, duration: 0.7 }}
-      >
-        {panels.map((p) => {
-          const isActive = p.id === panels[current].id;
-          const isSelected = p.id === selected;
-          return (
-            <motion.button
-              key={p.id}
-              onClick={() => handleSelect(p.id)}
-              onMouseEnter={() => !selected && setVoiceId(p.voId)}
-              disabled={!!selected}
-              animate={{
-                scale: isActive ? 1.08 : 1,
-                opacity: selected && !isSelected ? 0.35 : 1,
-              }}
-              transition={{ duration: 0.3 }}
-              className={`
-                px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-300 border
-                ${isActive
-                  ? "bg-white/20 border-white/60 text-white"
-                  : "bg-white/[0.06] border-white/20 text-white/55 hover:bg-white/15 hover:text-white/80"}
-              `}
-              style={isSelected ? { background: `${p.color}cc`, borderColor: p.color, color: "#fff" } : {}}
-            >
-              {locale === "en" ? p.wordEn : p.word}
-            </motion.button>
-          );
-        })}
-      </motion.div>
-
-      {/* Tap hint — fades out once a selection is made */}
-      <AnimatePresence>
-        {!selected && (
-          <motion.p
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/60 tracking-widest"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 0.6, 1] }}
-            exit={{ opacity: 0 }}
-            transition={{ delay: 1.5, duration: 1.2 }}
-          >
-            {locale === "en" ? "tap to choose" : "اضغط للاختيار"}
-          </motion.p>
-        )}
-      </AnimatePresence>
-
-      {/* Back button */}
       {onBack && (
         <motion.button
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.3 }}
           onClick={onBack}
-          className="absolute top-5 left-5 text-white/30 hover:text-white/70 transition-colors duration-200 flex items-center gap-1 text-sm z-20"
-          dir={locale === "en" ? "ltr" : "rtl"}
+          className="absolute top-5 start-5 z-20 h-10 px-3 rounded-full bg-black/30 backdrop-blur-sm border border-white/15 text-white/80 hover:text-white hover:bg-black/45 transition-colors duration-200 flex items-center gap-1 text-sm"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            {locale === "en"
-              ? <polyline points="15,18 9,12 15,6"/>
-              : <polyline points="9,18 15,12 9,6"/>}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
+            <polyline points="15,18 9,12 15,6"/>
           </svg>
           {locale === "en" ? "Back" : "رجوع"}
         </motion.button>

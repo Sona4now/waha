@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Particles from "./Particles";
+import ParallaxBackdrop from "./ParallaxBackdrop";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { useIntroVoice } from "@/hooks/useIntroVoice";
 import type { IntroVoId } from "@/lib/introAudio";
@@ -15,8 +16,8 @@ interface Props {
 export default function EntryScreen({ onStart, onSkip }: Props) {
   const { locale } = useTranslations();
   const [actionVoice, setActionVoice] = useState<IntroVoId | null>(null);
-  useIntroVoice("entry-tag", { delay: 1000 });
-  useIntroVoice("entry-title", { delay: 1600 });
+  useIntroVoice("entry-tag", { delay: 500 });
+  useIntroVoice("entry-title", { delay: 1000 });
   useIntroVoice(actionVoice, { delay: 80 });
 
   return (
@@ -29,18 +30,16 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
     >
       {/* Background with slow zoom */}
       <motion.div
-        className="absolute inset-0 bg-cover bg-center will-change-transform"
-        style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1568322445389-f64ac2515020?w=1920&q=80')",
-        }}
+        className="absolute inset-0 will-change-transform"
         initial={{ scale: 1.15 }}
         animate={{ scale: 1 }}
         transition={{ duration: 12, ease: "easeOut" }}
-      />
+      >
+        <ParallaxBackdrop src="https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png" />
+      </motion.div>
 
       {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/80" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/80" />
 
       {/* Particles */}
       <Particles type="dust" count={40} color="rgba(255,255,255,0.3)" />
@@ -53,7 +52,7 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
           alt={locale === "en" ? "Waha" : "واحة"}
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5, duration: 1.2, ease: "easeOut" }}
+          transition={{ delay: 0.1, duration: 0.7, ease: "easeOut" }}
           className="w-28 h-28 md:w-36 md:h-36 object-contain"
         />
 
@@ -61,8 +60,8 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
         <motion.span
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 1 }}
-          className="text-[0.7rem] tracking-[0.35em] text-[#91b149]/70 uppercase font-light"
+          transition={{ delay: 0.3, duration: 0.6 }}
+          className="text-[0.7rem] tracking-[0.35em] text-[#91b149]/90 uppercase font-light"
         >
           {locale === "en" ? "Healing Tourism · Egypt" : "السياحة الاستشفائية · مصر"}
         </motion.span>
@@ -71,7 +70,7 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5, duration: 1.2, ease: "easeOut" }}
+          transition={{ delay: 0.45, duration: 0.7, ease: "easeOut" }}
           className="font-display text-4xl md:text-7xl font-bold text-white leading-tight"
         >
           {locale === "en" ? "Begin your healing journey" : "ابدأ رحلة الشفاء"}
@@ -81,7 +80,7 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
-          transition={{ delay: 2.2, duration: 1, ease: "easeInOut" }}
+          transition={{ delay: 0.7, duration: 0.6, ease: "easeInOut" }}
           className="w-20 h-px bg-[#91b149]/40"
         />
 
@@ -89,7 +88,7 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 2.6, duration: 0.9 }}
+          transition={{ delay: 0.85, duration: 0.5 }}
           className="flex flex-col items-center gap-3.5 w-full max-w-xs"
         >
           <button
@@ -108,7 +107,7 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
               onSkip();
             }}
             onMouseEnter={() => setActionVoice("entry-skip")}
-            className="w-full py-3.5 px-8 border border-white/20 hover:border-white/50 text-white/50 hover:text-white/80 text-sm rounded-full transition-all duration-300"
+            className="w-full py-3.5 px-8 border border-white/35 hover:border-white/60 text-white/80 hover:text-white text-sm rounded-full transition-all duration-300"
           >
             {locale === "en" ? "Skip to site" : "ادخل للموقع مباشرة"}
           </button>
@@ -119,7 +118,7 @@ export default function EntryScreen({ onStart, onSkip }: Props) {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 3.2, duration: 1 }}
+        transition={{ delay: 1.4, duration: 1 }}
         className="absolute bottom-6 text-white/10 text-[0.65rem] tracking-[0.3em] uppercase"
       >
         {locale === "en" ? "Waha" : "واحة"}

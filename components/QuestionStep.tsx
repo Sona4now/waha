@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Question, localizeQuestion } from "@/data/questions";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { useIntroVoice } from "@/hooks/useIntroVoice";
@@ -9,8 +9,6 @@ import type { IntroVoId } from "@/lib/introAudio";
 
 interface Props {
   question: Question;
-  stepIndex: number;
-  totalSteps: number;
   onAnswer: (id: string) => void;
   onBack?: () => void;
 }
@@ -49,8 +47,6 @@ const OPTION_VO: Record<string, IntroVoId> = {
 
 export default function QuestionStep({
   question: rawQuestion,
-  stepIndex,
-  totalSteps,
   onAnswer,
   onBack,
 }: Props) {
@@ -68,12 +64,21 @@ export default function QuestionStep({
   useIntroVoice(voId, { delay: 300 });
   useIntroVoice(optionVoice, { delay: 80 });
 
+  // Preload so the backdrop is already there when an option is tapped.
+  useEffect(() => {
+    rawQuestion.options.forEach((o) => {
+      if (!bgImages[o.id]) return;
+      const img = new window.Image();
+      img.src = bgImages[o.id];
+    });
+  }, [rawQuestion]);
+
   function handleSelect(id: string) {
     if (selected) return;
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(40);
     setOptionVoice(OPTION_VO[id] ?? null);
     setSelected(id);
-    setTimeout(() => onAnswer(id), 600);
+    setTimeout(() => onAnswer(id), 850);
   }
 
   return (
@@ -92,9 +97,9 @@ export default function QuestionStep({
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url('${bgImages[activeBg]}')` }}
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.3 }}
+            animate={{ opacity: 0.55 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.4 }}
           />
         ) : (
           <motion.div
@@ -109,56 +114,29 @@ export default function QuestionStep({
       </AnimatePresence>
 
       {/* Overlay */}
-      <div className="absolute inset-0 bg-black/65 pointer-events-none" />
+      <div className="absolute inset-0 bg-black/55 pointer-events-none" />
+
+      {onBack && (
+        <motion.button
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          onClick={onBack}
+          className="absolute top-5 start-5 z-20 h-10 px-3 rounded-full bg-black/30 backdrop-blur-sm border border-white/15 text-white/80 hover:text-white hover:bg-black/45 transition-colors duration-200 flex items-center gap-1 text-sm"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
+            <polyline points="15,18 9,12 15,6"/>
+          </svg>
+          {locale === "en" ? "Back" : "رجوع"}
+        </motion.button>
+      )}
 
       <div className="relative z-10 w-full max-w-xl px-6 flex flex-col items-center gap-6 md:gap-10">
-        {/* Progress + back */}
-        <div className="flex items-center justify-between w-full">
-          {onBack ? (
-            <motion.button
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              onClick={onBack}
-              className="text-white/30 hover:text-white/70 transition-colors duration-200 flex items-center gap-1 text-sm"
-              dir={locale === "en" ? "ltr" : "rtl"}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                {locale === "en"
-                  ? <><polyline points="15,18 9,12 15,6"/></>
-                  : <><polyline points="9,18 15,12 9,6"/></>}
-              </svg>
-              {locale === "en" ? "Back" : "رجوع"}
-            </motion.button>
-          ) : <div />}
-          <div className="flex items-center gap-3" dir="rtl">
-            {Array.from({ length: totalSteps }).map((_, i) => (
-              <motion.div
-                key={i}
-                className="h-[3px] rounded-full"
-                animate={{
-                  width: i < stepIndex ? 28 : i === stepIndex ? 44 : 14,
-                  backgroundColor:
-                    i < stepIndex
-                      ? "#91b149"
-                      : i === stepIndex
-                        ? "#91b149"
-                        : "rgba(255,255,255,0.15)",
-                }}
-                transition={{ duration: 0.4 }}
-              />
-            ))}
-            <span className="text-white/30 text-xs tracking-widest mr-2">
-              {stepIndex + 1}/{totalSteps}
-            </span>
-          </div>
-        </div>
-
         {/* Question */}
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.7 }}
+          transition={{ delay: 0.1, duration: 0.5 }}
           className="font-display text-2xl sm:text-3xl md:text-5xl font-bold text-white text-center leading-snug"
         >
           {question.text}
@@ -182,7 +160,7 @@ export default function QuestionStep({
                 key={opt.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 + i * 0.08, duration: 0.5 }}
+                transition={{ delay: 0.2 + i * 0.07, duration: 0.4 }}
                 onClick={() => handleSelect(opt.id)}
                 onMouseEnter={() => {
                   if (selected) return;
@@ -190,22 +168,30 @@ export default function QuestionStep({
                   setOptionVoice(OPTION_VO[opt.id] ?? null);
                 }}
                 onMouseLeave={() => setHovered(null)}
+                onFocus={() => !selected && setHovered(opt.id)}
+                onBlur={() => setHovered(null)}
                 disabled={!!selected}
                 className={`
                   relative py-4 px-5 md:py-5 md:px-6 rounded-2xl border text-base md:text-lg font-semibold
+                  flex flex-col items-center gap-1
                   transition-all duration-300
                   ${
                     isSelected
                       ? "bg-[#91b149]/90 border-[#91b149] text-[#0a0f14]"
                       : isHovered
                         ? "bg-white/12 border-white/40 text-white"
-                        : "bg-white/[0.04] border-white/15 text-white/75"
+                        : "bg-white/[0.06] border-white/20 text-white/90"
                   }
                 `}
                 whileHover={!selected ? { scale: 1.03 } : undefined}
                 whileTap={!selected ? { scale: 0.97 } : undefined}
               >
-                {opt.label}
+                <span>{opt.label}</span>
+                {opt.desc && (
+                  <span className={`text-xs font-normal ${isSelected ? "text-[#0a0f14]/75" : "text-white/65"}`}>
+                    {opt.desc}
+                  </span>
+                )}
                 {isSelected && (
                   <motion.div
                     className="absolute inset-0 rounded-2xl border-2 border-[#91b149]/60"

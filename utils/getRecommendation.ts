@@ -4,6 +4,8 @@ export type Answers = {
   need: string;
   environment: string;
   journeyStyle: string;
+  /** Hook-screen answer; only colours the reveal copy, never the routing. */
+  rest?: string;
 };
 
 /**

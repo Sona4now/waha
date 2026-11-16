@@ -74,9 +74,9 @@ export default function TransitionScreen({ destination, onEnter }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5, duration: 1 }}
-          className="font-display text-white/40 text-lg font-light"
+          className="font-display text-white/65 text-lg font-light"
         >
-          {locale === "en" ? `${destination.name} awaits you` : `${destination.name} تنتظرك`}
+          {locale === "en" ? `${destination.nameEn ?? destination.name} awaits you` : `${destination.name} تنتظرك`}
         </motion.p>
       </div>
 

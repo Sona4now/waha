@@ -36,7 +36,7 @@ export const destinations: Record<string, Destination> = {
     gradient: "from-cyan-950 via-blue-900 to-teal-900",
     color: "#0e7490",
     panorama:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778001099/safaga_bay_kqzvgr.png",
   },
   siwa: {
     id: "siwa",
@@ -49,7 +49,7 @@ export const destinations: Record<string, Destination> = {
     gradient: "from-amber-950 via-yellow-900 to-orange-900",
     color: "#92400e",
     panorama:
-      "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813873/siwa_oasis_uit0zr.png",
   },
   sinai: {
     id: "sinai",
@@ -62,7 +62,7 @@ export const destinations: Record<string, Destination> = {
     gradient: "from-stone-950 via-slate-900 to-zinc-900",
     color: "#44403c",
     panorama:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813986/siinai_3am_rkznug.png",
   },
   fayoum: {
     id: "fayoum",
@@ -75,7 +75,7 @@ export const destinations: Record<string, Destination> = {
     gradient: "from-emerald-950 via-green-900 to-teal-900",
     color: "#065f46",
     panorama:
-      "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813831/MAIN_FAYOUM_zainef.png",
   },
   bahariya: {
     id: "bahariya",
@@ -88,7 +88,7 @@ export const destinations: Record<string, Destination> = {
     gradient: "from-orange-950 via-amber-900 to-yellow-900",
     color: "#b45309",
     panorama:
-      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813966/WAHAT_3AM_ish8yv.png",
   },
   "wadi-degla": {
     id: "wadi-degla",
@@ -101,7 +101,7 @@ export const destinations: Record<string, Destination> = {
     gradient: "from-stone-900 via-zinc-900 to-neutral-900",
     color: "#78716c",
     panorama:
-      "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777813924/wadi_degla_entrance_oemkl0.png",
   },
   "shagie-farms": {
     id: "shagie-farms",

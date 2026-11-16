@@ -12,6 +12,9 @@
 
 const INTRO_ROOT = "/intro";
 
+/** Master switch for the intro's narration and ambient tracks. */
+export const INTRO_SOUND_ENABLED = false;
+
 /** Fallback CDN URLs while you produce the real ambient tracks.
  *  Drop /public/intro/ambient/intro__<key>.mp3 to replace any of them. */
 const FALLBACK_AMBIENT: Record<IntroAmbient, string> = {

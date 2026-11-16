@@ -2,7 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { useTranslations } from "@/components/site/LocaleProvider";
-import { resolveIntroVo, INTRO_VO_TEXT, type IntroVoId } from "@/lib/introAudio";
+import {
+  resolveIntroVo,
+  INTRO_VO_TEXT,
+  INTRO_SOUND_ENABLED,
+  type IntroVoId,
+} from "@/lib/introAudio";
 
 const VO_START_EVENT = "waaha:intro-vo-start";
 const VO_END_EVENT = "waaha:intro-vo-end";
@@ -36,7 +41,7 @@ export function useIntroVoice(
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || !INTRO_SOUND_ENABLED) return;
 
     let cancelled = false;
     const timer = setTimeout(async () => {

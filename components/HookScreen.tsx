@@ -1,13 +1,13 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Particles from "./Particles";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { useIntroVoice } from "@/hooks/useIntroVoice";
 
 interface Props {
-  onDone: () => void;
+  onDone: (rest: string) => void;
 }
 
 const LINES_AR = [
@@ -49,21 +49,29 @@ export default function HookScreen({ onDone }: Props) {
   useIntroVoice(phase === "line0" ? "hook-1" : null, { delay: 200 });
   useIntroVoice(phase === "line1" ? "hook-2" : null, { delay: 200 });
 
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
   useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
+    const timers = timersRef.current;
     timers.push(setTimeout(() => setVisible(false), 2500));
     timers.push(setTimeout(() => { setPhase("line1"); setVisible(true); }, 3300));
     timers.push(setTimeout(() => setVisible(false), 5800));
     timers.push(setTimeout(() => setPhase("question"), 6400));
     return () => timers.forEach(clearTimeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
+
+  function skipLines() {
+    if (phase === "question") return;
+    timersRef.current.forEach(clearTimeout);
+    setPhase("question");
+  }
 
   function handleSelect(id: string) {
     if (selected) return;
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(40);
     setSelected(id);
-    setTimeout(onDone, 700);
+    setTimeout(() => onDone(id), 500);
   }
 
   return (
@@ -72,7 +80,8 @@ export default function HookScreen({ onDone }: Props) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 1 }}
+      transition={{ duration: 0.6 }}
+      onClick={skipLines}
     >
       <Particles type="stars" count={60} color="rgba(255,255,255,0.4)" />
 
@@ -99,15 +108,15 @@ export default function HookScreen({ onDone }: Props) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.9 }}
+            transition={{ duration: 0.5 }}
             className="flex flex-col items-center gap-8 px-6 text-center max-w-sm w-full"
             dir={isEn ? "ltr" : "rtl"}
           >
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.8 }}
-              className="font-display text-2xl sm:text-3xl text-white/80 font-light leading-snug"
+              transition={{ delay: 0.1, duration: 0.5 }}
+              className="font-display text-2xl sm:text-3xl text-white/90 font-light leading-snug"
             >
               {isEn ? QUESTION_EN : QUESTION_AR}
             </motion.p>
@@ -118,7 +127,7 @@ export default function HookScreen({ onDone }: Props) {
                   key={opt.id}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + i * 0.1, duration: 0.5 }}
+                  transition={{ delay: 0.2 + i * 0.08, duration: 0.4 }}
                   onClick={() => handleSelect(opt.id)}
                   disabled={!!selected}
                   className={`
@@ -127,7 +136,7 @@ export default function HookScreen({ onDone }: Props) {
                       ? "bg-[#91b149]/20 border-[#91b149]/60 text-[#91b149]"
                       : selected
                         ? "opacity-30 bg-white/[0.03] border-white/10 text-white/40"
-                        : "bg-white/[0.05] border-white/15 text-white/70 hover:bg-white/10 hover:border-white/30 hover:text-white active:scale-[0.98]"
+                        : "bg-white/[0.06] border-white/20 text-white/90 hover:bg-white/10 hover:border-white/30 hover:text-white active:scale-[0.98]"
                     }
                   `}
                 >
@@ -136,17 +145,20 @@ export default function HookScreen({ onDone }: Props) {
               ))}
             </div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1, duration: 0.6 }}
-              className="text-white/20 text-xs tracking-widest"
-            >
-              {isEn ? "tap to continue" : "اضغط للمتابعة"}
-            </motion.p>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {phase !== "question" && (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.8, duration: 0.6 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/60 text-xs tracking-widest pointer-events-none"
+        >
+          {isEn ? "tap anywhere to continue" : "اضغط في أي مكان للمتابعة"}
+        </motion.p>
+      )}
     </motion.div>
   );
 }

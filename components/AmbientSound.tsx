@@ -109,9 +109,9 @@ export default function AmbientSound({
     <motion.button
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ delay: 3, duration: 1 }}
+      transition={{ delay: 1, duration: 0.6 }}
       onClick={toggle}
-      className="fixed top-5 left-5 z-50 w-10 h-10 rounded-full bg-white/[0.08] backdrop-blur-sm border border-white/15 flex items-center justify-center hover:bg-white/[0.15] transition-all duration-300 group"
+      className="fixed top-5 end-5 z-50 w-10 h-10 rounded-full bg-white/[0.08] backdrop-blur-sm border border-white/15 flex items-center justify-center hover:bg-white/[0.15] transition-all duration-300 group"
       title={
         muted
           ? isEn
