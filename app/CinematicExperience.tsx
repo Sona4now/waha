@@ -117,6 +117,10 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
   const handleStart = useCallback(() => setStep("hook"), []);
   const handleHookDone = useCallback(() => setStep("discovery"), []);
 
+  const handleBackFromDiscovery = useCallback(() => setStep("hook"), []);
+  const handleBackFromQ0 = useCallback(() => setStep("discovery"), []);
+  const handleBackFromQ1 = useCallback(() => setStep("q-0"), []);
+
   // Discovery now captures the environment answer directly.
   const handleDiscoveryDone = useCallback((environment: string) => {
     setAnswers((prev) => ({ ...prev, environment }));
@@ -191,7 +195,7 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
   return (
     <div className="fixed inset-0 bg-[#070d15]">
       <CustomCursor />
-      <AmbientSound track={SOUND_MAP[step] || "nature"} volume={0.12} />
+      <AmbientSound track={SOUND_MAP[step] || "nature"} volume={step === "reveal" ? 0.25 : 0.12} />
 
       {/* Progress bar — thin line at top, only visible during the quiz flow */}
       <AnimatePresence>
@@ -241,7 +245,7 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
         )}
 
         {step === "discovery" && (
-          <DiscoveryScreen key="discovery" onDone={handleDiscoveryDone} />
+          <DiscoveryScreen key="discovery" onDone={handleDiscoveryDone} onBack={handleBackFromDiscovery} />
         )}
 
         {questionIndex >= 0 && (
@@ -251,6 +255,7 @@ export default function CinematicExperience({ showLanguageGate }: Props) {
             stepIndex={questionIndex}
             totalSteps={questions.length}
             onAnswer={(id) => handleAnswer(questionIndex, id)}
+            onBack={questionIndex === 0 ? handleBackFromQ0 : handleBackFromQ1}
           />
         )}
 

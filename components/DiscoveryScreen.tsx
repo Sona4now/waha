@@ -8,6 +8,7 @@ import type { IntroVoId } from "@/lib/introAudio";
 
 interface Props {
   onDone: (environment: string) => void;
+  onBack?: () => void;
 }
 
 const panels: {
@@ -52,7 +53,7 @@ const panels: {
   },
 ];
 
-export default function DiscoveryScreen({ onDone }: Props) {
+export default function DiscoveryScreen({ onDone, onBack }: Props) {
   const { locale } = useTranslations();
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -131,14 +132,15 @@ export default function DiscoveryScreen({ onDone }: Props) {
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/75 pointer-events-none" />
 
       {/* Label */}
-      <div className="absolute top-8 left-1/2 -translate-x-1/2">
+      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-full px-6 text-center">
         <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-[0.65rem] tracking-[0.35em] text-white/40 uppercase text-center"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.7 }}
+          className="font-display text-xl sm:text-2xl md:text-3xl text-white font-semibold"
+          style={{ textShadow: "0 2px 24px rgba(0,0,0,0.8)" }}
         >
-          {locale === "en" ? "Where do you find peace?" : "أين تجد راحتك؟"}
+          {locale === "en" ? "Where do you find peace?" : "أين تكون راحتك؟"}
         </motion.p>
       </div>
 
@@ -153,9 +155,9 @@ export default function DiscoveryScreen({ onDone }: Props) {
           transition={{ duration: 0.7, delay: 0.3 }}
         >
           <span
-            className="font-display text-4xl sm:text-5xl md:text-7xl font-bold text-white/90 tracking-wide"
+            className="font-display text-6xl sm:text-7xl md:text-9xl font-bold text-white/90 tracking-wide"
             style={{
-              textShadow: `0 0 60px ${activePanel.color}66, 0 4px 30px rgba(0,0,0,0.7)`,
+              textShadow: `0 0 80px ${activePanel.color}88, 0 4px 40px rgba(0,0,0,0.8)`,
             }}
           >
             {locale === "en" ? activePanel.wordEn : activePanel.word}
@@ -202,16 +204,35 @@ export default function DiscoveryScreen({ onDone }: Props) {
       <AnimatePresence>
         {!selected && (
           <motion.p
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[0.6rem] text-white/25 tracking-widest"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/60 tracking-widest"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{ opacity: [0, 1, 0.6, 1] }}
             exit={{ opacity: 0 }}
-            transition={{ delay: 1.5 }}
+            transition={{ delay: 1.5, duration: 1.2 }}
           >
             {locale === "en" ? "tap to choose" : "اضغط للاختيار"}
           </motion.p>
         )}
       </AnimatePresence>
+
+      {/* Back button */}
+      {onBack && (
+        <motion.button
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          onClick={onBack}
+          className="absolute top-5 left-5 text-white/30 hover:text-white/70 transition-colors duration-200 flex items-center gap-1 text-sm z-20"
+          dir={locale === "en" ? "ltr" : "rtl"}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            {locale === "en"
+              ? <polyline points="15,18 9,12 15,6"/>
+              : <polyline points="9,18 15,12 9,6"/>}
+          </svg>
+          {locale === "en" ? "Back" : "رجوع"}
+        </motion.button>
+      )}
     </motion.div>
   );
 }

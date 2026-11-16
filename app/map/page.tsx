@@ -303,7 +303,7 @@ export default function MapPage() {
         )}
 
         {/* Narrative overlay (story mode) — collapsible bottom sheet on mobile */}
-        {!freeExplore && (
+        {!freeExplore && recommendedDest && recommendation && (
           <BottomSheet
             collapsed={sheetCollapsed}
             onToggle={() => setSheetCollapsed((v) => !v)}

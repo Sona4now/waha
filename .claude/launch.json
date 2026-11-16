@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "waaha-dev",
-      "runtimeExecutable": "/Users/youseffouad1icloud.com/.nvm/versions/node/v24.14.1/bin/node",
-      "runtimeArgs": ["/Users/youseffouad1icloud.com/Desktop/mahaaa/node_modules/next/dist/bin/next", "dev", "--webpack", "--port", "3000"],
+      "name": "waha-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
       "port": 3000
     }
   ]

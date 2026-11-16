@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Destination } from "@/data/destinations";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { useIntroVoice } from "@/hooks/useIntroVoice";
-import { useState } from "react";
+import { useEffect } from "react";
 
 interface Props {
   destination: Destination;
@@ -13,12 +13,14 @@ interface Props {
 
 export default function TransitionScreen({ destination, onEnter }: Props) {
   const { locale } = useTranslations();
-  const [enterVoice, setEnterVoice] = useState(false);
 
-  // Final spoken line of the cinematic intro — "Your journey has begun."
   useIntroVoice("transition-title", { delay: 800 });
   useIntroVoice("transition", { delay: 1500 });
-  useIntroVoice(enterVoice ? "transition-enter" : null, { delay: 80 });
+
+  useEffect(() => {
+    const t = setTimeout(onEnter, 2500);
+    return () => clearTimeout(t);
+  }, [onEnter]);
 
   return (
     <motion.div
@@ -76,29 +78,13 @@ export default function TransitionScreen({ destination, onEnter }: Props) {
         >
           {locale === "en" ? `${destination.name} awaits you` : `${destination.name} تنتظرك`}
         </motion.p>
-
-        <motion.button
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 2, duration: 0.7 }}
-          onClick={() => {
-            setEnterVoice(true);
-            onEnter();
-          }}
-          onMouseEnter={() => setEnterVoice(true)}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.97 }}
-          className="mt-4 md:mt-6 py-3.5 px-10 md:py-4 md:px-14 bg-white/[0.07] hover:bg-white/[0.14] border border-white/20 hover:border-white/50 text-white text-base md:text-lg font-semibold rounded-full backdrop-blur-sm transition-all duration-400"
-        >
-          {locale === "en" ? "Enter the site" : "ادخل إلى الموقع"}
-        </motion.button>
       </div>
 
       {/* Bottom brand */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.6, duration: 1 }}
+        transition={{ delay: 1.8, duration: 1 }}
         className="absolute bottom-7 text-white/[0.12] text-[0.6rem] tracking-[0.35em] uppercase"
       >
         {locale === "en" ? "Waha · Healing Tourism" : "واحة · السياحة الاستشفائية"}

@@ -12,6 +12,7 @@ interface Props {
   stepIndex: number;
   totalSteps: number;
   onAnswer: (id: string) => void;
+  onBack?: () => void;
 }
 
 const bgImages: Record<string, string> = {
@@ -51,6 +52,7 @@ export default function QuestionStep({
   stepIndex,
   totalSteps,
   onAnswer,
+  onBack,
 }: Props) {
   const { locale } = useTranslations();
   const question = localizeQuestion(rawQuestion, locale);
@@ -68,6 +70,7 @@ export default function QuestionStep({
 
   function handleSelect(id: string) {
     if (selected) return;
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(40);
     setOptionVoice(OPTION_VO[id] ?? null);
     setSelected(id);
     setTimeout(() => onAnswer(id), 600);
@@ -109,27 +112,46 @@ export default function QuestionStep({
       <div className="absolute inset-0 bg-black/65 pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-xl px-6 flex flex-col items-center gap-6 md:gap-10">
-        {/* Progress */}
-        <div className="flex items-center gap-3" dir="rtl">
-          {Array.from({ length: totalSteps }).map((_, i) => (
-            <motion.div
-              key={i}
-              className="h-[3px] rounded-full"
-              animate={{
-                width: i < stepIndex ? 28 : i === stepIndex ? 44 : 14,
-                backgroundColor:
-                  i < stepIndex
-                    ? "#91b149"
-                    : i === stepIndex
+        {/* Progress + back */}
+        <div className="flex items-center justify-between w-full">
+          {onBack ? (
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+              onClick={onBack}
+              className="text-white/30 hover:text-white/70 transition-colors duration-200 flex items-center gap-1 text-sm"
+              dir={locale === "en" ? "ltr" : "rtl"}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {locale === "en"
+                  ? <><polyline points="15,18 9,12 15,6"/></>
+                  : <><polyline points="9,18 15,12 9,6"/></>}
+              </svg>
+              {locale === "en" ? "Back" : "رجوع"}
+            </motion.button>
+          ) : <div />}
+          <div className="flex items-center gap-3" dir="rtl">
+            {Array.from({ length: totalSteps }).map((_, i) => (
+              <motion.div
+                key={i}
+                className="h-[3px] rounded-full"
+                animate={{
+                  width: i < stepIndex ? 28 : i === stepIndex ? 44 : 14,
+                  backgroundColor:
+                    i < stepIndex
                       ? "#91b149"
-                      : "rgba(255,255,255,0.15)",
-              }}
-              transition={{ duration: 0.4 }}
-            />
-          ))}
-          <span className="text-white/30 text-xs tracking-widest mr-2">
-            {stepIndex + 1}/{totalSteps}
-          </span>
+                      : i === stepIndex
+                        ? "#91b149"
+                        : "rgba(255,255,255,0.15)",
+                }}
+                transition={{ duration: 0.4 }}
+              />
+            ))}
+            <span className="text-white/30 text-xs tracking-widest mr-2">
+              {stepIndex + 1}/{totalSteps}
+            </span>
+          </div>
         </div>
 
         {/* Question */}
