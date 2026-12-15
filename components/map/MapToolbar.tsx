@@ -55,10 +55,9 @@ export default function MapToolbar({
 
   return (
     <div
-      className="absolute z-[999] pointer-events-none"
+      className="absolute top-[112px] z-[999] pointer-events-none md:top-[60px]"
       dir={isEn ? "ltr" : "rtl"}
       style={{
-        top: "calc(env(safe-area-inset-top) + 80px)",
         // Leave room on right/left for zoom + style switcher (44px + margins = ~60px).
         right: "68px",
         left: "68px",

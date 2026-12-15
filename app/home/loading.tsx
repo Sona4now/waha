@@ -2,7 +2,7 @@ import Skeleton, { SkeletonCard } from "@/components/site/Skeleton";
 
 export default function HomeLoading() {
   return (
-    <div className="min-h-screen bg-[#f5f8fa] dark:bg-[#0a151f]">
+    <div className="min-h-screen bg-surface">
       {/* Hero skeleton */}
       <div className="relative w-full h-[85vh] min-h-[500px] bg-[#12394d] overflow-hidden">
         <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Video } from "@/data/videos";
 import { bunnyEmbedUrl, bunnyThumbnailUrl, CATEGORY_LABELS } from "@/data/videos";
 import { useTranslations } from "@/components/site/LocaleProvider";
@@ -11,127 +11,87 @@ interface Props {
   className?: string;
 }
 
-/**
- * VideoCard — used in the /videos grid.
- * Click thumbnail → modal with embedded player.
- */
+/** Thumbnail and title; opens the player in a dialog. Colours follow the parent. */
 export default function VideoCard({ video, className = "" }: Props) {
   const { locale } = useTranslations();
   const isEn = locale === "en";
   const [open, setOpen] = useState(false);
-  const [imgError, setImgError] = useState(false);
 
   const title = isEn && video.titleEn ? video.titleEn : video.title;
   const description = isEn && video.descriptionEn ? video.descriptionEn : video.description;
-  const categoryLabel = CATEGORY_LABELS[video.category][isEn ? "en" : "ar"];
-  const isComingSoon = !video.bunnyId;
+  const category = CATEGORY_LABELS[video.category][isEn ? "en" : "ar"];
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
-      {/* Card */}
-      <motion.div
-        className={`group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-[#111c29] border border-[#d0dde4] dark:border-white/[0.07] hover:border-[#91b149]/40 dark:hover:border-[#91b149]/40 shadow-sm dark:shadow-none transition-colors duration-300 ${className}`}
-        whileHover={{ y: -3 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        onClick={() => !isComingSoon && setOpen(true)}
+      <button
+        type="button"
+        disabled={!video.bunnyId}
+        onClick={() => setOpen(true)}
+        className={`group block w-full text-start ${className}`}
       >
-        {/* Thumbnail */}
-        <div className="relative aspect-video overflow-hidden">
-          {!imgError ? (
-            <img
-              src={bunnyThumbnailUrl(video)}
-              alt={title}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              onError={() => setImgError(true)}
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#c8dce8] to-[#b8d4c0] dark:from-[#0e2a3d] dark:to-[#1a3a2a]" />
-          )}
-          <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors duration-300" />
-
-          {/* Play / Coming soon */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            {isComingSoon ? (
-              <span className="bg-black/50 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1 text-white/70 text-[10px] font-bold tracking-widest uppercase">
-                {isEn ? "Soon" : "قريباً"}
-              </span>
-            ) : (
-              <div className="w-12 h-12 bg-white/85 group-hover:bg-white rounded-full flex items-center justify-center shadow-xl transition-all duration-300 group-hover:scale-110">
-                <div
-                  className="ms-0.5"
-                  style={{
-                    width: 0, height: 0,
-                    borderTop: "8px solid transparent",
-                    borderBottom: "8px solid transparent",
-                    borderLeft: "14px solid #0a151f",
-                  }}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Duration badge */}
-          {video.duration && (
-            <span className="absolute bottom-2 end-2 bg-black/70 text-white text-[10px] font-mono px-2 py-0.5 rounded">
-              {Math.floor(video.duration / 60)}:{String(video.duration % 60).padStart(2, "0")}
-            </span>
-          )}
-        </div>
-
-        {/* Info */}
-        <div className="p-4">
-          <span className="inline-block text-[10px] font-bold tracking-wider text-[#91b149] uppercase mb-2">
-            {categoryLabel}
+        <span className="relative block aspect-video overflow-hidden rounded-2xl bg-navy">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={bunnyThumbnailUrl(video)}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+          <span className="absolute bottom-3 start-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-navy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M7 4.5v15l12.5-7.5z" />
+            </svg>
           </span>
-          <h3 className="text-[#12394d] dark:text-white font-bold text-sm leading-snug mb-1.5 line-clamp-2">{title}</h3>
-          <p className="text-[#12394d]/50 dark:text-white/40 text-xs leading-relaxed line-clamp-2">{description}</p>
-        </div>
-      </motion.div>
+        </span>
+        <span className="mt-4 block text-lg font-bold leading-snug">{title}</span>
+        <span className="mt-1 block text-sm leading-relaxed opacity-75">
+          {video.bunnyId ? category : isEn ? "Coming soon" : "قريباً"}
+        </span>
+      </button>
 
-      {/* Modal player */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+      {open &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            dir={isEn ? "ltr" : "rtl"}
             onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[150] flex items-center justify-center bg-black/90 p-4"
           >
-            <motion.div
-              className="w-full max-w-4xl"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 280, damping: 22 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between mb-3 px-1">
-                <p className="text-white font-bold text-sm line-clamp-1">{title}</p>
+            <div className="w-full max-w-5xl text-white" onClick={(e) => e.stopPropagation()}>
+              <div className="mb-3 flex items-center justify-between gap-4">
+                <p className="text-lg font-bold">{title}</p>
                 <button
+                  type="button"
+                  autoFocus
                   onClick={() => setOpen(false)}
-                  className="text-white/50 hover:text-white transition-colors text-xl leading-none"
-                  aria-label={isEn ? "Close" : "إغلاق"}
+                  className="rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold hover:bg-white/25"
                 >
-                  ✕
+                  {isEn ? "Close" : "إغلاق"}
                 </button>
               </div>
-              {/* Iframe */}
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black">
+              <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
                 <iframe
-                  src={`${bunnyEmbedUrl(video)}&autoplay=true`}
+                  src={bunnyEmbedUrl(video).replace("autoplay=false", "autoplay=true")}
                   title={title}
-                  allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                   allowFullScreen
-                  className="absolute inset-0 w-full h-full border-0"
+                  className="absolute inset-0 h-full w-full border-0"
                 />
               </div>
-              <p className="text-white/40 text-xs mt-3 px-1 line-clamp-2">{description}</p>
-            </motion.div>
-          </motion.div>
+              <p className="mt-3 text-sm leading-relaxed text-white/80">{description}</p>
+            </div>
+          </div>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   );
 }

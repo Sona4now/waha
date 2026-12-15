@@ -86,7 +86,6 @@ export default function NewsletterForm() {
             onSubmit={handleSubmit}
           >
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-lg">📨</span>
               <h3 className="font-display font-bold text-sm text-white">
                 {locale === "en" ? "Subscribe to our seasonal newsletter" : "اشترك في النشرة الموسمية"}
               </h3>

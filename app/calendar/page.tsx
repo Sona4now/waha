@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { PLACE_PHOTOS } from "@/data/placePhotos";
 import SiteLayout from "@/components/site/SiteLayout";
 import PageHero from "@/components/site/PageHero";
 import { DESTINATIONS, type DestinationFull } from "@/data/siteData";
@@ -65,9 +66,9 @@ function intensityFor(
 }
 
 function toneClass(i: Intensity): string {
-  if (i === 2) return "bg-[#91b149] hover:bg-[#7a9a3b] text-white";
+  if (i === 2) return "bg-olive hover:bg-[#7a9a3b] text-navy";
   if (i === 1) return "bg-amber-400/80 hover:bg-amber-400 text-amber-950";
-  return "bg-[#d0dde4]/40 dark:bg-white/5 hover:bg-[#d0dde4] dark:hover:bg-white/10 text-[#7b7c7d] dark:text-white/30";
+  return "bg-[#d0dde4]/40 dark:bg-white/5 hover:bg-[#d0dde4] dark:hover:bg-white/10 text-muted";
 }
 
 function labelFor(i: Intensity, locale: "ar" | "en"): string {
@@ -116,50 +117,50 @@ export default function CalendarPage() {
         ]}
       />
 
-      <section className="py-10 md:py-16 px-4 bg-[#f5f8fa] dark:bg-[#0a151f]">
+      <section className="py-10 md:py-16 px-4 bg-surface">
         <div
-          className="max-w-6xl mx-auto"
+          className="max-w-[1280px] mx-auto px-5 sm:px-6"
           dir={locale === "en" ? "ltr" : "rtl"}
         >
           {/* Legend */}
           <div className="flex flex-wrap items-center gap-4 mb-6 text-xs">
             <div className="flex items-center gap-2">
-              <span className="inline-block w-4 h-4 rounded-sm bg-[#91b149]" />
-              <span className="text-[#12394d] dark:text-white/80 font-bold">
+              <span className="inline-block w-4 h-4 rounded-sm bg-olive" />
+              <span className="text-ink font-bold">
                 {labelFor(2, locale)}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="inline-block w-4 h-4 rounded-sm bg-amber-400" />
-              <span className="text-[#12394d] dark:text-white/80 font-bold">
+              <span className="text-ink font-bold">
                 {labelFor(1, locale)}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="inline-block w-4 h-4 rounded-sm bg-[#d0dde4] dark:bg-white/10" />
-              <span className="text-[#7b7c7d] dark:text-white/50">
+              <span className="text-muted">
                 {labelFor(0, locale)}
               </span>
             </div>
           </div>
 
           {/* Heat table — horizontally scrollable on mobile */}
-          <div className="bg-white dark:bg-[#162033] rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] overflow-hidden shadow-sm">
+          <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-right min-w-[800px]">
                 <thead>
-                  <tr className="border-b border-[#d0dde4] dark:border-[#1e3a5f]">
-                    <th className="sticky right-0 bg-white dark:bg-[#162033] z-10 text-right text-[11px] font-bold text-[#7b7c7d] dark:text-white/60 p-3 w-40">
+                  <tr className="border-b border-line">
+                    <th className="sticky right-0 bg-card z-10 text-right text-xs font-bold text-muted p-3 w-40">
                       {locale === "en" ? "Destination" : "الوجهة"}
                     </th>
                     {MONTHS.map((m, i) => (
                       <th
                         key={m}
                         onClick={() => setSelectedMonth(i)}
-                        className={`text-center text-[10px] font-bold p-2 cursor-pointer transition-colors ${
+                        className={`text-center text-xs font-bold p-2 cursor-pointer transition-colors ${
                           i === selectedMonth
                             ? "text-[#91b149] bg-[#91b149]/10"
-                            : "text-[#7b7c7d] dark:text-white/50 hover:text-[#1d5770] dark:hover:text-[#91b149]"
+                            : "text-muted hover:text-link"
                         }`}
                       >
                         {m}
@@ -173,12 +174,11 @@ export default function CalendarPage() {
                       key={d.id}
                       className="border-b last:border-0 border-[#d0dde4]/60 dark:border-[#1e3a5f]/50"
                     >
-                      <td className="sticky right-0 bg-white dark:bg-[#162033] z-10 p-3 border-l border-[#d0dde4] dark:border-[#1e3a5f]">
+                      <td className="sticky right-0 bg-card z-10 p-3 border-l border-line">
                         <Link
                           href={`/destination/${d.id}`}
-                          className="inline-flex items-center gap-2 text-sm font-bold text-[#12394d] dark:text-white hover:text-[#1d5770] dark:hover:text-[#91b149] no-underline transition-colors"
+                          className="inline-flex items-center gap-2 text-sm font-bold text-ink hover:text-link no-underline transition-colors"
                         >
-                          <span className="text-base">{d.envIcon}</span>
                           <span className="truncate">{d.name}</span>
                         </Link>
                       </td>
@@ -211,7 +211,7 @@ export default function CalendarPage() {
           {/* Selected month focus */}
           <div className="mt-10">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="font-display text-xl md:text-2xl font-bold text-[#12394d] dark:text-white">
+              <h2 className="font-display text-xl md:text-2xl font-bold text-ink">
                 {locale === "en"
                   ? `Best destinations in ${MONTHS[selectedMonth]}`
                   : `أفضل الوجهات في ${MONTHS[selectedMonth]}`}
@@ -222,7 +222,7 @@ export default function CalendarPage() {
                     setSelectedMonth((m) => (m === 0 ? 11 : m - 1))
                   }
                   aria-label={locale === "en" ? "Previous month" : "الشهر السابق"}
-                  className="w-9 h-9 rounded-full bg-white dark:bg-[#162033] border border-[#d0dde4] dark:border-[#1e3a5f] text-[#12394d] dark:text-white flex items-center justify-center hover:bg-[#e4edf2] dark:hover:bg-[#1e3a5f] transition-colors"
+                  className="w-9 h-9 rounded-full bg-card border border-line text-ink flex items-center justify-center hover:bg-raised transition-colors"
                 >
                   ←
                 </button>
@@ -231,7 +231,7 @@ export default function CalendarPage() {
                     setSelectedMonth((m) => (m === 11 ? 0 : m + 1))
                   }
                   aria-label={locale === "en" ? "Next month" : "الشهر التالي"}
-                  className="w-9 h-9 rounded-full bg-white dark:bg-[#162033] border border-[#d0dde4] dark:border-[#1e3a5f] text-[#12394d] dark:text-white flex items-center justify-center hover:bg-[#e4edf2] dark:hover:bg-[#1e3a5f] transition-colors"
+                  className="w-9 h-9 rounded-full bg-card border border-line text-ink flex items-center justify-center hover:bg-raised transition-colors"
                 >
                   →
                 </button>
@@ -239,7 +239,7 @@ export default function CalendarPage() {
             </div>
 
             {destinationsForMonth.filter((x) => x.intensity > 0).length === 0 ? (
-              <div className="text-sm text-[#7b7c7d] dark:text-white/50 text-center py-10 bg-white dark:bg-[#162033] rounded-2xl border border-dashed border-[#d0dde4] dark:border-[#1e3a5f]">
+              <div className="text-sm text-muted text-center py-10 bg-card rounded-2xl border border-dashed border-line">
                 {locale === "en"
                   ? `No recommended destinations in ${MONTHS[selectedMonth]} — try a different month.`
                   : `مفيش وجهة مُفضّلة في ${MONTHS[selectedMonth]} — جرّب شهر تاني.`}
@@ -257,11 +257,11 @@ export default function CalendarPage() {
                     >
                       <Link
                         href={`/destination/${dest.id}`}
-                        className="block bg-white dark:bg-[#162033] rounded-2xl overflow-hidden border border-[#d0dde4] dark:border-[#1e3a5f] no-underline hover:-translate-y-1 hover:shadow-lg transition-all"
+                        className="block bg-card rounded-2xl overflow-hidden border border-line no-underline transition-all"
                       >
                         <div className="relative h-36 overflow-hidden">
                           <Image
-                            src={dest.image}
+                            src={PLACE_PHOTOS[dest.id] ?? dest.image}
                             alt={dest.name}
                             fill
                             sizes="(max-width: 768px) 100vw, 33vw"
@@ -269,23 +269,23 @@ export default function CalendarPage() {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                           <span
-                            className={`absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-full ${
+                            className={`absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full ${
                               intensity === 2
-                                ? "bg-[#91b149] text-white"
+                                ? "bg-olive text-navy"
                                 : "bg-amber-400 text-amber-950"
                             }`}
                           >
                             {labelFor(intensity, locale)}
                           </span>
                           <div className="absolute bottom-3 right-4 left-4">
-                            <h3 className="text-lg font-bold text-white font-display drop-shadow-md">
-                              {dest.envIcon} {dest.name}
+                            <h3 className="text-lg font-bold text-white drop-shadow-md">
+                              {dest.name}
                             </h3>
                           </div>
                         </div>
                         <div className="p-4">
-                          <p className="text-xs text-[#7b7c7d] dark:text-white/60 line-clamp-2 leading-relaxed">
-                            {dest.pitch || dest.description}
+                          <p className="text-xs text-muted line-clamp-2 leading-relaxed">
+                            {dest.description}
                           </p>
                         </div>
                       </Link>
@@ -296,10 +296,10 @@ export default function CalendarPage() {
           </div>
 
           {/* Disclaimer */}
-          <p className="text-xs text-[#7b7c7d] dark:text-white/40 text-center mt-10 leading-relaxed">
+          <p className="text-xs text-muted text-center mt-10 leading-relaxed">
             {locale === "en"
-              ? "💡 Seasons are approximate and depend on Egypt's climate and the type of therapy. See each destination's page for full details."
-              : "💡 المواسم تقريبية وتعتمد على مناخ مصر وطبيعة العلاج. راجع صفحة كل وجهة للتفاصيل الكاملة."}
+              ? "Seasons are approximate and depend on Egypt's climate and the type of therapy. See each destination's page for full details."
+              : "المواسم تقريبية وتعتمد على مناخ مصر وطبيعة العلاج. راجع صفحة كل وجهة للتفاصيل الكاملة."}
           </p>
         </div>
       </section>

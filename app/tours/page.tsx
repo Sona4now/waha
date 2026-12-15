@@ -15,7 +15,6 @@ interface Tour {
   subtitle: string;
   destination: "bahariya" | "siwa" | "shagie-farms";
   destinationName: string;
-  icon: string;
   color: string;
   kuulaId: string;
   thumbnail: string;
@@ -29,7 +28,6 @@ const TOURS: Tour[] = [
     subtitle: "تشكيلات صخرية ورسومات العصر الحجري",
     destination: "bahariya",
     destinationName: "الواحات البحرية",
-    icon: "🕳️",
     color: "#92400e",
     kuulaId: "7MMg7",
     thumbnail:
@@ -42,7 +40,6 @@ const TOURS: Tour[] = [
     subtitle: "الطبيعة الخضراء في قلب الصحراء",
     destination: "bahariya",
     destinationName: "الواحات البحرية",
-    icon: "🌴",
     color: "#065f46",
     kuulaId: "7MM8W",
     thumbnail:
@@ -55,7 +52,6 @@ const TOURS: Tour[] = [
     subtitle: "تكوين طبيعي ساحر",
     destination: "bahariya",
     destinationName: "الواحات البحرية",
-    icon: "🌙",
     color: "#1e293b",
     kuulaId: "7MM8T",
     thumbnail:
@@ -68,7 +64,6 @@ const TOURS: Tour[] = [
     subtitle: "تضاريس بركانية من البازلت والكوارتز",
     destination: "bahariya",
     destinationName: "الواحات البحرية",
-    icon: "🌑",
     color: "#1e293b",
     kuulaId: "7MM8q",
     thumbnail:
@@ -81,7 +76,6 @@ const TOURS: Tour[] = [
     subtitle: "تكوينات طباشيرية منحوتة بفعل الرياح",
     destination: "bahariya",
     destinationName: "الواحات البحرية",
-    icon: "🏜️",
     color: "#7b7c7d",
     kuulaId: "7MM8p",
     thumbnail:
@@ -94,7 +88,6 @@ const TOURS: Tour[] = [
     subtitle: "300,000 نخلة في قلب الواحة",
     destination: "siwa",
     destinationName: "سيوة",
-    icon: "🌴",
     color: "#065f46",
     kuulaId: "7MM6B",
     thumbnail:
@@ -107,7 +100,6 @@ const TOURS: Tour[] = [
     subtitle: "الينبوع الأثري الأسطوري",
     destination: "siwa",
     destinationName: "سيوة",
-    icon: "👑",
     color: "#7c3aed",
     kuulaId: "7MM6C",
     thumbnail:
@@ -120,7 +112,6 @@ const TOURS: Tour[] = [
     subtitle: "التراث والعمارة التقليدية",
     destination: "siwa",
     destinationName: "سيوة",
-    icon: "🏰",
     color: "#b45309",
     kuulaId: "7MMcL",
     thumbnail:
@@ -133,7 +124,6 @@ const TOURS: Tour[] = [
     subtitle: "المدخل والمنظر العام للمزرعة",
     destination: "shagie-farms",
     destinationName: "مزارع شجيع",
-    icon: "🌾",
     color: "#ca8a04",
     kuulaId: "7M8SP",
     thumbnail:
@@ -146,7 +136,6 @@ const TOURS: Tour[] = [
     subtitle: "بساتين المانجو والأشجار المثمرة",
     destination: "shagie-farms",
     destinationName: "مزارع شجيع",
-    icon: "🥭",
     color: "#d97706",
     kuulaId: "7M8Sh",
     thumbnail:
@@ -159,7 +148,6 @@ const TOURS: Tour[] = [
     subtitle: "الأنشطة التفاعلية والحيوانات",
     destination: "shagie-farms",
     destinationName: "مزارع شجيع",
-    icon: "🐎",
     color: "#92400e",
     kuulaId: "7M8QV",
     thumbnail:
@@ -172,7 +160,6 @@ const TOURS: Tour[] = [
     subtitle: "القرية التراثية والإقامة",
     destination: "shagie-farms",
     destinationName: "مزارع شجيع",
-    icon: "🏡",
     color: "#78350f",
     kuulaId: "7M8QX",
     thumbnail:
@@ -269,37 +256,11 @@ export default function ToursPage() {
       />
 
       <section className="max-w-[1280px] mx-auto px-4 md:px-6 py-8 md:py-12">
-        {/* Info Banner */}
-        <div className="mb-8 bg-gradient-to-l from-[#e4edf2] to-[#eef3e0] dark:from-[#162033] dark:to-[#162033] rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 border border-[#d0dde4] dark:border-[#1e3a5f]">
-          <div className="w-12 h-12 rounded-full bg-[#1d5770] flex items-center justify-center flex-shrink-0">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          </div>
-          <div className="flex-1">
-            <h3 className="font-bold font-display text-[#12394d] dark:text-white mb-1">
-              {locale === "en"
-                ? "How to use the interactive tours"
-                : "كيف تستخدم الجولات التفاعلية؟"}
-            </h3>
-            <p className="text-sm text-[#7b7c7d] dark:text-white/60 leading-relaxed">
-              {locale === "en"
-                ? "Drag with your mouse or finger to rotate the scene · Scroll to zoom · Tap the VR icon for immersive mode · Use fullscreen for a cinematic view"
-                : "اسحب بالماوس أو إصبعك لتدوير المشهد · استخدم عجلة التمرير للتكبير · اضغط على أيقونة VR للتجربة الغامرة · اضغط على الشاشة الكاملة لتجربة سينمائية"}
-            </p>
-          </div>
-        </div>
+        <p className="mb-8 max-w-3xl leading-loose text-muted">
+          {locale === "en"
+            ? "Drag to look around, scroll to zoom, and use full screen for the best view."
+            : "اسحب بصباعك أو بالماوس عشان تبص حواليك، وقرّب بعجلة الماوس، وافتحها ملء الشاشة لأحسن مشهد."}
+        </p>
 
         {/* Filters */}
         <div className="flex flex-wrap gap-2 mb-8">
@@ -312,8 +273,8 @@ export default function ToursPage() {
               }}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                 activeFilter === f.id
-                  ? "bg-[#1d5770] text-white shadow-md"
-                  : "bg-white dark:bg-[#162033] text-[#12394d] dark:text-white border border-[#d0dde4] dark:border-[#1e3a5f] hover:border-[#1d5770] hover:text-[#1d5770]"
+                  ? "bg-navy text-white dark:bg-olive dark:text-navy"
+                  : "bg-card text-ink border border-line hover:bg-raised"
               }`}
             >
               {f.label}
@@ -321,7 +282,7 @@ export default function ToursPage() {
                 className={`text-xs px-2 py-0.5 rounded-full ${
                   activeFilter === f.id
                     ? "bg-white/20 text-white"
-                    : "bg-[#f5f8fa] dark:bg-[#0a151f] text-[#7b7c7d] dark:text-white/50"
+                    : "bg-surface text-muted"
                 }`}
               >
                 {f.count}
@@ -341,15 +302,12 @@ export default function ToursPage() {
               transition={{ duration: 0.4 }}
               className="mb-8"
             >
-              <div className="bg-[#0d2a39] rounded-2xl overflow-hidden shadow-2xl border border-[#d0dde4] dark:border-[#1e3a5f]">
+              <div className="bg-navy rounded-2xl overflow-hidden shadow-2xl border border-line">
                 {/* Header */}
                 <div className="p-5 flex items-center justify-between gap-4 border-b border-white/10">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-3xl flex-shrink-0">
-                      {activeTour.icon}
-                    </span>
                     <div className="min-w-0">
-                      <h3 className="font-bold font-display text-white text-lg truncate">
+                      <h3 className="font-bold text-white text-lg truncate">
                         {activeTour.name}
                       </h3>
                       <p className="text-white/50 text-xs truncate">
@@ -397,7 +355,7 @@ export default function ToursPage() {
                 </div>
 
                 {/* Description footer */}
-                <div className="p-5 bg-[#0a1f2b]">
+                <div className="p-5 bg-navy">
                   <p className="text-white/70 text-sm leading-relaxed">
                     {activeTour.description}
                   </p>
@@ -445,10 +403,10 @@ export default function ToursPage() {
                     ?.scrollIntoView({ behavior: "smooth", block: "center" });
                 }, 100);
               }}
-              className={`group text-right bg-white dark:bg-[#162033] rounded-2xl overflow-hidden shadow-sm border-2 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${
+              className={`group text-right bg-card rounded-2xl overflow-hidden shadow-sm border-2 transition-all duration-300 ${
                 activeTour?.id === tour.id
                   ? "border-[#1d5770] ring-2 ring-[#1d5770]/20"
-                  : "border-transparent hover:border-[#d0dde4] dark:hover:border-[#1e3a5f]"
+                  : "border-transparent hover:border-line dark:hover:border-[#1e3a5f]"
               }`}
             >
               {/* Thumbnail */}
@@ -457,7 +415,7 @@ export default function ToursPage() {
                   src={tourThumbnailUrl(tour.thumbnail)}
                   alt={tour.name}
                   fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -465,7 +423,7 @@ export default function ToursPage() {
                 {/* 360 Badge */}
                 <div className="absolute top-3 right-3">
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/20">
-                    <span className="text-xs font-bold text-[#91b149] tracking-wider">
+                    <span className="text-xs font-bold text-[#91b149] ">
                       360°
                     </span>
                   </div>
@@ -488,10 +446,10 @@ export default function ToursPage() {
                 {/* Destination Tag */}
                 <div className="absolute bottom-3 right-3">
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full text-white"
-                    style={{ background: `${tour.color}cc` }}
+                    className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-white text-navy"
+                    
                   >
-                    {tour.icon} {tour.destinationName}
+                    {tour.destinationName}
                   </span>
                 </div>
               </div>
@@ -499,18 +457,17 @@ export default function ToursPage() {
               {/* Content */}
               <div className="p-5">
                 <h3
-                  className="font-bold font-display text-lg text-[#12394d] dark:text-white mb-1 group-hover:text-[#1d5770] transition-colors"
-                  style={{ fontFamily: "var(--font-display)" }}
+                  className="font-bold text-lg text-ink mb-1  transition-colors"
                 >
                   {tour.name}
                 </h3>
-                <p className="text-xs text-[#7b7c7d] dark:text-white/50 mb-3">{tour.subtitle}</p>
-                <p className="text-sm text-[#12394d]/70 dark:text-white/60 leading-relaxed line-clamp-2">
+                <p className="text-xs text-muted mb-3">{tour.subtitle}</p>
+                <p className="text-sm text-muted leading-relaxed line-clamp-2">
                   {tour.description}
                 </p>
 
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-xs text-[#7b7c7d] dark:text-white/50 flex items-center gap-1">
+                  <span className="text-xs text-muted flex items-center gap-1">
                     <svg
                       width="12"
                       height="12"
@@ -525,7 +482,7 @@ export default function ToursPage() {
                     </svg>
                     {locale === "en" ? "Immersive experience" : "تجربة غامرة"}
                   </span>
-                  <span className="text-xs font-bold text-[#1d5770] flex items-center gap-1 group-hover:gap-2 transition-all">
+                  <span className="text-xs font-bold text-link flex items-center gap-1 group-hover:gap-2 transition-all">
                     {locale === "en" ? "Explore" : "استكشف"}
                     <svg
                       width="12"
@@ -551,7 +508,7 @@ export default function ToursPage() {
         {/* Empty State */}
         {filteredTours.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-[#7b7c7d] dark:text-white/50 text-sm mb-3">
+            <p className="text-muted text-sm mb-3">
               {locale === "en"
                 ? "No tours available right now"
                 : "لا توجد جولات متاحة حالياً"}

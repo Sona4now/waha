@@ -24,7 +24,7 @@ const TILE_CONFIG: Record<
 > = {
   streets: {
     url: "/api/tiles/streets/{z}/{x}/{y}",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    attribution: "Tiles &copy; Esri",
     maxZoom: 19,
     label: "خريطة",
     labelEn: "Map",
@@ -48,7 +48,7 @@ const TILE_CONFIG: Record<
   },
   dark: {
     url: "/api/tiles/dark/{z}/{x}/{y}",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    attribution: "Tiles &copy; Esri",
     maxZoom: 19,
     label: "ليلي",
     labelEn: "Night",

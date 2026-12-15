@@ -50,7 +50,7 @@ export default function BlogShareButton({ title }: Props) {
     <div className="relative inline-flex">
       <button
         onClick={handleShare}
-        className="inline-flex items-center gap-2 rounded-full bg-[#1d5770] hover:bg-[#174860] text-white px-5 py-2.5 text-sm font-display font-bold transition-colors"
+        className="inline-flex items-center gap-2 rounded-full bg-[#1d5770] hover:bg-[#174860] text-white px-5 py-2.5 text-sm font-bold transition-colors"
         aria-label={isEn ? "Share article" : "مشاركة المقال"}
       >
         <svg
@@ -79,7 +79,7 @@ export default function BlogShareButton({ title }: Props) {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#91b149] px-3 py-1.5 text-xs font-bold text-white shadow-lg pointer-events-none"
+            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-olive px-3 py-1.5 text-xs font-bold text-navy shadow-lg pointer-events-none"
           >
             {isEn ? "✓ Link copied" : "✓ تم نسخ الرابط"}
           </motion.div>

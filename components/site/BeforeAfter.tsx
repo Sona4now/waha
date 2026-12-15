@@ -98,19 +98,19 @@ export default function BeforeAfter({
   }, []);
 
   return (
-    <div className="bg-white dark:bg-[#162033] rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] overflow-hidden">
+    <div className="bg-card rounded-2xl border border-line overflow-hidden">
       {title && (
-        <div className="p-5 border-b border-[#d0dde4] dark:border-[#1e3a5f] flex items-center justify-between flex-wrap gap-3">
+        <div className="p-5 border-b border-line flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h3 className="text-lg font-bold font-display text-[#12394d] dark:text-white">
+            <h3 className="text-lg font-bold text-ink">
               {title}
             </h3>
             {description && (
-              <p className="text-xs text-[#7b7c7d] mt-0.5">{description}</p>
+              <p className="text-xs text-muted mt-0.5">{description}</p>
             )}
           </div>
           {improvementPercent !== undefined && (
-            <div className="bg-gradient-to-l from-[#91b149] to-[#6a8435] text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">
+            <div className="bg-olive text-navy text-xs font-bold px-4 py-2 rounded-full shadow-lg">
               {isEn
                 ? `Improvement: ${improvementPercent}%`
                 : `نسبة التحسن: ${improvementPercent}%`}
@@ -157,7 +157,7 @@ export default function BeforeAfter({
           {beforeText}
         </div>
         <div
-          className="absolute top-4 left-4 bg-[#91b149] text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg transition-opacity"
+          className="absolute top-4 left-4 bg-olive text-navy px-3 py-1 rounded-full text-xs font-bold shadow-lg transition-opacity"
           style={{ opacity: position > 10 ? 1 : 0 }}
         >
           {afterText}

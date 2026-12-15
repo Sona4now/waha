@@ -4,6 +4,38 @@
 /* Tailwind v4 dark mode strategy: use .dark class on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---- Design tokens: the same names flip between light and dark ---- */
+:root {
+  --w-surface: #faf7f1;
+  --w-raised: #f1ebdf;
+  --w-ink: #12394d;
+  --w-muted: #55656d;
+  --w-card: #ffffff;
+  --w-line: #e0d8c8;
+  --w-link: #4f6a1b;
+}
+.dark {
+  --w-surface: #0b1920;
+  --w-raised: #10242e;
+  --w-ink: #f4efe5;
+  --w-muted: #a9b8be;
+  --w-card: #10242e;
+  --w-line: #223944;
+  --w-link: #a9c964;
+}
+@theme inline {
+  --color-surface: var(--w-surface);
+  --color-card: var(--w-card);
+  --color-raised: var(--w-raised);
+  --color-ink: var(--w-ink);
+  --color-muted: var(--w-muted);
+  --color-line: var(--w-line);
+  --color-link: var(--w-link);
+  --color-navy: #0d2a39;
+  --color-olive: #91b149;
+  --color-olive-light: #a3c45a;
+}
+
 /* ---- Base styles (inside layer so Tailwind utilities can override) ---- */
 @layer base {
   *,
@@ -48,6 +80,8 @@
 /* ---- Custom utility classes ---- */
 @layer utilities {
   .font-display {
+    font-weight: 500 !important;
+    font-synthesis: none;
     font-family: var(--font-reem-kufi), "Reem Kufi", var(--font-cairo), "Cairo", sans-serif;
   }
 
@@ -162,6 +196,7 @@
 
 /* ---- Map shell — handles iOS dynamic viewport + mobile bottom-nav ---- */
 .map-shell {
+  margin-top: 72px;
   /* Desktop: below the 72px top nav */
   height: calc(100vh - 72px);
   height: calc(100dvh - 72px);

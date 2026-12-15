@@ -2,7 +2,7 @@ import Skeleton, { SkeletonCard } from "@/components/site/Skeleton";
 
 export default function DestinationsLoading() {
   return (
-    <div className="min-h-screen bg-[#f5f8fa] dark:bg-[#0a151f]">
+    <div className="min-h-screen bg-surface">
       {/* Hero */}
       <div className="pt-[calc(72px+52px)] pb-14 bg-gradient-to-br from-[#12394d] via-[#1a6b8a] to-[#1f8a6e] text-center">
         <div className="max-w-[1280px] mx-auto px-6 space-y-4">

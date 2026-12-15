@@ -347,9 +347,9 @@ export default function SearchCommand() {
             dir={isEn ? "ltr" : "rtl"}
             className="fixed top-[10vh] left-1/2 -translate-x-1/2 w-[92%] max-w-xl z-[111]"
           >
-            <div className="bg-white dark:bg-[#0d1b2a] rounded-2xl shadow-2xl border border-[#d0dde4] dark:border-[#1e3a5f] overflow-hidden">
+            <div className="bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden">
               {/* Input */}
-              <div className="flex items-center gap-3 px-5 py-4 border-b border-[#d0dde4] dark:border-[#1e3a5f]">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-line">
                 <svg
                   width="20"
                   height="20"
@@ -359,7 +359,7 @@ export default function SearchCommand() {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="text-[#7b7c7d] flex-shrink-0"
+                  className="text-muted flex-shrink-0"
                 >
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -374,9 +374,9 @@ export default function SearchCommand() {
                       ? "Search destinations, therapies, articles..."
                       : "ابحث عن وجهة، علاج، مقالة..."
                   }
-                  className="flex-1 bg-transparent outline-none text-[#12394d] dark:text-white placeholder:text-[#7b7c7d] text-sm"
+                  className="flex-1 bg-transparent outline-none text-ink placeholder:text-muted text-sm"
                 />
-                <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#7b7c7d] bg-[#f5f8fa] dark:bg-[#162033] border border-[#d0dde4] dark:border-[#1e3a5f] rounded">
+                <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-semibold text-muted bg-raised border border-line rounded">
                   ESC
                 </kbd>
               </div>
@@ -385,7 +385,7 @@ export default function SearchCommand() {
               <div className="max-h-[50vh] overflow-y-auto">
                 {results.length === 0 ? (
                   <div className="p-8 text-center">
-                    <p className="text-[#7b7c7d] text-sm">
+                    <p className="text-muted text-sm">
                       {isEn
                         ? <>No results for &ldquo;{query}&rdquo;</>
                         : <>لا توجد نتائج لـ &ldquo;{query}&rdquo;</>}
@@ -394,7 +394,7 @@ export default function SearchCommand() {
                 ) : (
                   <div className="py-2">
                     {!query && (
-                      <p className="px-5 py-2 text-[10px] text-[#7b7c7d] font-semibold uppercase tracking-wider">
+                      <p className="px-5 py-2 text-xs text-muted font-semibold uppercase ">
                         {isEn ? "Popular destinations" : "وجهات شائعة"}
                       </p>
                     )}
@@ -405,23 +405,20 @@ export default function SearchCommand() {
                         onMouseEnter={() => setSelectedIdx(idx)}
                         className={`w-full flex items-center gap-3 px-5 py-3 ${isEn ? "text-left" : "text-right"} transition-colors ${
                           selectedIdx === idx
-                            ? "bg-[#e4edf2] dark:bg-[#162033]"
-                            : "hover:bg-[#f5f8fa] dark:hover:bg-[#162033]/50"
+                            ? "bg-raised"
+                            : "hover:bg-raised/50"
                         }`}
                       >
-                        <span className="text-xl flex-shrink-0">
-                          {item.icon}
-                        </span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="font-bold text-[#12394d] dark:text-white text-sm truncate">
+                            <p className="font-bold text-ink text-sm truncate">
                               {item.title}
                             </p>
-                            <span className="text-[9px] text-[#7b7c7d] bg-[#f5f8fa] dark:bg-[#1e3a5f] px-1.5 py-0.5 rounded uppercase">
+                            <span className="text-xs text-muted bg-surface dark:bg-[#1e3a5f] px-1.5 py-0.5 rounded uppercase">
                               {item.category}
                             </span>
                           </div>
-                          <p className="text-xs text-[#7b7c7d] truncate">
+                          <p className="text-xs text-muted truncate">
                             {item.subtitle}
                           </p>
                         </div>
@@ -433,7 +430,7 @@ export default function SearchCommand() {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
-                            className="text-[#1d5770] dark:text-[#91b149] flex-shrink-0"
+                            className="text-link flex-shrink-0"
                           >
                             <path
                               strokeLinecap="round"
@@ -449,23 +446,23 @@ export default function SearchCommand() {
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between px-5 py-2.5 border-t border-[#d0dde4] dark:border-[#1e3a5f] bg-[#f5f8fa] dark:bg-[#0a151f]">
-                <div className="flex items-center gap-4 text-[10px] text-[#7b7c7d]">
+              <div className="flex items-center justify-between px-5 py-2.5 border-t border-line bg-surface">
+                <div className="flex items-center gap-4 text-xs text-muted">
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1.5 py-0.5 bg-white dark:bg-[#162033] border border-[#d0dde4] dark:border-[#1e3a5f] rounded">
+                    <kbd className="px-1.5 py-0.5 bg-card border border-line rounded">
                       ↑↓
                     </kbd>
                     {isEn ? "Navigate" : "تنقل"}
                   </span>
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1.5 py-0.5 bg-white dark:bg-[#162033] border border-[#d0dde4] dark:border-[#1e3a5f] rounded">
+                    <kbd className="px-1.5 py-0.5 bg-card border border-line rounded">
                       ↵
                     </kbd>
                     {isEn ? "Select" : "اختيار"}
                   </span>
                 </div>
-                <p className="text-[10px] text-[#7b7c7d]">
-                  {isEn ? "Powered by Waha 🌿" : "مدعوم بـ واحة 🌿"}
+                <p className="text-xs text-muted">
+                  {isEn ? "Powered by Waha" : "مدعوم بـ واحة"}
                 </p>
               </div>
             </div>

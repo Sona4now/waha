@@ -40,21 +40,21 @@ export default function EmptyState({
         </motion.div>
         {/* Decorative circles */}
         <div className="absolute inset-0 -z-10 flex items-center justify-center">
-          <div className="w-32 h-32 rounded-full bg-[#91b149]/5 animate-pulse" />
+          <div className="w-32 h-32 rounded-full bg-[#91b149]/5 " />
         </div>
         <div className="absolute inset-0 -z-10 flex items-center justify-center">
           <div
-            className="w-24 h-24 rounded-full bg-[#1d5770]/5 animate-pulse"
+            className="w-24 h-24 rounded-full bg-[#1d5770]/5 "
             style={{ animationDelay: "0.5s" }}
           />
         </div>
       </div>
 
-      <h3 className="text-xl md:text-2xl font-bold font-display text-[#12394d] dark:text-white mb-2">
+      <h3 className="text-xl md:text-2xl font-bold font-display text-ink mb-2">
         {title}
       </h3>
       {description && (
-        <p className="text-sm text-[#7b7c7d] max-w-md leading-relaxed mb-6">
+        <p className="text-sm text-muted max-w-md leading-relaxed mb-6">
           {description}
         </p>
       )}

@@ -30,16 +30,16 @@ export default async function TermsPage() {
       />
 
       <section
-        className="py-16 px-4 bg-[#f5f8fa] dark:bg-[#0a151f]"
+        className="py-16 px-4 bg-surface"
         dir={isEn ? "ltr" : "rtl"}
       >
-        <article className="max-w-3xl mx-auto space-y-8 text-[#12394d] dark:text-white/80">
-          <p className="text-sm text-[#7b7c7d] dark:text-white/40">
+        <article className="max-w-3xl mx-auto space-y-8 text-ink">
+          <p className="text-sm text-muted">
             {isEn ? "Last updated: April 2026" : "آخر تحديث: أبريل 2026"}
           </p>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "1. Nature of the platform" : "1. طبيعة المنصة"}
             </h2>
             <p className="leading-relaxed">
@@ -50,7 +50,7 @@ export default async function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn
                 ? "2. Medical and health content"
                 : "2. المحتوى الطبي والصحي"}
@@ -81,7 +81,7 @@ export default async function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "3. Acceptable use" : "3. الاستخدام المقبول"}
             </h2>
             <ul
@@ -106,7 +106,7 @@ export default async function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "4. Limits of liability" : "4. حدود المسؤولية"}
             </h2>
             <p className="leading-relaxed">
@@ -117,14 +117,14 @@ export default async function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "5. Contact" : "5. التواصل"}
             </h2>
             <p className="leading-relaxed">
               {isEn ? "For any inquiry: " : "لأي استفسار: "}
               <a
                 href="mailto:info@wahaeg.com"
-                className="text-[#1d5770] dark:text-[#91b149] underline"
+                className="text-link underline"
               >
                 info@wahaeg.com
               </a>

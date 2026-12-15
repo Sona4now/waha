@@ -23,7 +23,7 @@ export default function LanguageSwitcher() {
       onClick={() => setLocale(next)}
       title={tooltip}
       aria-label={tooltip}
-      className="inline-flex items-center justify-center min-w-9 h-9 px-2.5 rounded-full font-bold text-xs bg-[#f5f8fa] dark:bg-[#162033] text-[#12394d] dark:text-white border border-[#d0dde4] dark:border-[#1e3a5f] hover:border-[#1d5770] hover:bg-[#1d5770] hover:text-white dark:hover:bg-[#91b149] dark:hover:text-[#0a0f14] dark:hover:border-[#91b149] transition-colors"
+      className="inline-flex items-center justify-center min-w-9 h-9 px-2.5 rounded-full font-bold text-xs bg-raised text-ink border border-line hover:border-[#1d5770] hover:bg-[#1d5770] hover:text-white dark:hover:bg-olive dark:hover:text-[#0a0f14] dark:hover:border-[#91b149] transition-colors"
     >
       {label}
     </button>

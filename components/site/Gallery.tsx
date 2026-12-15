@@ -5,21 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useTranslations } from "./LocaleProvider";
 
-// Translate Arabic category/caption labels coming from data into English.
-const CATEGORY_EN: Record<string, string> = {
-  الكل: "All",
-  طبيعة: "Nature",
-  الطبيعة: "Nature",
-  البحر: "Sea",
-  العلاج: "Therapy",
-  البحيرات: "Lakes",
-  العيون: "Springs",
-  التراث: "Heritage",
-  الجبال: "Mountains",
-  الآثار: "Antiquities",
-  الصحراء: "Desert",
-};
-
+// Arabic captions come from data; these are their English labels.
 const CAPTION_EN: Record<string, string> = {
   "البحر الأحمر — سفاجا": "The Red Sea — Safaga",
   "الشعاب المرجانية": "Coral reefs",
@@ -51,6 +37,7 @@ const CAPTION_EN: Record<string, string> = {
   "العيون الحارة": "Hot springs",
   "واحة بين الصحاري": "Oasis between deserts",
   "جبل الكريستال": "Crystal Mountain",
+  "مزارع شجيع": "Shagie Farms",
 };
 
 function localizeLabel(label: string, isEn: boolean, dict: Record<string, string>) {
@@ -66,37 +53,14 @@ export interface GalleryImage {
 
 interface Props {
   images: GalleryImage[];
-  title?: string;
 }
 
-export default function Gallery({ images, title = "" }: Props) {
+export default function Gallery({ images }: Props) {
   const { locale } = useTranslations();
   const isEn = locale === "en";
-  const ALL_LABEL = isEn ? "All" : "الكل";
-  const NATURE_FALLBACK = isEn ? "Nature" : "طبيعة";
-  const galleryTitle = title || (isEn ? "Image gallery" : "معرض الصور");
-  const resolvedTitle = galleryTitle;
-  const [activeCategory, setActiveCategory] = useState<string>(ALL_LABEL);
+  const [expanded, setExpanded] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-
-  // Re-sync the "All" label if the locale changes mid-mount.
-  useEffect(() => {
-    setActiveCategory(ALL_LABEL);
-  }, [ALL_LABEL]);
-
-  // Get unique categories
-  const categories = Array.from(
-    new Set([ALL_LABEL, ...images.map((i) => i.category || NATURE_FALLBACK)])
-  );
-
-  const filtered =
-    activeCategory === ALL_LABEL
-      ? images
-      : images.filter((i) => (i.category || NATURE_FALLBACK) === activeCategory);
-
-  const openLightbox = useCallback((idx: number) => {
-    setLightboxIdx(idx);
-  }, []);
+  const visible = expanded || images.length <= 5 ? images : images.slice(0, 5);
 
   const closeLightbox = useCallback(() => {
     setLightboxIdx(null);
@@ -104,15 +68,15 @@ export default function Gallery({ images, title = "" }: Props) {
 
   const next = useCallback(() => {
     if (lightboxIdx === null) return;
-    setLightboxIdx((lightboxIdx + 1) % filtered.length);
-  }, [lightboxIdx, filtered.length]);
+    setLightboxIdx((lightboxIdx + 1) % images.length);
+  }, [lightboxIdx, images.length]);
 
   const prev = useCallback(() => {
     if (lightboxIdx === null) return;
     setLightboxIdx(
-      lightboxIdx === 0 ? filtered.length - 1 : lightboxIdx - 1
+      lightboxIdx === 0 ? images.length - 1 : lightboxIdx - 1
     );
-  }, [lightboxIdx, filtered.length]);
+  }, [lightboxIdx, images.length]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -128,88 +92,36 @@ export default function Gallery({ images, title = "" }: Props) {
 
   return (
     <>
-      <div className="bg-white dark:bg-[#162033] rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] p-6 md:p-8">
-        <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
-          <div>
-            <h3 className="text-xl font-bold font-display text-[#12394d] dark:text-white">
-              {resolvedTitle}
-            </h3>
-            <p className="text-xs text-[#7b7c7d]">
-              {isEn
-                ? `${filtered.length} ${filtered.length === 1 ? "image" : "images"} — click any image to enlarge`
-                : `${filtered.length} صورة — اضغط على أي صورة لتكبيرها`}
-            </p>
-          </div>
-
-          {/* Category filters */}
-          {categories.length > 2 && (
-            <div className="flex gap-1.5 flex-wrap">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                    activeCategory === cat
-                      ? "bg-[#1d5770] dark:bg-[#91b149] text-white"
-                      : "bg-[#f5f8fa] dark:bg-[#0a151f] text-[#7b7c7d] hover:text-[#1d5770] dark:hover:text-[#91b149]"
-                  }`}
-                >
-                  {localizeLabel(cat, isEn, CATEGORY_EN)}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Masonry-style grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {filtered.map((img, i) => (
-            <motion.button
-              key={`${img.url}-${i}`}
-              layout
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, delay: i * 0.04 }}
-              onClick={() => openLightbox(i)}
-              className={`group relative overflow-hidden rounded-xl bg-[#f5f8fa] dark:bg-[#0a151f] ${
-                i % 5 === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"
-              }`}
-            >
-              <Image
-                src={img.url}
-                alt={img.caption ? localizeLabel(img.caption, isEn, CAPTION_EN) : ""}
-                fill
-                className="object-cover group-hover:scale-110 transition-transform duration-500"
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              {img.caption && (
-                <div className={`absolute bottom-2 right-2 left-2 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${isEn ? "text-left" : "text-right"}`}>
-                  {localizeLabel(img.caption, isEn, CAPTION_EN)}
-                </div>
-              )}
-              {/* Zoom icon */}
-              <div className="absolute top-2 left-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#1d5770"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M15 3h6v6" />
-                  <path d="M10 14L21 3" />
-                  <path d="M9 21H3v-6" />
-                  <path d="M14 10L3 21" />
-                </svg>
-              </div>
-            </motion.button>
-          ))}
-        </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {visible.map((img, i) => (
+          <button
+            key={img.url}
+            type="button"
+            onClick={() => setLightboxIdx(i)}
+            aria-label={img.caption ? localizeLabel(img.caption, isEn, CAPTION_EN) : isEn ? "Open photo" : "افتح الصورة"}
+            className={`group relative overflow-hidden rounded-2xl bg-raised ${
+              i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"
+            }`}
+          >
+            <Image
+              src={img.url}
+              alt=""
+              fill
+              sizes={i === 0 ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 50vw, 25vw"}
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </button>
+        ))}
       </div>
+      {images.length > visible.length && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="mt-6 rounded-full border border-line px-6 py-3 font-semibold text-ink transition-colors hover:bg-raised"
+        >
+          {isEn ? `Show all ${images.length} photos` : `شوف كل الصور (${images.length})`}
+        </button>
+      )}
 
       {/* Lightbox */}
       <AnimatePresence>
@@ -242,7 +154,7 @@ export default function Gallery({ images, title = "" }: Props) {
 
             {/* Counter */}
             <div className="absolute top-5 left-5 px-4 py-2 rounded-full bg-white/10 text-white text-sm font-semibold">
-              {lightboxIdx + 1} / {filtered.length}
+              {lightboxIdx + 1} / {images.length}
             </div>
 
             {/* Prev (right arrow on RTL = prev) */}
@@ -299,18 +211,18 @@ export default function Gallery({ images, title = "" }: Props) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- lightbox needs intrinsic browser sizing for arbitrary remote images */}
               <img
-                src={filtered[lightboxIdx].url}
+                src={images[lightboxIdx].url}
                 alt={
-                  filtered[lightboxIdx].caption
-                    ? localizeLabel(filtered[lightboxIdx].caption, isEn, CAPTION_EN)
+                  images[lightboxIdx].caption
+                    ? localizeLabel(images[lightboxIdx].caption, isEn, CAPTION_EN)
                     : ""
                 }
                 className="max-w-full max-h-[85vh] w-auto h-auto mx-auto rounded-xl shadow-2xl"
               />
-              {filtered[lightboxIdx].caption && (
+              {images[lightboxIdx].caption && (
                 <div className="absolute bottom-0 right-0 left-0 bg-gradient-to-t from-black/90 to-transparent p-6 rounded-b-xl">
                   <p className="text-white text-center font-semibold">
-                    {localizeLabel(filtered[lightboxIdx].caption!, isEn, CAPTION_EN)}
+                    {localizeLabel(images[lightboxIdx].caption!, isEn, CAPTION_EN)}
                   </p>
                 </div>
               )}
@@ -652,7 +564,29 @@ export function getGalleryForDestination(destId: string): GalleryImage[] {
         category: "الطبيعة",
       },
     ],
+    "shagie-farms": [
+      {
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090285/shagie_4_dbhslw.png",
+        caption: "مزارع شجيع",
+        category: "الطبيعة",
+      },
+      {
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090303/shagie_3_sdf0aj.png",
+        caption: "مزارع شجيع",
+        category: "الطبيعة",
+      },
+      {
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090292/shagie_2_wmnuv4.png",
+        caption: "مزارع شجيع",
+        category: "الطبيعة",
+      },
+      {
+        url: "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1778090280/mzr3a_1_lvhoa8.png",
+        caption: "مزارع شجيع",
+        category: "الطبيعة",
+      },
+    ],
   };
 
-  return galleries[destId] || galleries.safaga;
+  return galleries[destId] ?? [];
 }

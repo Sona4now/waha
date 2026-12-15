@@ -114,7 +114,7 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#0d1b2a] border-t border-[#d0dde4] dark:border-[#1e3a5f] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]"
       dir={locale === "en" ? "ltr" : "rtl"}
       aria-label={locale === "en" ? "Bottom navigation" : "شريط التنقل السفلي"}
     >
@@ -130,17 +130,14 @@ export default function BottomNav() {
               href={item.href}
               className={`flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-colors duration-200 ${
                 isActive
-                  ? "text-[#1d5770] dark:text-[#91b149]"
-                  : "text-[#7b7c7d]"
+                  ? "text-link"
+                  : "text-muted"
               }`}
             >
               <div className="relative">
                 {item.icon(isActive)}
-                {isActive && (
-                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#91b149]" />
-                )}
               </div>
-              <span className="text-[9px] font-semibold">{t(item.labelKey)}</span>
+              <span className="text-[11px] font-semibold">{t(item.labelKey)}</span>
             </Link>
           );
         })}

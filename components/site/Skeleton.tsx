@@ -14,7 +14,7 @@ interface Props {
 export default function Skeleton({ className = "", children }: Props) {
   return (
     <div
-      className={`relative overflow-hidden bg-[#e4edf2] dark:bg-[#162033] rounded-lg ${className}`}
+      className={`relative overflow-hidden bg-raised rounded-lg ${className}`}
       aria-hidden="true"
     >
       <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-white/40 dark:via-white/[0.04] to-transparent" />
@@ -25,7 +25,7 @@ export default function Skeleton({ className = "", children }: Props) {
 
 export function SkeletonCard() {
   return (
-    <div className="bg-white dark:bg-[#162033] rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] overflow-hidden">
+    <div className="bg-card rounded-2xl border border-line overflow-hidden">
       <Skeleton className="h-52 rounded-none" />
       <div className="p-5 space-y-3">
         <Skeleton className="h-5 w-2/3" />
@@ -56,7 +56,7 @@ export function SkeletonText({ lines = 3 }: { lines?: number }) {
 
 export function SkeletonHero() {
   return (
-    <div className="relative w-full h-[60vh] min-h-[400px] bg-[#e4edf2] dark:bg-[#162033] overflow-hidden">
+    <div className="relative w-full h-[60vh] min-h-[400px] bg-raised overflow-hidden">
       <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-white/40 dark:via-white/[0.04] to-transparent" />
       <div className="absolute bottom-0 right-0 left-0 p-8 md:p-16">
         <div className="max-w-6xl mx-auto space-y-4">

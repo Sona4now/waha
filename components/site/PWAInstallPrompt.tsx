@@ -107,9 +107,8 @@ export default function PWAInstallPrompt() {
         >
           <div className="bg-gradient-to-br from-[#12394d] to-[#1d5770] dark:from-[#0a151f] dark:to-[#162033] text-white rounded-2xl shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] border border-white/10 p-5">
             <div className="flex items-start gap-3 mb-4">
-              <span className="text-3xl flex-shrink-0">📱</span>
               <div className="flex-1">
-                <h3 className="font-display font-bold text-base mb-1">
+                <h3 className="font-bold text-base mb-1">
                   {locale === "en"
                     ? "Add WAHA to your home screen"
                     : "ضيف واحة على شاشتك الرئيسية"}
@@ -130,7 +129,7 @@ export default function PWAInstallPrompt() {
             </div>
             <button
               onClick={handleInstall}
-              className="w-full py-2.5 bg-[#91b149] hover:bg-[#a3c45a] text-[#0a0f14] font-bold text-sm rounded-full transition-colors"
+              className="w-full py-2.5 bg-olive hover:bg-olive-light text-[#0a0f14] font-bold text-sm rounded-full transition-colors"
             >
               {locale === "en" ? "Add to home screen" : "أضف للشاشة الرئيسية"}
             </button>

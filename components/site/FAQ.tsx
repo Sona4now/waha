@@ -1,11 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from "./LocaleProvider";
 import { COMMON_EN, BY_DEST_EN } from "@/data/translations/faq.en";
-
-const VOTES_KEY = "waaha_faq_votes";
 
 export interface FAQItem {
   question: string;
@@ -14,213 +10,30 @@ export interface FAQItem {
 
 interface Props {
   items: FAQItem[];
-  title?: string;
-  /** Optional destination ID — when set + locale is EN, we substitute
-   *  the English FAQ entries from `data/translations/faq.en.ts`.  */
+  /** When set and the locale is English, the English entries are used instead. */
   destId?: string;
 }
 
-type Vote = "up" | "down" | undefined;
-
-/**
- * Per-question vote state, keyed by `${pageId}::${question.slice(0,40)}`.
- * Stored locally — there's no analytics backend yet, but the data builds
- * up under a known key so the admin page can later read it and decide
- * which questions need rewriting.
- */
-function buildVoteKey(question: string) {
-  return `q::${question.slice(0, 80)}`;
-}
-
-export default function FAQ({
-  items: rawItems,
-  title,
-  destId,
-}: Props) {
-  const { locale, t } = useTranslations();
-  const resolvedTitle =
-    title ?? (locale === "en" ? "Frequently Asked Questions" : "أسئلة شائعة");
-
-  // When the user is browsing in English and we have a destination ID,
-  // substitute the EN FAQ list (per-dest + common). Otherwise show the
-  // Arabic items the page already passed in.
-  const items: FAQItem[] = (() => {
-    if (locale !== "en") return rawItems;
-    const specific = destId ? BY_DEST_EN[destId] ?? [] : [];
-    return [...specific, ...COMMON_EN];
-  })();
-
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
-  const [votes, setVotes] = useState<Record<string, Vote>>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const raw = localStorage.getItem(VOTES_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch { return {}; }
-  });
-
-  function castVote(question: string, vote: Vote) {
-    const key = buildVoteKey(question);
-    setVotes((prev) => {
-      const next = { ...prev, [key]: prev[key] === vote ? undefined : vote };
-      try {
-        localStorage.setItem(VOTES_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  }
+export default function FAQ({ items: rawItems, destId }: Props) {
+  const { locale } = useTranslations();
+  const items =
+    locale === "en" && destId
+      ? [...(BY_DEST_EN[destId] ?? []), ...COMMON_EN]
+      : rawItems;
 
   return (
-    <div className="bg-white dark:bg-[#162033] rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] p-6 md:p-8">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-full bg-[#e4edf2] dark:bg-[#1e3a5f] flex items-center justify-center text-[#1d5770] dark:text-[#91b149]">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
-        </div>
-        <div>
-          <h3 className="text-xl font-bold font-display text-[#12394d] dark:text-white">
-            {resolvedTitle}
-          </h3>
-          <p className="text-xs text-[#7b7c7d]">
-            {locale === "en"
-              ? "Answers to the most common questions"
-              : "إجابات على أكثر الأسئلة تكراراً"}
-          </p>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        {items.map((item, i) => {
-          const isOpen = openIdx === i;
-          return (
-            <div
-              key={i}
-              className={`rounded-xl border transition-all duration-300 ${
-                isOpen
-                  ? "border-[#1d5770]/30 dark:border-[#91b149]/40 bg-[#f5f8fa] dark:bg-[#0a151f]"
-                  : "border-[#d0dde4] dark:border-[#1e3a5f] bg-white dark:bg-[#162033] hover:border-[#1d5770]/20 dark:hover:border-[#91b149]/30"
-              }`}
-            >
-              <button
-                onClick={() => setOpenIdx(isOpen ? null : i)}
-                className={`w-full flex items-center justify-between gap-4 px-4 py-3.5 ${locale === "en" ? "text-left" : "text-right"}`}
-                aria-expanded={isOpen}
-              >
-                <span className={`font-bold text-sm text-[#12394d] dark:text-white leading-relaxed flex-1 ${locale === "en" ? "text-left" : "text-right"}`}>
-                  {item.question}
-                </span>
-                <motion.div
-                  animate={{ rotate: isOpen ? 180 : 0 }}
-                  transition={{ duration: 0.3 }}
-                  className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${
-                    isOpen
-                      ? "bg-[#1d5770] dark:bg-[#91b149] text-white"
-                      : "bg-[#e4edf2] dark:bg-[#1e3a5f] text-[#7b7c7d]"
-                  }`}
-                >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </motion.div>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="px-4 pb-4">
-                      <div className="border-t border-[#d0dde4] dark:border-[#1e3a5f] pt-3">
-                        <p className="text-sm text-[#12394d]/80 dark:text-white/70 leading-relaxed mb-3">
-                          {item.answer}
-                        </p>
-                        {/* Was this answer helpful? Per-question vote.
-                            Helps the team see which answers need rewriting. */}
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-[#7b7c7d] dark:text-white/50">
-                            {locale === "en"
-                              ? "Was this answer helpful?"
-                              : "هل ساعدتك الإجابة؟"}
-                          </span>
-                          {(() => {
-                            const key = buildVoteKey(item.question);
-                            const v = votes[key];
-                            return (
-                              <>
-                                <button
-                                  onClick={() => castVote(item.question, "up")}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                    v === "up"
-                                      ? "bg-[#91b149]/20 text-[#91b149]"
-                                      : "text-[#7b7c7d] hover:bg-[#91b149]/10 hover:text-[#91b149]"
-                                  }`}
-                                  aria-pressed={v === "up"}
-                                  aria-label={locale === "en" ? "Helpful" : "مفيد"}
-                                >
-                                  👍 {locale === "en" ? "Helpful" : "مفيد"}
-                                </button>
-                                <button
-                                  onClick={() => castVote(item.question, "down")}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                    v === "down"
-                                      ? "bg-red-500/15 text-red-500"
-                                      : "text-[#7b7c7d] hover:bg-red-500/10 hover:text-red-500"
-                                  }`}
-                                  aria-pressed={v === "down"}
-                                  aria-label={locale === "en" ? "Not helpful" : "مش مفيد"}
-                                >
-                                  👎 {locale === "en" ? "Not helpful" : "مش مفيد"}
-                                </button>
-                                {v === "up" && (
-                                  <span className="text-[10px] text-[#91b149]">
-                                    ✓ {locale === "en" ? "Thanks!" : "شكراً!"}
-                                  </span>
-                                )}
-                                {v === "down" && (
-                                  <span className="text-[10px] text-red-500">
-                                    {locale === "en"
-                                      ? "Noted — we'll improve it"
-                                      : "لاحظنا — هنحسّنها"}
-                                  </span>
-                                )}
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-      </div>
+    <div className="border-t border-line text-ink">
+      {items.map((item) => (
+        <details key={item.question} className="group border-b border-line">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden">
+            {item.question}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="shrink-0 text-link transition-transform duration-200 group-open:rotate-45" aria-hidden>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </summary>
+          <p className="max-w-2xl pb-6 leading-loose text-muted">{item.answer}</p>
+        </details>
+      ))}
     </div>
   );
 }

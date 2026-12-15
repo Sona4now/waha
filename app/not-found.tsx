@@ -11,7 +11,7 @@ export default async function NotFound() {
       dir={isEn ? "ltr" : "rtl"}
     >
       <div className="text-center px-6 max-w-md">
-        <div className="text-8xl font-display font-black text-[#91b149] mb-4">
+        <div className="text-8xl font-display font-bold text-[#91b149] mb-4">
           404
         </div>
         <h1 className="text-2xl font-bold font-display mb-3">
@@ -25,7 +25,7 @@ export default async function NotFound() {
         <div className="flex gap-3 justify-center flex-wrap">
           <Link
             href="/home"
-            className="px-6 py-3 bg-[#91b149] hover:bg-[#a3c45a] text-[#0a0f14] font-bold rounded-full transition-all duration-300 no-underline text-sm"
+            className="px-6 py-3 bg-olive hover:bg-olive-light text-[#0a0f14] font-bold rounded-full transition-all duration-300 no-underline text-sm"
           >
             {isEn ? "Home page" : "الصفحة الرئيسية"}
           </Link>

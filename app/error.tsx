@@ -23,8 +23,7 @@ export default function Error({
       dir={isEn ? "ltr" : "rtl"}
     >
       <div className="text-center px-6 max-w-md">
-        <div className="text-6xl mb-6">⚠️</div>
-        <h1 className="text-2xl font-bold font-display mb-3">
+          <h1 className="text-2xl font-bold font-display mb-3">
           {isEn ? "Something went wrong" : "حصلت مشكلة غير متوقعة"}
         </h1>
         <p className="text-white/50 mb-8 leading-relaxed">
@@ -35,7 +34,7 @@ export default function Error({
         <div className="flex gap-3 justify-center flex-wrap">
           <button
             onClick={reset}
-            className="px-6 py-3 bg-[#91b149] hover:bg-[#a3c45a] text-[#0a0f14] font-bold rounded-full transition-all duration-300 text-sm"
+            className="px-6 py-3 bg-olive hover:bg-olive-light text-[#0a0f14] font-bold rounded-full transition-all duration-300 text-sm"
           >
             {isEn ? "Try again" : "حاول مرة تانية"}
           </button>

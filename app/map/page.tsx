@@ -307,7 +307,7 @@ export default function MapPage() {
           <BottomSheet
             collapsed={sheetCollapsed}
             onToggle={() => setSheetCollapsed((v) => !v)}
-            collapsedLabel={`${recommendedDest.envIcon} ${recommendedDest.name}`}
+            collapsedLabel={recommendedDest.name}
             locale={locale}
           >
             <StoryOverlay
@@ -329,7 +329,7 @@ export default function MapPage() {
             onToggle={() => setSheetCollapsed((v) => !v)}
             collapsedLabel={
               highlightedDest
-                ? `${highlightedDest.envIcon} ${highlightedDest.name}`
+                ? highlightedDest.name
                 : locale === "en"
                   ? "Free-explore mode"
                   : "وضع الاستكشاف الحر"
@@ -460,7 +460,7 @@ function FreeExplorePanel({
             {highlightedDest.envIcon} {highlightedDest.name}
           </div>
           <p className="text-white/60 text-xs leading-relaxed mb-3">
-            {highlightedDest.pitch || highlightedDest.description}
+            {highlightedDest.description}
           </p>
 
           {subSites.length > 0 && (

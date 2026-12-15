@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { sectionTitle, swipeRow, wrap } from "@/lib/ui";
 import { BLOG_POSTS, type BlogPost } from "@/data/siteData";
 import { localizeBlogPost } from "@/lib/localize";
 import { useTranslations } from "@/components/site/LocaleProvider";
@@ -82,65 +82,26 @@ export default function RelatedArticles({
   if (articles.length === 0) return null;
 
   return (
-    <section className="py-14 bg-white dark:bg-[#0d1b2a]" dir={locale === "en" ? "ltr" : "rtl"}>
-      <div className="max-w-5xl mx-auto px-4">
-        <div className="text-center mb-8">
-          <span className="inline-block text-xs font-bold text-[#91b149] uppercase tracking-wider mb-2">
-            {locale === "en" ? "Related articles" : "مقالات ذات صلة"}
-          </span>
-          <h2 className="font-display text-2xl md:text-3xl font-black text-[#12394d] dark:text-white">
-            {locale === "en"
-              ? `Learn more about wellness tourism in ${destinationName}`
-              : `اعرف أكتر عن السياحة الاستشفائية في ${destinationName}`}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {articles.map((post, i) => (
-            <motion.article
-              key={post.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08 }}
-              viewport={{ once: true }}
-            >
-              <Link
-                href={`/blog/${post.id}`}
-                className="group block bg-[#f5f8fa] dark:bg-[#162033] rounded-2xl overflow-hidden border border-gray-100 dark:border-[#1e3a5f] hover:shadow-xl transition-all hover:-translate-y-1 no-underline"
-              >
-                <div className="relative h-40 overflow-hidden">
-                  <Image
-                    src={post.image}
-                    alt={
-                      locale === "en"
-                        ? `${post.title} — article about wellness tourism in ${destinationName}`
-                        : `${post.title} — مقال عن السياحة الاستشفائية في ${destinationName}`
-                    }
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                  <span className="absolute top-3 right-3 rounded-full bg-[#91b149] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    {post.category}
-                  </span>
-                </div>
-                <div className="p-4">
-                  <h3 className="font-display text-base font-bold text-[#12394d] dark:text-white mb-2 line-clamp-2 group-hover:text-[#1d5770] dark:group-hover:text-[#91b149] transition-colors">
-                    {post.title}
-                  </h3>
-                  <p className="text-xs text-[#7b7c7d] dark:text-white/50 line-clamp-2 mb-3">
-                    {post.excerpt}
-                  </p>
-                  <div className="flex items-center justify-between text-[11px] text-[#7b7c7d] dark:text-white/40">
-                    <span>{fmtDate(post.date, locale)}</span>
-                    <span className="font-bold text-[#1d5770] dark:text-[#91b149]">
-                      {locale === "en" ? "Read →" : "اقرأ ←"}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            </motion.article>
+    <section className="py-16 md:py-24">
+      <div className={wrap}>
+        <h2 className={sectionTitle}>{locale === "en" ? "Read more" : "اقرا أكتر"}</h2>
+        <div className={`mt-10 ${swipeRow} sm:grid-cols-2 md:grid-cols-3`}>
+          {articles.map((post) => (
+            <Link key={post.id} href={`/blog/${post.id}`} className="group block text-ink no-underline">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-raised">
+                <Image
+                  src={post.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+              <h3 className="mt-4 text-xl font-bold leading-snug">{post.title}</h3>
+              <p className="mt-2 text-sm text-muted">
+                {fmtDate(post.date, locale)}
+              </p>
+            </Link>
           ))}
         </div>
       </div>

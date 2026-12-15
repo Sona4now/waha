@@ -15,14 +15,11 @@ const ChatWidget       = dynamic(() => import("./ChatWidget"),       { ssr: fals
 const SearchCommand    = dynamic(() => import("./SearchCommand"),    { ssr: false });
 const ToastContainer   = dynamic(() => import("./Toast"),           { ssr: false });
 const PWAInstallPrompt = dynamic(() => import("./PWAInstallPrompt"),{ ssr: false });
-const WhatsAppButton   = dynamic(() => import("./WhatsAppButton"),  { ssr: false });
+const HelpButton       = dynamic(() => import("./HelpButton"),      { ssr: false });
 
 // Secondary — deferred until idle
-const SmartWelcome       = dynamic(() => import("./SmartWelcome"),       { ssr: false });
-const WellnessTip        = dynamic(() => import("./WellnessTip"),        { ssr: false });
 const AchievementListener = dynamic(() => import("./AchievementListener"), { ssr: false });
 const VisitTracker       = dynamic(() => import("./VisitTracker"),       { ssr: false });
-const DesktopOnlyCursor  = dynamic(() => import("./DesktopOnlyCursor"),  { ssr: false });
 
 /** Mounts children only after the browser reports an idle period (max 2 s). */
 function IdleMount({ children }: { children: React.ReactNode }) {
@@ -48,16 +45,13 @@ export default function ClientWidgets() {
       <ChatWidget />
       <SearchCommand />
       <ToastContainer />
-      <WhatsAppButton />
+      <HelpButton />
       <PWAInstallPrompt />
 
       {/* Secondary — wait for idle */}
       <IdleMount>
-        <SmartWelcome />
-        <WellnessTip />
         <AchievementListener />
         <VisitTracker />
-        <DesktopOnlyCursor />
       </IdleMount>
     </>
   );

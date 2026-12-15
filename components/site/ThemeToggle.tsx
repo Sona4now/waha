@@ -52,7 +52,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={theme === "light" ? "تفعيل الوضع الليلي" : "تفعيل الوضع النهاري"}
       title={theme === "light" ? "الوضع الليلي" : "الوضع النهاري"}
-      className="w-9 h-9 rounded-full flex items-center justify-center text-[#12394d] dark:text-white hover:bg-[#e4edf2] dark:hover:bg-[#162033] transition-colors"
+      className="w-9 h-9 rounded-full flex items-center justify-center text-ink hover:bg-raised transition-colors"
     >
       <AnimatePresence mode="wait">
         {theme === "light" ? (

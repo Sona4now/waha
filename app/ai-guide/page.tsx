@@ -14,27 +14,27 @@ type Message = {
 };
 
 const GREETING_AR =
-  "أهلاً بك في واحة 🌿\n\nأنا مساعدك الذكي للسياحة الاستشفائية في مصر. احكيلي عن حالتك الصحية أو اللي بتدور عليه، وأنا هساعدك تكتشف الوجهة المثالية ليك.";
+  "أهلاً بك في واحة\n\nأنا مساعدك الذكي للسياحة الاستشفائية في مصر. احكيلي عن حالتك الصحية أو اللي بتدور عليه، وأنا هساعدك تكتشف الوجهة المثالية ليك.";
 
 const GREETING_EN =
-  "Welcome to Waaha 🌿\n\nI'm your AI guide for therapeutic tourism in Egypt. Tell me about your health condition or what you're looking for, and I'll help you discover your perfect destination.";
+  "Welcome to Waaha\n\nI'm your AI guide for therapeutic tourism in Egypt. Tell me about your health condition or what you're looking for, and I'll help you discover your perfect destination.";
 
 const SUGGESTED_PROMPTS_AR = [
-  { icon: "🦴", text: "عندي آلام في المفاصل، إيه أفضل مكان؟" },
-  { icon: "🩺", text: "بدي علاج طبيعي للصدفية" },
-  { icon: "🧘", text: "مكان هادي للاسترخاء وتخفيف التوتر" },
-  { icon: "🫁", text: "عندي مشاكل تنفس وحساسية صدر" },
-  { icon: "🏖️", text: "قارن لي بين سفاجا وسيوة" },
-  { icon: "📅", text: "امتى أفضل وقت لزيارة سيناء؟" },
+  { text: "عندي آلام في المفاصل، إيه أفضل مكان؟" },
+  { text: "بدي علاج طبيعي للصدفية" },
+  { text: "مكان هادي للاسترخاء وتخفيف التوتر" },
+  { text: "عندي مشاكل تنفس وحساسية صدر" },
+  { text: "قارن لي بين سفاجا وسيوة" },
+  { text: "امتى أفضل وقت لزيارة سيناء؟" },
 ];
 
 const SUGGESTED_PROMPTS_EN = [
-  { icon: "🦴", text: "I have joint pain — which destination is best?" },
-  { icon: "🩺", text: "I want natural treatment for psoriasis" },
-  { icon: "🧘", text: "A quiet place to relax and relieve stress" },
-  { icon: "🫁", text: "I have breathing issues and chest allergies" },
-  { icon: "🏖️", text: "Compare Safaga and Siwa for me" },
-  { icon: "📅", text: "When is the best time to visit Sinai?" },
+  { text: "I have joint pain — which destination is best?" },
+  { text: "I want natural treatment for psoriasis" },
+  { text: "A quiet place to relax and relieve stress" },
+  { text: "I have breathing issues and chest allergies" },
+  { text: "Compare Safaga and Siwa for me" },
+  { text: "When is the best time to visit Sinai?" },
 ];
 
 export default function AIGuidePage() {
@@ -192,18 +192,18 @@ export default function AIGuidePage() {
 
       <section className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-12">
         {/* Chat Container */}
-        <div className="bg-white dark:bg-[#162033] rounded-2xl border border-[#d0dde4] dark:border-[#1e3a5f] shadow-sm overflow-hidden flex flex-col h-[70vh] min-h-[500px]">
+        <div className="bg-card rounded-2xl border border-line shadow-sm overflow-hidden flex flex-col h-[70vh] min-h-[500px]">
           {/* Header */}
-          <div className="bg-[#0d2a39] px-5 py-4 flex items-center justify-between border-b border-white/10">
+          <div className="bg-navy px-5 py-4 flex items-center justify-between border-b border-white/10">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
-                  <span className="text-lg">🤖</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
                 </div>
-                <span className="absolute bottom-0 left-0 w-3 h-3 rounded-full bg-[#91b149] border-2 border-[#0d2a39]" />
+                <span className="absolute bottom-0 left-0 w-3 h-3 rounded-full bg-olive border-2 border-[#0d2a39]" />
               </div>
               <div>
-                <h3 className="text-white font-bold font-display text-base">
+                <h3 className="text-white font-bold text-base">
                   {locale === "en" ? "Waaha Assistant" : "مساعد واحة"}
                 </h3>
                 <p className="text-white/50 text-xs">
@@ -237,7 +237,7 @@ export default function AIGuidePage() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 bg-gradient-to-b from-[#f5f8fa] to-white dark:from-[#0d1b2a] dark:to-[#162033]">
+          <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 bg-surface">
             {messages.map((msg) => (
               <motion.div
                 key={msg.id}
@@ -250,8 +250,8 @@ export default function AIGuidePage() {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
                     msg.role === "user"
-                      ? "bg-[#1d5770] text-white"
-                      : "bg-gradient-to-br from-[#91b149] to-[#6a8435] text-white"
+                      ? "bg-navy text-white"
+                      : "bg-olive text-navy"
                   }`}
                 >
                   {msg.role === "user" ? (
@@ -269,7 +269,7 @@ export default function AIGuidePage() {
                       <circle cx="12" cy="7" r="4" />
                     </svg>
                   ) : (
-                    <span className="text-sm">🌿</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
                   )}
                 </div>
 
@@ -277,8 +277,8 @@ export default function AIGuidePage() {
                 <div
                   className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                     msg.role === "user"
-                      ? "bg-[#1d5770] text-white rounded-tr-sm"
-                      : "bg-white dark:bg-[#0d1b2a] border border-[#d0dde4] dark:border-[#1e3a5f] text-[#12394d] dark:text-white rounded-tl-sm shadow-sm"
+                      ? "bg-navy text-white rounded-tr-sm"
+                      : "bg-surface border border-line text-ink rounded-tl-sm shadow-sm"
                   }`}
                 >
                   {msg.content ? (
@@ -287,7 +287,7 @@ export default function AIGuidePage() {
                       {isStreaming &&
                         msg.role === "assistant" &&
                         msg.id === messages[messages.length - 1]?.id && (
-                          <span className="inline-block w-1.5 h-4 ml-1 bg-[#91b149] animate-pulse align-middle" />
+                          <span className="inline-block w-1.5 h-4 ml-1 bg-olive  align-middle" />
                         )}
                     </p>
                   ) : (
@@ -295,7 +295,7 @@ export default function AIGuidePage() {
                       {[0, 1, 2].map((i) => (
                         <span
                           key={i}
-                          className="w-1.5 h-1.5 rounded-full bg-[#91b149]"
+                          className="w-1.5 h-1.5 rounded-full bg-olive"
                           style={{
                             animation: `bounce 1.4s infinite ease-in-out`,
                             animationDelay: `${i * 0.16}s`,
@@ -316,7 +316,7 @@ export default function AIGuidePage() {
                 transition={{ delay: 0.4 }}
                 className="pt-4"
               >
-                <p className="text-xs text-[#7b7c7d] dark:text-white/50 mb-3 text-center">
+                <p className="text-xs text-muted mb-3 text-center">
                   {locale === "en"
                     ? "Or try one of these questions:"
                     : "أو جرّب أحد الأسئلة دي:"}
@@ -326,10 +326,9 @@ export default function AIGuidePage() {
                     <button
                       key={p.text}
                       onClick={() => sendMessage(p.text)}
-                      className="flex items-center gap-2 p-3 text-right rounded-xl bg-white dark:bg-[#0d1b2a] border border-[#d0dde4] dark:border-[#1e3a5f] hover:border-[#1d5770] hover:bg-[#f5f8fa] dark:hover:bg-[#162033] transition-all text-xs text-[#12394d] dark:text-white"
+                      className="flex items-center gap-2 p-3.5 text-start rounded-xl bg-surface border border-line hover:bg-raised transition-colors text-sm text-ink"
                     >
-                      <span className="text-base flex-shrink-0">{p.icon}</span>
-                      <span className="text-right leading-tight">
+                      <span className="leading-snug">
                         {p.text}
                       </span>
                     </button>
@@ -347,7 +346,7 @@ export default function AIGuidePage() {
                   exit={{ opacity: 0 }}
                   className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 rounded-xl p-3 text-center"
                 >
-                  <p className="text-xs text-red-600">⚠️ {error}</p>
+                  <p className="text-xs text-red-600">{error}</p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -358,7 +357,7 @@ export default function AIGuidePage() {
           {/* Input */}
           <form
             onSubmit={handleSubmit}
-            className="border-t border-[#d0dde4] dark:border-[#1e3a5f] p-4 bg-white dark:bg-[#162033]"
+            className="border-t border-line p-4 bg-card"
           >
             <div className="flex gap-2 items-end">
               <input
@@ -375,7 +374,7 @@ export default function AIGuidePage() {
                       : "اكتب سؤالك هنا..."
                 }
                 disabled={isStreaming}
-                className="flex-1 px-4 py-3 bg-[#f5f8fa] dark:bg-[#0d1b2a] border border-[#d0dde4] dark:border-[#1e3a5f] rounded-full text-sm text-[#12394d] dark:text-white placeholder:text-[#7b7c7d] dark:placeholder:text-white/40 focus:outline-none focus:border-[#1d5770] focus:bg-white dark:focus:bg-[#162033] transition-all disabled:opacity-60"
+                className="flex-1 px-4 py-3 bg-surface border border-line rounded-full text-sm text-ink placeholder:text-muted dark:placeholder:text-white/40 focus:outline-none focus:border-[#1d5770] focus:bg-white dark:focus:bg-[#162033] transition-all disabled:opacity-60"
                 autoFocus
               />
               {isStreaming ? (
@@ -398,7 +397,7 @@ export default function AIGuidePage() {
                 <button
                   type="submit"
                   disabled={!input.trim()}
-                  className="flex-shrink-0 w-11 h-11 rounded-full bg-[#1d5770] hover:bg-[#174860] disabled:bg-[#d0dde4] disabled:cursor-not-allowed text-white flex items-center justify-center transition-colors"
+                  className="flex-shrink-0 w-11 h-11 rounded-full bg-navy hover:bg-[#174860] disabled:bg-[#d0dde4] disabled:cursor-not-allowed text-white flex items-center justify-center transition-colors"
                   title={locale === "en" ? "Send" : "إرسال"}
                 >
                   <svg
@@ -418,7 +417,7 @@ export default function AIGuidePage() {
                 </button>
               )}
             </div>
-            <p className="text-[10px] text-[#7b7c7d] dark:text-white/40 text-center mt-2">
+            <p className="text-xs text-muted text-center mt-2">
               {locale === "en"
                 ? "The AI assistant may sometimes make mistakes. Consult your doctor before any natural treatment."
                 : "المساعد الذكي قد يخطئ أحياناً. استشر طبيبك قبل أي علاج طبيعي."}
@@ -428,7 +427,7 @@ export default function AIGuidePage() {
 
         {/* How it works */}
         <div className="mt-10">
-          <h2 className="text-xl font-bold text-center mb-6 font-display text-[#12394d] dark:text-white">
+          <h2 className="text-xl font-bold text-center mb-6 text-ink">
             {locale === "en"
               ? "How does the AI guide work?"
               : "كيف يعمل المساعد الذكي؟"}
@@ -472,15 +471,15 @@ export default function AIGuidePage() {
             ).map((step) => (
               <div
                 key={step.icon}
-                className="bg-white dark:bg-[#162033] rounded-xl p-5 border border-[#d0dde4] dark:border-[#1e3a5f] text-center"
+                className="bg-card rounded-xl p-5 border border-line text-center"
               >
-                <div className="w-10 h-10 rounded-full bg-[#1d5770] text-white font-bold text-lg flex items-center justify-center mx-auto mb-3">
+                <div className="w-10 h-10 rounded-full bg-navy text-white font-bold text-lg flex items-center justify-center mx-auto mb-3">
                   {step.icon}
                 </div>
-                <h3 className="font-bold font-display text-[#12394d] dark:text-white mb-1">
+                <h3 className="font-bold text-ink mb-1">
                   {step.title}
                 </h3>
-                <p className="text-xs text-[#7b7c7d] dark:text-white/50 leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   {step.desc}
                 </p>
               </div>
@@ -491,7 +490,7 @@ export default function AIGuidePage() {
         <div className="text-center mt-8">
           <Link
             href="/destinations"
-            className="inline-flex items-center gap-1.5 text-[#1d5770] hover:text-[#174860] text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 text-link hover:underline text-sm font-semibold transition-colors"
           >
             {locale === "en"
               ? "Browse all destinations manually"

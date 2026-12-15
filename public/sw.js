@@ -7,10 +7,10 @@
 //   - API routes (/api/*) and auth-related URLs: never cache (avoids
 //     stale auth state and accidentally caching personal data)
 
-// Bumped to v3 — added top-destination precache so the most-visited
+// v3 added top-destination precache so the most-visited
 // pages open instantly and work offline.
-const CACHE_VERSION = "waaha-v3";
-const RUNTIME_CACHE = "waaha-runtime-v3";
+const CACHE_VERSION = "waaha-v4";
+const RUNTIME_CACHE = "waaha-runtime-v4";
 
 const PRECACHE_URLS = [
   "/",

@@ -42,7 +42,7 @@ const ICONS: Record<ToastType, string> = {
 const COLORS: Record<ToastType, { bg: string; text: string; border: string }> =
   {
     success: {
-      bg: "bg-[#91b149]",
+      bg: "bg-olive",
       text: "text-white",
       border: "border-[#91b149]",
     },

@@ -13,17 +13,17 @@ import { NextResponse } from "next/server";
  */
 
 const UPSTREAM: Record<string, (z: string, x: string, y: string) => string> = {
-  // CARTO Voyager — fast CDN, nice modern look
+  // Esri World Street Map (CARTO now requires an API key)
   streets: (z, x, y) =>
-    `https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,
+    `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
   // Esri World Imagery — high-res satellite
   satellite: (z, x, y) =>
     `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
   // OpenTopoMap — hill-shaded terrain
   terrain: (z, x, y) => `https://a.tile.opentopomap.org/${z}/${x}/${y}.png`,
-  // CARTO Dark Matter — for dark mode / evening feel
+  // Esri dark gray canvas, for dark mode / evening feel
   dark: (z, x, y) =>
-    `https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`,
+    `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
 };
 
 // Sanitize path params so we only forward digits.

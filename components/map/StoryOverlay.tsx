@@ -221,7 +221,7 @@ export default function StoryOverlay({
                   </div>
                 </div>
                 <p className="text-white/70 text-sm leading-relaxed mb-3">
-                  {destination.pitch || destination.description}
+                  {destination.description}
                 </p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {destination.treatments.map((t) => (

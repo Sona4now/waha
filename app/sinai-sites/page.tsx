@@ -34,7 +34,7 @@ const SITES_AR: Site[] = [
     icon: "♨️",
     color: "#0e7490",
     heroImage:
-      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996944/wadi_3sl_bo7era_kkwvdj.png",
     location: "جنوب مدينة رأس سدر، جنوب سيناء",
     coords: "10 كم جنوب رأس سدر",
     sections: [
@@ -94,7 +94,7 @@ const SITES_AR: Site[] = [
     icon: "⛰️",
     color: "#92400e",
     heroImage:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996944/srabet_el_khadem_gor7rh.png",
     location: "قلب جبال جنوب سيناء، شمال الطور",
     coords: "40 كم شرق أبو زنيمة",
     sections: [
@@ -149,7 +149,7 @@ const SITES_AR: Site[] = [
     icon: "♨️",
     color: "#065f46",
     heroImage:
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996944/7mam_mousa_fmmbr5.png",
     location: "مدينة الطور، على ساحل خليج السويس",
     coords: "بين الجبل والواحة والخليج",
     sections: [
@@ -203,7 +203,7 @@ const SITES_AR: Site[] = [
     icon: "🌊",
     color: "#1d5770",
     heroImage:
-      "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996952/3yon_mousa_f7se7o.png",
     location: "ساحل خليج السويس، جنوب سيناء",
     coords: "35 كم من نفق الشهيد أحمد حمدي",
     sections: [
@@ -260,7 +260,7 @@ const SITES_EN: Site[] = [
     icon: "♨️",
     color: "#0e7490",
     heroImage:
-      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996944/wadi_3sl_bo7era_kkwvdj.png",
     location: "South of Ras Sudr, South Sinai",
     coords: "10 km south of Ras Sudr",
     sections: [
@@ -320,7 +320,7 @@ const SITES_EN: Site[] = [
     icon: "⛰️",
     color: "#92400e",
     heroImage:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996944/srabet_el_khadem_gor7rh.png",
     location: "Heart of the South Sinai mountains, north of El-Tor",
     coords: "40 km east of Abu Zenima",
     sections: [
@@ -375,7 +375,7 @@ const SITES_EN: Site[] = [
     icon: "♨️",
     color: "#065f46",
     heroImage:
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996944/7mam_mousa_fmmbr5.png",
     location: "El-Tor city, on the Gulf of Suez coast",
     coords: "Between mountain, oasis, and gulf",
     sections: [
@@ -429,7 +429,7 @@ const SITES_EN: Site[] = [
     icon: "🌊",
     color: "#1d5770",
     heroImage:
-      "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1920&q=80",
+      "https://res.cloudinary.com/dbkawwpoj/image/upload/q_auto/f_auto/v1777996952/3yon_mousa_f7se7o.png",
     location: "Gulf of Suez coast, South Sinai",
     coords: "35 km from the Ahmed Hamdi Tunnel",
     sections: [
@@ -492,26 +492,21 @@ function SiteCard({
   return (
     <button
       onClick={onClick}
-      className={`w-full text-right p-4 rounded-2xl border-2 transition-all duration-300 group ${
+      className={`w-full text-start p-4 rounded-2xl border-2 transition-all duration-300 group ${
         isActive
-          ? "border-current shadow-lg scale-[1.02]"
-          : "border-transparent bg-white dark:bg-[#162033] shadow-sm hover:shadow-md hover:scale-[1.01]"
+          ? "border-olive bg-card"
+          : "border-line bg-surface hover:bg-raised"
       }`}
-      style={{
-        borderColor: isActive ? site.color : undefined,
-        background: isActive ? `${site.color}08` : undefined,
-      }}
     >
       <div className="flex items-center gap-3">
-        <span className="text-3xl">{site.icon}</span>
         <div className="flex-1 min-w-0">
           <h3
-            className="font-bold font-display text-lg"
-            style={{ color: isActive ? site.color : "#12394d" }}
+            className="font-bold text-lg"
+            
           >
             {site.name}
           </h3>
-          <p className="text-xs text-[#7b7c7d] dark:text-white/50 truncate">{site.subtitle}</p>
+          <p className="text-xs text-muted truncate">{site.subtitle}</p>
         </div>
         <svg
           className={`w-5 h-5 transition-transform duration-300 ${isActive ? "rotate-90" : ""}`}
@@ -528,12 +523,11 @@ function SiteCard({
   );
 }
 
-function QuickFact({ label, value, icon }: { label: string; value: string; icon: string }) {
+function QuickFact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-white dark:bg-[#162033] rounded-xl p-4 text-center shadow-sm border border-[#d0dde4] dark:border-[#1e3a5f] hover:shadow-md transition-shadow">
-      <span className="text-2xl block mb-1">{icon}</span>
-      <div className="text-lg font-bold text-[#12394d] dark:text-white">{value}</div>
-      <div className="text-[11px] text-[#7b7c7d] dark:text-white/50">{label}</div>
+    <div className="bg-card rounded-xl p-4 text-center border border-line hover:shadow-md transition-shadow">
+      <div className="text-lg font-bold text-ink">{value}</div>
+      <div className="text-xs text-muted">{label}</div>
     </div>
   );
 }
@@ -552,13 +546,11 @@ function SectionBlock({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.5 }}
-      className="bg-white dark:bg-[#162033] rounded-2xl p-6 shadow-sm border border-[#d0dde4] dark:border-[#1e3a5f]"
+      className="bg-card rounded-2xl p-6 border border-line"
     >
       <h3
-        className="font-bold font-display text-lg mb-4 flex items-center gap-2"
-        style={{ color }}
+        className="font-bold text-lg mb-4 flex items-center gap-2"
       >
-        <span className="text-xl">{section.icon}</span>
         {section.title}
       </h3>
       <div className="space-y-3">
@@ -568,7 +560,7 @@ function SectionBlock({
               className="mt-2 w-2 h-2 rounded-full flex-shrink-0"
               style={{ background: `${color}40` }}
             />
-            <p className="text-[0.9rem] text-[#12394d]/80 dark:text-white/70 leading-relaxed">{text}</p>
+            <p className="text-[0.9rem] text-muted leading-relaxed">{text}</p>
           </div>
         ))}
       </div>
@@ -627,7 +619,6 @@ export default function SinaiSitesPage() {
                 transition={{ duration: 0.4 }}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-3xl">{activeSite.icon}</span>
                   <h1 className="text-3xl md:text-5xl font-bold text-white font-display">
                     {activeSite.name}
                   </h1>
@@ -646,7 +637,7 @@ export default function SinaiSitesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-8">
           {/* Sidebar — Site Selector */}
           <div>
-            <h2 className="text-sm font-bold text-[#7b7c7d] dark:text-white/60 mb-3 px-1">
+            <h2 className="text-sm font-bold text-muted mb-3 px-1">
               {locale === "en"
                 ? "Therapeutic sites in Sinai"
                 : "المواقع الاستشفائية في سيناء"}
@@ -701,8 +692,8 @@ export default function SinaiSitesPage() {
                     transition={{ delay: 0.5 }}
                     className="mt-6 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 rounded-2xl p-6"
                   >
-                    <h3 className="font-bold text-red-700 dark:text-red-400 font-display flex items-center gap-2 mb-3">
-                      <span>⚠️</span>{" "}
+                    <h3 className="font-bold text-red-700 dark:text-red-400 flex items-center gap-2 mb-3">
+                      <span></span>{" "}
                       {locale === "en"
                         ? "Important warnings"
                         : "تحذيرات مهمة"}
@@ -728,7 +719,7 @@ export default function SinaiSitesPage() {
                   </Link>
                   <Link
                     href="/map"
-                    className="px-6 py-3 border border-[#d0dde4] dark:border-[#1e3a5f] hover:border-[#1d5770] text-[#12394d] dark:text-white font-bold text-sm rounded-full transition-all duration-300 no-underline"
+                    className="px-6 py-3 border border-line hover:border-[#1d5770] text-ink font-bold text-sm rounded-full transition-all duration-300 no-underline"
                   >
                     {locale === "en" ? "View on map" : "عرض على الخريطة"}
                   </Link>

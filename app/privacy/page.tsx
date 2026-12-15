@@ -31,16 +31,16 @@ export default async function PrivacyPage() {
       />
 
       <section
-        className="py-16 px-4 bg-[#f5f8fa] dark:bg-[#0a151f]"
+        className="py-16 px-4 bg-surface"
         dir={isEn ? "ltr" : "rtl"}
       >
-        <article className="max-w-3xl mx-auto prose-like space-y-8 text-[#12394d] dark:text-white/80">
-          <p className="text-sm text-[#7b7c7d] dark:text-white/40">
+        <article className="max-w-3xl mx-auto prose-like space-y-8 text-ink">
+          <p className="text-sm text-muted">
             {isEn ? "Last updated: April 2026" : "آخر تحديث: أبريل 2026"}
           </p>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "1. Who we are" : "1. من نحن"}
             </h2>
             <p className="leading-relaxed">
@@ -51,7 +51,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "2. Data we collect" : "2. البيانات اللي بنجمعها"}
             </h2>
             <ul
@@ -99,7 +99,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "3. What we don't do" : "3. اللي ما بنعمله"}
             </h2>
             <ul
@@ -124,7 +124,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "4. Security" : "4. الأمان"}
             </h2>
             <p className="leading-relaxed">
@@ -135,7 +135,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "5. Your rights" : "5. حقوقك"}
             </h2>
             <p className="leading-relaxed">
@@ -144,7 +144,7 @@ export default async function PrivacyPage() {
                 : "تقدر تمسح بياناتك المحلية في أي وقت من إعدادات المتصفح (مسح الـ localStorage). لأي استفسار تقدر تتواصل معانا على "}
               <a
                 href="mailto:info@wahaeg.com"
-                className="text-[#1d5770] dark:text-[#91b149] underline"
+                className="text-link underline"
               >
                 info@wahaeg.com
               </a>
@@ -153,7 +153,7 @@ export default async function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold font-display mb-3">
+            <h2 className="text-xl font-bold mb-3">
               {isEn ? "6. Updates" : "6. تحديثات"}
             </h2>
             <p className="leading-relaxed">

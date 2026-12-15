@@ -24,26 +24,26 @@ export default function Footer() {
   }));
 
   return (
-    <footer className="bg-[#0d2a39] text-white pt-16 pb-8">
+    <footer className="bg-navy text-white pt-16 pb-8">
       <div className="max-w-[1280px] mx-auto px-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Brand */}
           <div>
-            <div className="text-[1.7rem] font-black leading-none font-display mb-3.5">
+            <div className="text-[1.7rem] font-semibold leading-none font-display mb-3.5">
               {locale === "en" ? (
                 <span className="text-white">WAHA</span>
               ) : (
                 <>
                   <span className="text-white">وا</span>
-                  <span className="text-[#1d5770]">حة</span>
+                  <span className="text-olive">حة</span>
                 </>
               )}
             </div>
-            <p className="text-[0.88rem] text-white/60 leading-relaxed max-w-[290px] mb-5">
+            <p className="text-[0.88rem] text-white/75 leading-relaxed max-w-[290px] mb-5">
               {t("footer.tagline")}
             </p>
             <div className="flex items-center gap-3">
-              <span className="text-[0.7rem] uppercase tracking-widest text-white/50 font-bold">
+              <span className="text-[0.7rem] uppercase tracking-widest text-white/65 font-bold">
                 {t("footer.followUs")}
               </span>
               <SocialBar size="md" variant="white" />
@@ -65,7 +65,7 @@ export default function Footer() {
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="text-[0.88rem] text-white/60 hover:text-[#1d5770] transition-colors no-underline"
+                  className="text-[0.88rem] text-white/75 hover:text-white transition-colors no-underline"
                 >
                   {t(l.key)}
                 </Link>
@@ -81,19 +81,19 @@ export default function Footer() {
             <div className="flex flex-col gap-2">
               <Link
                 href="/about"
-                className="text-[0.88rem] text-white/60 hover:text-[#1d5770] transition-colors no-underline"
+                className="text-[0.88rem] text-white/75 hover:text-white transition-colors no-underline"
               >
                 {t("nav.about")}
               </Link>
               <Link
                 href="/blog"
-                className="text-[0.88rem] text-white/60 hover:text-[#1d5770] transition-colors no-underline"
+                className="text-[0.88rem] text-white/75 hover:text-white transition-colors no-underline"
               >
                 {t("nav.blog")}
               </Link>
               <Link
                 href="/team"
-                className="text-[0.88rem] text-white/60 hover:text-[#1d5770] transition-colors no-underline"
+                className="text-[0.88rem] text-white/75 hover:text-white transition-colors no-underline"
               >
                 {t("nav.team")}
               </Link>
@@ -110,7 +110,7 @@ export default function Footer() {
                 <Link
                   key={d.id}
                   href={`/destination/${d.id}`}
-                  className="text-[0.88rem] text-white/60 hover:text-[#1d5770] transition-colors no-underline"
+                  className="text-[0.88rem] text-white/75 hover:text-white transition-colors no-underline"
                 >
                   {d.label}
                 </Link>
@@ -124,25 +124,25 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center">
-          <p className="text-white/30 text-[0.82rem]">
+          <p className="text-white/65 text-[0.82rem]">
             {t("footer.rights")}
           </p>
-          <div className="flex items-center gap-4 text-[0.75rem] text-white/30">
+          <div className="flex items-center gap-4 text-[0.75rem] text-white/65">
             <Link
               href="/privacy"
-              className="hover:text-white/60 no-underline transition-colors"
+              className="hover:text-white no-underline transition-colors"
             >
               {t("footer.privacy")}
             </Link>
             <span className="text-white/10">·</span>
             <Link
               href="/terms"
-              className="hover:text-white/60 no-underline transition-colors"
+              className="hover:text-white no-underline transition-colors"
             >
               {t("footer.terms")}
             </Link>
           </div>
-          <p className="text-white/20 text-[0.75rem]">
+          <p className="text-white/65 text-[0.75rem]">
             {t("footer.tagShort")}
           </p>
         </div>

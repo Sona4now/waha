@@ -153,7 +153,7 @@ export default function BlogPage() {
         ]}
       />
 
-      <section className="bg-[#f5f8fa] dark:bg-[#0a151f] py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <div className="container mx-auto px-4 max-w-6xl">
           {/* ── Featured Article ── */}
           <AnimatePresence mode="wait">
@@ -168,14 +168,14 @@ export default function BlogPage() {
                 dir={locale === "en" ? "ltr" : "rtl"}
               >
                 <div className="flex items-center gap-2 mb-4">
-                  <span className="inline-block w-1 h-5 bg-[#91b149] rounded-full" />
-                  <h2 className="text-xs font-bold text-[#1d5770] dark:text-[#91b149] uppercase tracking-wider">
+                  <span className="inline-block w-1 h-5 bg-olive rounded-full" />
+                  <h2 className="text-xs font-bold text-link uppercase ">
                     {t("blogPage.featuredLabel")}
                   </h2>
                 </div>
                 <Link
                   href={`/blog/${featured.id}`}
-                  className="group block rounded-3xl overflow-hidden bg-white dark:bg-[#162033] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 dark:border-[#1e3a5f] no-underline"
+                  className="group block rounded-3xl overflow-hidden bg-card shadow-sm transition-all duration-500 border border-line no-underline"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2">
                     {/* Image */}
@@ -186,16 +186,16 @@ export default function BlogPage() {
                         fill
                         priority
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-black/40 via-transparent to-transparent" />
-                      <span className="absolute top-4 right-4 rounded-full bg-[#91b149] px-3 py-1 text-xs font-bold text-white">
+                      <span className="absolute top-4 right-4 rounded-full bg-olive px-3 py-1 text-xs font-bold text-navy">
                         {featured.category}
                       </span>
                     </div>
                     {/* Body */}
                     <div className="p-6 md:p-10 flex flex-col justify-center">
-                      <div className="flex items-center gap-3 mb-3 text-xs text-[#7b7c7d] dark:text-white/50">
+                      <div className="flex items-center gap-3 mb-3 text-xs text-muted">
                         <span>{fmtDate(featured.date, locale)}</span>
                         <span className="text-[#d0dde4]">·</span>
                         <span className="flex items-center gap-1">
@@ -206,13 +206,13 @@ export default function BlogPage() {
                           {locale === "en" ? "min read" : "دقائق قراءة"}
                         </span>
                       </div>
-                      <h3 className="font-display text-2xl md:text-3xl font-black text-[#12394d] dark:text-white mb-3 leading-tight group-hover:text-[#1d5770] dark:group-hover:text-[#91b149] transition-colors">
+                      <h3 className="font-display text-2xl md:text-3xl font-bold text-ink mb-3 leading-tight group-hover:underline transition-colors">
                         {featured.title}
                       </h3>
-                      <p className="text-[#7b7c7d] dark:text-white/70 text-sm md:text-base leading-relaxed mb-5 line-clamp-3">
+                      <p className="text-muted text-sm md:text-base leading-relaxed mb-5 line-clamp-3">
                         {featured.excerpt}
                       </p>
-                      <span className="inline-flex items-center gap-2 text-sm font-display font-bold text-[#1d5770] dark:text-[#91b149] group-hover:gap-3 transition-all">
+                      <span className="inline-flex items-center gap-2 text-sm font-bold text-link group-hover:gap-3 transition-all">
                         <span>{t("blogPage.readArticle")}</span>
                         <span>{locale === "en" ? "→" : "←"}</span>
                       </span>
@@ -231,7 +231,7 @@ export default function BlogPage() {
             {/* Search */}
             <div className="relative flex-1">
               <svg
-                className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7b7c7d] dark:text-white/40 pointer-events-none"
+                className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -249,12 +249,12 @@ export default function BlogPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("search.placeholder")}
                 // text-base (16px) prevents iOS zoom on focus
-                className="w-full pr-11 pl-4 py-3 bg-white dark:bg-[#162033] border border-gray-200 dark:border-[#1e3a5f] rounded-full text-base text-[#12394d] dark:text-white placeholder:text-[#7b7c7d] dark:placeholder:text-white/40 focus:outline-none focus:border-[#1d5770] dark:focus:border-[#91b149] focus:ring-2 focus:ring-[#1d5770]/10 transition-all"
+                className="w-full pr-11 pl-4 py-3 bg-card border border-line rounded-full text-base text-ink placeholder:text-muted dark:placeholder:text-white/40 focus:outline-none focus:border-[#1d5770] dark:focus:border-[#91b149] focus:ring-2 focus:ring-[#1d5770]/10 transition-all"
               />
               {search && (
                 <button
                   onClick={() => setSearch("")}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-[#7b7c7d] dark:text-white/50 hover:text-[#12394d] dark:hover:text-white flex items-center justify-center transition-colors text-sm"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-muted hover:text-ink dark:hover:text-white flex items-center justify-center transition-colors text-sm"
                   aria-label={locale === "en" ? "Clear search" : "مسح البحث"}
                 >
                   ✕
@@ -267,7 +267,7 @@ export default function BlogPage() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="w-full md:w-auto appearance-none pr-10 pl-5 py-3 bg-white dark:bg-[#162033] border border-gray-200 dark:border-[#1e3a5f] rounded-full text-sm font-display font-semibold text-[#12394d] dark:text-white focus:outline-none focus:border-[#1d5770] dark:focus:border-[#91b149] focus:ring-2 focus:ring-[#1d5770]/10 cursor-pointer transition-all"
+                className="w-full md:w-auto appearance-none pr-10 pl-5 py-3 bg-card border border-line rounded-full text-sm font-semibold text-ink focus:outline-none focus:border-[#1d5770] dark:focus:border-[#91b149] focus:ring-2 focus:ring-[#1d5770]/10 cursor-pointer transition-all"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -276,7 +276,7 @@ export default function BlogPage() {
                 ))}
               </select>
               <svg
-                className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7b7c7d] dark:text-white/40 pointer-events-none"
+                className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -302,10 +302,10 @@ export default function BlogPage() {
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`flex-shrink-0 rounded-full px-5 py-2 text-sm font-display font-semibold transition-all duration-300 ${
+                  className={`flex-shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 ${
                     isActive
-                      ? "bg-[#1d5770] text-white shadow-md shadow-[#1d5770]/20"
-                      : "bg-white dark:bg-[#162033] text-[#7b7c7d] dark:text-white/60 hover:bg-[#1d5770]/10 hover:text-[#1d5770] dark:hover:text-[#91b149] border border-gray-200 dark:border-[#1e3a5f]"
+                      ? "bg-navy text-white dark:bg-olive dark:text-navy"
+                      : "bg-card text-muted hover:bg-[#1d5770]/10 hover:text-link border border-line"
                   }`}
                 >
                   {t(cat.labelKey)}
@@ -316,7 +316,7 @@ export default function BlogPage() {
 
           {/* ── Stats line ── */}
           <div
-            className="mb-8 flex items-center justify-between text-xs md:text-sm text-[#7b7c7d] dark:text-white/50"
+            className="mb-8 flex items-center justify-between text-xs md:text-sm text-muted"
             dir={locale === "en" ? "ltr" : "rtl"}
           >
             <span>
@@ -329,7 +329,7 @@ export default function BlogPage() {
             {(activeCategory !== "all" || search.trim() || sort !== "newest") && (
               <button
                 onClick={clearFilters}
-                className="text-[#1d5770] dark:text-[#91b149] hover:underline font-bold"
+                className="text-link hover:underline font-bold"
               >
                 {t("blogPage.clearFilters")}
               </button>
@@ -357,7 +357,7 @@ export default function BlogPage() {
                 >
                   <Link
                     href={`/blog/${post.id}`}
-                    className="group flex flex-col h-full bg-white dark:bg-[#162033] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1 border border-gray-100 dark:border-[#1e3a5f] no-underline"
+                    className="group flex flex-col h-full bg-card rounded-2xl overflow-hidden shadow-sm transition-all duration-500 border border-line no-underline"
                   >
                     {/* Card Image */}
                     <div className="relative h-48 md:h-52 overflow-hidden flex-shrink-0">
@@ -366,13 +366,13 @@ export default function BlogPage() {
                         alt={`${post.title} — مقال في السياحة الاستشفائية في مصر`}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
-                      <span className="absolute top-3 right-3 rounded-full bg-[#91b149] px-3 py-1 text-[11px] font-bold text-white">
+                      <span className="absolute top-3 right-3 rounded-full bg-olive px-3 py-1 text-xs font-bold text-navy">
                         {post.category}
                       </span>
-                      <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/40 backdrop-blur-sm px-2.5 py-1 text-[11px] font-medium text-white">
+                      <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/40 backdrop-blur-sm px-2.5 py-1 text-xs font-medium text-white">
                         <svg
                           className="h-3 w-3"
                           fill="none"
@@ -392,10 +392,10 @@ export default function BlogPage() {
 
                     {/* Card Content */}
                     <div className="flex-1 flex flex-col p-5 md:p-6">
-                      <h3 className="font-display text-lg font-bold text-[#12394d] dark:text-white mb-2 line-clamp-2 group-hover:text-[#1d5770] dark:group-hover:text-[#91b149] transition-colors">
+                      <h3 className="text-lg font-bold text-ink mb-2 line-clamp-2 group-hover:underline transition-colors">
                         {post.title}
                       </h3>
-                      <p className="text-[#7b7c7d] dark:text-white/60 text-sm leading-relaxed mb-4 line-clamp-3 flex-1">
+                      <p className="text-muted text-sm leading-relaxed mb-4 line-clamp-3 flex-1">
                         {post.excerpt}
                       </p>
 
@@ -404,21 +404,21 @@ export default function BlogPage() {
                           measurable retention nudge. */}
                       {progress[post.id] !== undefined && (
                         <div className="mb-3">
-                          <div className="flex items-center justify-between text-[10px] mb-1">
+                          <div className="flex items-center justify-between text-xs mb-1">
                             <span className="text-[#91b149] font-bold">
                               {progress[post.id] >= 90
                                 ? `✓ ${t("blogPage.readingProgress.read")}`
                                 : `${progress[post.id]}% ${t("blogPage.readingProgress.read")}`}
                             </span>
                             {progress[post.id] < 90 && (
-                              <span className="text-[#7b7c7d] dark:text-white/40">
+                              <span className="text-muted">
                                 {t("blogPage.readingProgress.continueLabel")}
                               </span>
                             )}
                           </div>
-                          <div className="h-1 bg-gray-100 dark:bg-[#1e3a5f] rounded-full overflow-hidden">
+                          <div className="h-1 bg-raised rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#91b149]"
+                              className="h-full bg-olive"
                               style={{ width: `${progress[post.id]}%` }}
                             />
                           </div>
@@ -426,11 +426,11 @@ export default function BlogPage() {
                       )}
 
                       {/* Meta */}
-                      <div className="flex items-center justify-between border-t border-gray-100 dark:border-[#1e3a5f] pt-4 mt-auto">
-                        <span className="text-xs text-[#7b7c7d] dark:text-white/50">
+                      <div className="flex items-center justify-between border-t border-line pt-4 mt-auto">
+                        <span className="text-xs text-muted">
                           {fmtDate(post.date, locale)}
                         </span>
-                        <span className="text-xs font-display font-bold text-[#1d5770] dark:text-[#91b149] group-hover:gap-2 inline-flex items-center gap-1 transition-all">
+                        <span className="text-xs font-bold text-link group-hover:gap-2 inline-flex items-center gap-1 transition-all">
                           {progress[post.id] !== undefined &&
                           progress[post.id] < 90
                             ? t("blogPage.readingProgress.continueBtn")
@@ -455,7 +455,7 @@ export default function BlogPage() {
             >
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#1d5770]/10 dark:bg-[#91b149]/10 mb-5">
                 <svg
-                  className="h-10 w-10 text-[#1d5770] dark:text-[#91b149]"
+                  className="h-10 w-10 text-link"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -468,12 +468,12 @@ export default function BlogPage() {
                   />
                 </svg>
               </div>
-              <h3 className="font-display text-xl font-bold text-[#12394d] dark:text-white mb-2">
+              <h3 className="text-xl font-bold text-ink mb-2">
                 {search.trim()
                   ? t("blogPage.noResultsTitle")
                   : t("blogPage.noResultsCategory")}
               </h3>
-              <p className="text-[#7b7c7d] dark:text-white/50 text-sm mb-5">
+              <p className="text-muted text-sm mb-5">
                 {search.trim()
                   ? t("blogPage.noSearchResults").replace(
                       "{query}",
@@ -485,7 +485,7 @@ export default function BlogPage() {
               </p>
               <button
                 onClick={clearFilters}
-                className="inline-flex items-center gap-2 rounded-full bg-[#1d5770] hover:bg-[#174860] text-white px-6 py-2.5 text-sm font-display font-bold transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#1d5770] hover:bg-[#174860] text-white px-6 py-2.5 text-sm font-bold transition-colors"
               >
                 {t("blogPage.clearFilters")}
               </button>
