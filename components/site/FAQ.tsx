@@ -16,10 +16,7 @@ interface Props {
 
 export default function FAQ({ items: rawItems, destId }: Props) {
   const { locale } = useTranslations();
-  const items =
-    locale === "en" && destId
-      ? [...(BY_DEST_EN[destId] ?? []), ...COMMON_EN]
-      : rawItems;
+  const items = locale === "en" && destId ? getLocalFAQ(destId, "en") : rawItems;
 
   return (
     <div className="border-t border-line text-ink">
@@ -36,6 +33,10 @@ export default function FAQ({ items: rawItems, destId }: Props) {
       ))}
     </div>
   );
+}
+
+export function getLocalFAQ(destId: string, locale: "ar" | "en"): FAQItem[] {
+  return locale === "en" ? [...(BY_DEST_EN[destId] ?? []), ...COMMON_EN] : getFAQForDestination(destId);
 }
 
 // Per-destination FAQ library

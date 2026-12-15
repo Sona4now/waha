@@ -33,7 +33,7 @@ export default function SiteLayout({
 
   return (
     <div
-      className="min-h-screen bg-surface text-ink font-[Cairo,sans-serif] overflow-x-hidden transition-colors duration-300 pb-16 md:pb-0"
+      className="min-h-screen bg-surface text-ink font-[Cairo,sans-serif] overflow-x-clip transition-colors duration-300 pb-16 md:pb-0"
       dir={dir}
     >
       {/* Skip to main content — accessibility */}

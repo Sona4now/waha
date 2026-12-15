@@ -34,6 +34,8 @@
   --color-navy: #0d2a39;
   --color-olive: #91b149;
   --color-olive-light: #a3c45a;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 /* ---- Base styles (inside layer so Tailwind utilities can override) ---- */
@@ -62,6 +64,12 @@
   button,
   a {
     cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   body {
@@ -121,6 +129,94 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+}
+
+/* ---- Motion helpers: transitions, so a fast second tap retargets mid-way ---- */
+@layer utilities {
+  .press {
+    transition: transform 140ms var(--ease-out-strong), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+  .swap-in {
+    transition: opacity 260ms var(--ease-out-strong), transform 260ms var(--ease-out-strong);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .hero-rise {
+    animation: hero-rise 700ms var(--ease-out-strong) both;
+    animation-delay: var(--delay, 0ms);
+  }
+}
+@layer utilities {
+  .hero-wipe {
+    animation: hero-wipe 1000ms var(--ease-out-strong) 120ms both;
+  }
+  .hero-settle {
+    animation: hero-settle 1800ms var(--ease-out-strong) both;
+  }
+  .pulse-ring {
+    animation: pulse-ring 2.4s var(--ease-out-strong) infinite;
+  }
+}
+@keyframes hero-wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(24%);
+  }
+  to {
+    clip-path: inset(-10% -10% -20% -10%);
+  }
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.14);
+  }
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press:active {
+    transform: none;
+  }
+  .swap-in {
+    transition: opacity 200ms ease;
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  .hero-rise,
+  .hero-wipe {
+    animation-name: hero-fade;
+    animation-delay: 0ms;
+  }
+  .hero-settle,
+  .pulse-ring {
+    animation: none;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
   }
 }
 

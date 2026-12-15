@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useTranslations } from "./LocaleProvider";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
 // Arabic captions come from data; these are their English labels.
 const CAPTION_EN: Record<string, string> = {
@@ -58,9 +59,32 @@ interface Props {
 export default function Gallery({ images }: Props) {
   const { locale } = useTranslations();
   const isEn = locale === "en";
-  const [expanded, setExpanded] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const visible = expanded || images.length <= 5 ? images : images.slice(0, 5);
+  const half = images.length > 5 ? Math.ceil(images.length / 2) : images.length;
+  const all = images.map((img, i) => ({ img, i }));
+  const rows = [all.slice(0, half), all.slice(half)].filter((r) => r.length);
+
+  // The two strips slide against each other, each travelling exactly its hidden length.
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => {
+        gsap.utils.toArray<HTMLElement>("[data-film]").forEach((film, r) => {
+          const hidden = () => Math.max(0, film.offsetWidth - window.innerWidth) * (isEn ? -1 : 1);
+          gsap.fromTo(
+            film,
+            { x: () => (r % 2 ? hidden() : 0) },
+            {
+              x: () => (r % 2 ? 0 : hidden()),
+              ease: "none",
+              scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom 15%", scrub: 0.5, invalidateOnRefresh: true },
+            },
+          );
+        });
+      });
+    },
+    { scope: root, dependencies: [images.length, isEn], revertOnUpdate: true },
+  );
 
   const closeLightbox = useCallback(() => {
     setLightboxIdx(null);
@@ -83,7 +107,8 @@ export default function Gallery({ images }: Props) {
     if (lightboxIdx === null) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") next(); // RTL: left = next
+      // Same sides as the on-screen arrows: left is next.
+      if (e.key === "ArrowLeft") next();
       if (e.key === "ArrowRight") prev();
     }
     window.addEventListener("keydown", onKey);
@@ -92,36 +117,33 @@ export default function Gallery({ images }: Props) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        {visible.map((img, i) => (
-          <button
-            key={img.url}
-            type="button"
-            onClick={() => setLightboxIdx(i)}
-            aria-label={img.caption ? localizeLabel(img.caption, isEn, CAPTION_EN) : isEn ? "Open photo" : "افتح الصورة"}
-            className={`group relative overflow-hidden rounded-2xl bg-raised ${
-              i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"
-            }`}
-          >
-            <Image
-              src={img.url}
-              alt=""
-              fill
-              sizes={i === 0 ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 50vw, 25vw"}
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            />
-          </button>
+      <div ref={root} className="space-y-3 md:space-y-4">
+        {rows.map((row, r) => (
+          <div key={r} data-row className="no-scrollbar overflow-clip motion-reduce:overflow-x-auto">
+            <div data-film className="flex w-max gap-3 px-3 md:gap-4 md:px-4">
+              {row.map(({ img, i }, k) => (
+                <button
+                  key={img.url}
+                  type="button"
+                  onClick={() => setLightboxIdx(i)}
+                  aria-label={img.caption ? localizeLabel(img.caption, isEn, CAPTION_EN) : isEn ? "Open photo" : "افتح الصورة"}
+                  className={`group relative h-52 shrink-0 overflow-hidden rounded-2xl bg-raised md:h-80 ${
+                    (k + r) % 3 === 0 ? "w-80 md:w-[34rem]" : (k + r) % 3 === 1 ? "w-44 md:w-64" : "w-64 md:w-[26rem]"
+                  }`}
+                >
+                  <Image
+                    src={img.url}
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 320px, 544px"
+                    className="object-cover transition-transform duration-700 ease-out-strong group-hover:scale-[1.04]"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
-      {images.length > visible.length && (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className="mt-6 rounded-full border border-line px-6 py-3 font-semibold text-ink transition-colors hover:bg-raised"
-        >
-          {isEn ? `Show all ${images.length} photos` : `شوف كل الصور (${images.length})`}
-        </button>
-      )}
 
       {/* Lightbox */}
       <AnimatePresence>

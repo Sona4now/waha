@@ -11,7 +11,7 @@ export default function ReadingProgress() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (HIDDEN_PATHS.includes(pathname)) return;
+    if (HIDDEN_PATHS.includes(pathname) || pathname.startsWith("/destination/")) return;
 
     function updateProgress() {
       const scrollTop =
@@ -33,7 +33,7 @@ export default function ReadingProgress() {
     };
   }, [pathname]);
 
-  if (HIDDEN_PATHS.includes(pathname)) return null;
+  if (HIDDEN_PATHS.includes(pathname) || pathname.startsWith("/destination/")) return null;
 
   return (
     <div

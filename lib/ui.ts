@@ -5,10 +5,10 @@ export const sectionTitle =
   "font-display text-3xl md:text-5xl leading-[1.25] text-ink text-balance";
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-olive px-8 py-4 text-base font-bold text-navy no-underline transition-colors hover:bg-olive-light active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-olive px-8 py-4 text-base font-bold text-navy no-underline press hover:bg-olive-light";
 
 export const btnQuiet =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-line px-6 py-3 text-base font-semibold text-ink no-underline transition-colors hover:bg-raised";
+  "inline-flex items-center justify-center gap-2 rounded-full border border-line px-6 py-3 text-base font-semibold text-ink no-underline press hover:bg-raised";
 
 export const textLink =
   "py-2 font-semibold text-link underline underline-offset-8 decoration-1 hover:decoration-2";

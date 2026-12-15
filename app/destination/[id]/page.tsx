@@ -3,19 +3,30 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import SiteLayout from "@/components/site/SiteLayout";
 import { showToast } from "@/components/site/Toast";
-import FAQ, { getFAQForDestination } from "@/components/site/FAQ";
+import { getFAQForDestination, getLocalFAQ } from "@/components/site/FAQ";
 import Gallery, { getGalleryForDestination } from "@/components/site/Gallery";
 import DestinationCard from "@/components/site/DestinationCard";
-import VideoCard from "@/components/site/VideoCard";
+import Icon from "@/components/site/Icon";
 import JsonLd from "@/components/site/JsonLd";
+import AskThread from "@/components/destination/AskThread";
+import BenefitPanels from "@/components/destination/BenefitPanels";
+import FitCheck, { PackingRing } from "@/components/destination/FitCheck";
+import HeroScene from "@/components/destination/HeroScene";
+import JourneyPath from "@/components/destination/JourneyPath";
+import ReasonStack from "@/components/destination/ReasonStack";
+import StoryScroll from "@/components/destination/StoryScroll";
+import VideoStage from "@/components/destination/VideoStage";
+import { ScrollTrigger } from "@/lib/gsap";
+import SeasonPicker from "@/components/destination/SeasonPicker";
+import SectionTabs, { type SectionTab } from "@/components/destination/SectionTabs";
+import SiteExplorer, { type ExplorerItem } from "@/components/destination/SiteExplorer";
 import LeadCaptureForm from "@/components/destination/LeadCaptureForm";
 import RelatedArticles from "@/components/destination/RelatedArticles";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { DESTINATIONS, getDestById, type DestinationFull } from "@/data/siteData";
-import { PLACE_PHOTOS } from "@/data/placePhotos";
+import { PLACE_PHOTOS, TEXT_PHOTOS } from "@/data/placePhotos";
 import { videosByDestination } from "@/data/videos";
 import {
   BAHARIYA_SITES,
@@ -30,9 +41,9 @@ import {
   localizeSafagaCenter,
   localizeSafagaDisease,
   localizeSafagaElement,
+  localizeSiwaQuickStat,
   localizeTherapeuticSite,
-  pickText,
-  type LocalText,
+  SIWA_QUICK_STATS,
   type TherapeuticSite,
 } from "@/data/destinationDetails";
 import { localizeDestination } from "@/lib/localize";
@@ -49,6 +60,9 @@ const SITES: Record<string, TherapeuticSite[]> = {
   fayoum: FAYOUM_SITES,
   bahariya: BAHARIYA_SITES,
 };
+
+/** Reasons that rest on claims still waiting for a source (Safaga: WHO recognition, cure rates). */
+const UNSOURCED_REASONS: Record<string, number[]> = { safaga: [0, 1, 2] };
 
 const FAVORITES_KEY = "waaha_favorites";
 
@@ -78,6 +92,23 @@ export default function DestinationDetailPage() {
     } catch {}
   }, [id]);
 
+  // Opening a panel changes the page height, so the scroll scenes below it must measure again.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let height = document.body.offsetHeight;
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(document.body.offsetHeight - height) < 2) return;
+      height = document.body.offsetHeight;
+      clearTimeout(timer);
+      timer = setTimeout(() => ScrollTrigger.refresh(true), 250);
+    });
+    ro.observe(document.body);
+    return () => {
+      clearTimeout(timer);
+      ro.disconnect();
+    };
+  }, []);
+
   if (!rawDest) {
     return (
       <SiteLayout>
@@ -101,15 +132,48 @@ export default function DestinationDetailPage() {
     .sort((a, b) => shared(b, rawDest) - shared(a, rawDest) || (a.distanceKm ?? 0) - (b.distanceKm ?? 0))
     .slice(0, 3);
 
+  const photo = PLACE_PHOTOS[dest.id] ?? dest.image;
+  const photosFor = (kind: "benefits" | "reasons") => {
+    const urls = (TEXT_PHOTOS[dest.id]?.[kind] ?? []).map((i) => gallery[i]?.url).filter(Boolean);
+    return urls.length ? urls : [photo];
+  };
+  const reasons = dest.reasons.filter((_, i) => !UNSOURCED_REASONS[dest.id]?.includes(i));
+  const explorer: ExplorerItem[] =
+    dest.id === "safaga"
+      ? SAFAGA_ELEMENTS.map((e) => localizeSafagaElement(e, locale)).map((e) => ({
+          id: e.id,
+          name: e.name,
+          sections: e.content.map((line) => ({ icon: e.icon, content: [line] })),
+        }))
+      : sites.map((s) => ({
+          id: s.id,
+          name: s.name,
+          subtitle: s.subtitle,
+          facts: s.quickFacts,
+          sections: s.sections,
+          warnings: s.warnings,
+        }));
+
   const facts = [
-    dest.distanceKm != null && {
-      label: isEn ? "From Cairo" : "من القاهرة",
-      value: isEn ? `${dest.distanceKm} km` : `${dest.distanceKm} كم`,
+    dest.duration && { icon: "clock", label: isEn ? "Suggested stay" : "المدة المقترحة", value: dest.duration },
+    { icon: "calendar", label: isEn ? "Best months" : "أحسن شهور", value: formatMonths(dest.bestMonths, locale) },
+    dest.difficulty && { icon: "mountain", label: isEn ? "Effort" : "المجهود", value: dest.difficulty },
+  ].filter(Boolean) as { icon: string; label: string; value: string }[];
+
+  const tabs = [
+    { id: "about", icon: "leaf", label: isEn ? "About" : "نبذة" },
+    profile && { id: "fit", icon: "check", label: isEn ? "Right for you?" : "تناسبك؟" },
+    explorer.length > 0 && {
+      id: "places",
+      icon: "map",
+      label: dest.id === "safaga" ? (isEn ? "Elements" : "العناصر") : isEn ? "Sites" : "هتزور إيه",
     },
-    dest.duration && { label: isEn ? "Suggested stay" : "المدة المقترحة", value: dest.duration },
-    { label: isEn ? "Best months" : "أحسن شهور", value: formatMonths(dest.bestMonths, locale) },
-    dest.difficulty && { label: isEn ? "Effort" : "المجهود", value: dest.difficulty },
-  ].filter(Boolean) as { label: string; value: string }[];
+    { id: "season", icon: "sun", label: isEn ? "When to go" : "تروح إمتى" },
+    { id: "plan", icon: "compass", label: isEn ? "The visit" : "الرحلة" },
+    gallery.length > 0 && { id: "photos", icon: "star", label: isEn ? "Photos" : "الصور" },
+    videos.length > 0 && { id: "videos", icon: "next", label: isEn ? "Videos" : "فيديوهات" },
+    { id: "faq", icon: "message", label: isEn ? "Questions" : "أسئلة" },
+  ].filter(Boolean) as SectionTab[];
 
   return (
     <SiteLayout>
@@ -126,147 +190,135 @@ export default function DestinationDetailPage() {
       />
 
       <div className="bg-surface text-ink">
-        {/* Hero */}
-        <section className="relative flex min-h-[78svh] items-end bg-navy text-white">
-          <Image
-            src={PLACE_PHOTOS[dest.id] ?? dest.image}
-            alt={isEn ? `${dest.name}, Egypt` : `${dest.name}، مصر`}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/25 to-navy/45" />
-          <div className={`relative ${wrap} pb-12 pt-32 md:pb-16`}>
-            <h1 className="font-display text-6xl leading-[1.15] md:text-8xl">{dest.name}</h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/90 md:text-xl">{dest.description}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href="#ask" className={btnPrimary}>
-                {isEn ? `Ask about ${dest.name}` : `اسأل عن ${dest.name}`}
-              </a>
-              <SaveAndShare id={dest.id} name={dest.name} locale={locale} />
+        <HeroScene
+          key={dest.id}
+          name={dest.name}
+          description={dest.description}
+          photo={photo}
+          alt={isEn ? `${dest.name}, Egypt` : `${dest.name}، مصر`}
+          distanceKm={dest.distanceKm}
+          facts={facts}
+          locale={locale}
+        >
+          <a href="#ask" className={btnPrimary}>
+            {isEn ? `Ask about ${dest.name}` : `اسأل عن ${dest.name}`}
+          </a>
+          <SaveAndShare id={dest.id} name={dest.name} locale={locale} />
+        </HeroScene>
+
+        <div className="relative">
+          <SectionTabs tabs={tabs} label={isEn ? "On this page" : "في الصفحة دي"} />
+
+          {/* About */}
+          <section id="about" className="scroll-mt-32">
+            <StoryScroll
+              text={dest.longDescription || dest.description}
+              features={dest.features ?? []}
+              rows={[
+                { label: isEn ? "People come for" : "الناس بتروحها عشان", value: dest.treatments.join(isEn ? ", " : "، ") },
+                ...(dest.audience ? [{ label: isEn ? "Popular with" : "بيحبها", value: dest.audience.split(" · ").join(isEn ? ", " : "، ") }] : []),
+                { label: isEn ? "Setting" : "الطبيعة", value: dest.environment },
+              ]}
+              stats={dest.id === "siwa" ? SIWA_QUICK_STATS.map((x, i) => localizeSiwaQuickStat(x, i, locale)) : []}
+              locale={locale}
+            />
+
+            <div className={`${wrap} py-16 md:py-24`}>
+              <h2 className={`${sectionTitle} mb-10`}>{isEn ? "What the place gives you" : "المكان بيديك إيه"}</h2>
+              <BenefitPanels items={dest.benefits} photos={photosFor("benefits")} />
             </div>
-          </div>
-        </section>
 
-        {/* Facts */}
-        <dl className={`${wrap} grid grid-cols-2 gap-x-6 gap-y-8 border-b border-line py-10 md:grid-cols-4`}>
-          {facts.map((f) => (
-            <div key={f.label}>
-              <dt className="text-sm text-muted">{f.label}</dt>
-              <dd className="mt-1.5 text-lg font-bold leading-snug md:text-xl">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {/* Story */}
-        <section className="py-16 md:py-24">
-          <div className={wrap}>
-            <p className="max-w-4xl text-xl leading-[1.9] md:text-2xl md:leading-[1.9]">
-              {dest.longDescription || dest.description}
-            </p>
-          </div>
-        </section>
-
-        {/* Suitability */}
-        {profile && (
-          <section className="bg-raised py-16 md:py-24">
-            <div className={wrap}>
-              <h2 className={sectionTitle}>{isEn ? `Is ${dest.name} right for you?` : `${dest.name} مناسبة ليك؟`}</h2>
-              <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
-                <PlainList title={isEn ? "A good fit for" : "مناسبة لـ"} items={profile.goodFor} locale={locale} />
-                <PlainList title={isEn ? "Think twice if" : "فكّر تاني لو"} items={profile.notFor} locale={locale} />
-                <PlainList title={isEn ? "Before you go" : "قبل ما تسافر"} items={profile.preparation} locale={locale} />
+            {reasons.length > 1 && (
+              <div className="bg-raised">
+                <ReasonStack
+                  title={isEn ? `Why ${dest.name}?` : `ليه ${dest.name} بالذات؟`}
+                  reasons={reasons}
+                  photos={photosFor("reasons")}
+                />
               </div>
-              <p className="mt-12 max-w-3xl border-s-4 border-olive ps-5 leading-loose">
-                {pickText(profile.caution, locale)}
-              </p>
-            </div>
+            )}
           </section>
-        )}
 
-        {/* What people come for */}
-        <section className="py-16 md:py-24">
-          <div className={wrap}>
-            <h2 className={sectionTitle}>{isEn ? "What people come for" : "الناس بتروح ليه؟"}</h2>
-            <ul className="mt-8 grid gap-x-12 md:grid-cols-2">
-              {dest.benefits.map((b) => (
-                <li key={b.text} className="border-t border-line py-5 text-lg leading-relaxed">
-                  {b.text}
-                </li>
-              ))}
-            </ul>
-            {sites.length > 0 && <SiteExplorer sites={sites} locale={locale} />}
-            {dest.id === "safaga" && <SafagaDetails locale={locale} />}
-          </div>
-        </section>
+          {/* Suitability */}
+          {profile && (
+            <section id="fit" className="scroll-mt-32 overflow-x-clip py-16 md:py-24">
+              <div className={wrap}>
+                <h2 className={sectionTitle}>{isEn ? `Is ${dest.name} right for you?` : `${dest.name} تناسبك؟`}</h2>
+                <p className="mt-3 text-lg text-muted">{isEn ? "Swipe each card, or use the buttons." : "اسحب الكارت يمين أو شمال، أو دوس على الزراير."}</p>
+                <FitCheck name={dest.name} profile={profile} locale={locale} />
+                <PackingRing profile={profile} locale={locale} />
+              </div>
+            </section>
+          )}
 
-        {/* Photos */}
-        {gallery.length > 0 && (
-          <section className="pb-16 md:pb-24">
-            <div className={wrap}>
-              <h2 className={`${sectionTitle} mb-10`}>{isEn ? `${dest.name} in photos` : `${dest.name} بالصور`}</h2>
-              <Gallery images={gallery} />
-            </div>
+          {explorer.length > 0 && (
+            <SiteExplorer
+              title={
+                dest.id === "safaga"
+                  ? isEn ? "What makes the bay different" : "إيه اللي بيميّز الخليج"
+                  : isEn ? "What you will visit" : "هتزور إيه هناك"
+              }
+              items={explorer}
+              fallbackPhoto={photo}
+              locale={locale}
+            />
+          )}
+
+          {dest.id === "safaga" && <SafagaDetails locale={locale} />}
+
+          {/* Season */}
+          <section id="season" className="scroll-mt-32">
+            <SeasonPicker destId={dest.id} best={dest.bestMonths} ok={dest.okMonths} locale={locale} />
           </section>
-        )}
 
         {/* How a visit unfolds */}
         {rhythm.length > 0 && (
-          <section className="bg-raised py-16 md:py-24">
+          <section id="plan" className="scroll-mt-32 bg-raised py-16 md:py-28">
             <div className={wrap}>
               <h2 className={sectionTitle}>{isEn ? "How a visit unfolds" : "الرحلة ماشية إزاي"}</h2>
-              <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-                {rhythm.map((step) => (
-                  <li key={step.title} className="border-t-2 border-olive pt-5">
-                    <p className="text-sm text-muted">{step.time}</p>
-                    <h3 className="mt-1.5 text-xl font-bold">{step.title}</h3>
-                    <p className="mt-2 leading-relaxed">{step.description}</p>
-                  </li>
-                ))}
-              </ol>
+              <JourneyPath steps={rhythm} />
             </div>
+          </section>
+        )}
+
+        {/* Photos */}
+        {gallery.length > 0 && (
+          <section id="photos" className="scroll-mt-32 py-16 md:py-24">
+            <div className={wrap}>
+              <h2 className={`${sectionTitle} mb-10`}>{isEn ? `${dest.name} in photos` : `${dest.name} بالصور`}</h2>
+            </div>
+            <Gallery images={gallery} />
           </section>
         )}
 
         {/* Videos */}
         {videos.length > 0 && (
-          <section className="bg-navy py-16 text-white md:py-24">
+          <section id="videos" className="scroll-mt-32 bg-navy py-16 text-white md:py-24">
             <div className={wrap}>
               <h2 className={`${sectionTitle} !text-white`}>{isEn ? `Watch ${dest.name}` : `اتفرّج على ${dest.name}`}</h2>
-              <div className={`mt-10 ${swipeRow} sm:grid-cols-2 lg:grid-cols-3`}>
-                {videos.slice(0, 6).map((v) => (
-                  <VideoCard key={v.id} video={v} />
-                ))}
-              </div>
-              {videos.length > 6 && (
-                <Link
-                  href="/videos"
-                  className="mt-10 inline-block py-2 font-semibold text-olive-light underline decoration-1 underline-offset-8 hover:decoration-2"
-                >
-                  {isEn ? "All videos" : "كل الفيديوهات"}
-                </Link>
-              )}
+              <VideoStage videos={videos} locale={locale} />
             </div>
           </section>
         )}
 
         {/* Questions */}
-        <section className="py-16 md:py-24">
+        <section id="faq" className="scroll-mt-32 py-16 md:py-24">
           <div className={`${wrap} grid gap-8 md:grid-cols-12 md:gap-12`}>
             <h2 className={`${sectionTitle} md:col-span-4`}>{isEn ? "Common questions" : "أسئلة بتتكرر"}</h2>
             <div className="md:col-span-8">
-              <FAQ destId={dest.id} items={getFAQForDestination(dest.id)} />
+              <AskThread items={getLocalFAQ(dest.id, locale)} />
             </div>
           </div>
         </section>
 
         {/* Ask */}
-        <section id="ask" className="scroll-mt-20 bg-raised py-16 md:py-24">
+        <section id="ask" className="scroll-mt-32 bg-raised py-16 md:py-24">
           <div className="mx-auto max-w-3xl px-5 sm:px-6">
             <LeadCaptureForm destinationId={dest.id} destinationName={dest.name} />
           </div>
         </section>
+
+        </div>
 
         <RelatedArticles destinationId={dest.id} destinationName={rawDest.name} />
 
@@ -296,21 +348,6 @@ function shared(a: DestinationFull, b: DestinationFull) {
   return (
     a.treatments.filter((t) => b.treatments.includes(t)).length * 2 +
     (a.environment === b.environment ? 1 : 0)
-  );
-}
-
-function PlainList({ title, items, locale }: { title: string; items: LocalText[]; locale: Locale }) {
-  return (
-    <div>
-      <h3 className="text-xl font-bold">{title}</h3>
-      <ul className="mt-4">
-        {items.map((item) => (
-          <li key={item.ar} className="border-t border-ink/15 py-3.5 leading-relaxed">
-            {pickText(item, locale)}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -348,7 +385,7 @@ function SaveAndShare({ id, name, locale }: { id: string; name: string; locale: 
   }
 
   const cls =
-    "flex h-13 w-13 items-center justify-center rounded-full border border-white/50 bg-navy/40 text-white transition-colors hover:bg-navy/70";
+    "press flex h-13 w-13 items-center justify-center rounded-full border border-white/50 bg-navy/40 text-white hover:bg-navy/70";
   return (
     <>
       <button type="button" onClick={toggleSave} aria-pressed={saved} aria-label={isEn ? "Save" : "احفظ"} className={cls}>
@@ -365,117 +402,71 @@ function SaveAndShare({ id, name, locale }: { id: string; name: string; locale: 
   );
 }
 
-function SiteExplorer({ sites, locale }: { sites: TherapeuticSite[]; locale: Locale }) {
-  const isEn = locale === "en";
-  const [activeId, setActiveId] = useState(sites[0].id);
-  const site = sites.find((s) => s.id === activeId) ?? sites[0];
-
-  return (
-    <div className="mt-16 md:mt-20">
-      <h3 className="font-display text-2xl md:text-4xl">{isEn ? "Places to visit there" : "هتزور إيه هناك"}</h3>
-      <div className="mt-8 grid gap-8 md:grid-cols-12 md:gap-12">
-        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:col-span-4 md:mx-0 md:flex-col md:gap-0 md:overflow-visible md:border-t md:border-line md:px-0">
-          {sites.map((s) => {
-            const active = s.id === site.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setActiveId(s.id)}
-                className={`shrink-0 rounded-full border px-5 py-2.5 text-start font-semibold transition-colors md:rounded-none md:border-0 md:border-b md:border-line md:px-4 md:py-4 ${
-                  active
-                    ? "border-navy bg-navy text-white"
-                    : "border-line text-ink hover:bg-raised"
-                }`}
-              >
-                {s.name}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="md:col-span-8">
-          <h4 className="text-2xl font-bold md:text-3xl">{site.name}</h4>
-          <p className="mt-1 text-muted">{site.subtitle}</p>
-          <dl className="mt-6 grid grid-cols-2 gap-5 border-y border-line py-5 sm:grid-cols-4">
-            {site.quickFacts.map((f) => (
-              <div key={f.label}>
-                <dt className="text-sm text-muted">{f.label}</dt>
-                <dd className="mt-1 font-bold">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {site.sections.map((sec) => (
-            <div key={sec.title} className="mt-8">
-              <h5 className="text-lg font-bold">{sec.title}</h5>
-              <ul className="mt-2 list-disc space-y-2 ps-5 leading-loose marker:text-olive">
-                {sec.content.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          {!!site.warnings?.length && <Warning title={isEn ? "Take care" : "خد بالك"} lines={site.warnings} />}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Warning({ title, lines }: { title: string; lines: string[] }) {
-  return (
-    <div className="mt-8 rounded-2xl bg-[#fbe9d7] p-5 text-[#6b3410] dark:bg-[#3a2413] dark:text-[#f6d9bd]">
-      <h5 className="font-bold">{title}</h5>
-      <ul className="mt-2 list-disc space-y-1 ps-5 leading-loose">
-        {lines.map((l) => (
-          <li key={l}>{l}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function SafagaDetails({ locale }: { locale: Locale }) {
   const isEn = locale === "en";
-  const sub = "font-display text-2xl md:text-4xl";
+  const [open, setOpen] = useState(0);
+  const topics: { name: string; icon: string; description: string; treatment?: string; warning?: string }[] = [
+    ...SAFAGA_DISEASES.map((d) => localizeSafagaDisease(d, locale)),
+    {
+      name: isEn ? "And for the mind" : "وللنفسية كمان",
+      icon: "calm",
+      description: isEn
+        ? "The calm there helps with meditation, breathing exercises and stress relief."
+        : "الهدوء هناك بيساعد على التأمل، وتمارين التنفس، والتخلص من التوتر.",
+    },
+  ];
+  const topic = topics[open];
   return (
-    <>
-      <h3 className={`${sub} mt-16 md:mt-20`}>{isEn ? "Why this bay is different" : "إيه اللي بيميّز الخليج ده"}</h3>
-      <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
-        {SAFAGA_ELEMENTS.map((e) => localizeSafagaElement(e, locale)).map((e) => (
-          <div key={e.id} className="border-t border-line pt-5">
-            <h4 className="text-xl font-bold">{e.name}</h4>
-            <ul className="mt-3 list-disc space-y-2 ps-5 leading-loose marker:text-olive">
-              {e.content.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
+    <section className="py-16 md:py-24">
+      <div className={wrap}>
+        <h2 className={sectionTitle}>{isEn ? "Conditions people ask about" : "الحالات اللي الناس بتسأل عنها"}</h2>
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <div className="flex flex-wrap gap-x-6 gap-y-1 lg:flex-col">
+            {topics.map((t, i) => (
+              <button
+                key={t.name}
+                type="button"
+                aria-pressed={i === open}
+                onClick={() => setOpen(i)}
+                className={`press py-2 text-start font-display text-3xl leading-[1.4] lg:text-5xl lg:leading-[1.4] ${i === open ? "text-link" : "text-ink/55 hover:text-ink"}`}
+              >
+                {t.name}
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
-
-      <h3 className={`${sub} mt-16 md:mt-20`}>{isEn ? "Conditions people ask about" : "الحالات اللي الناس بتسأل عنها"}</h3>
-      <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
-        {SAFAGA_DISEASES.map((d) => localizeSafagaDisease(d, locale)).map((d) => (
-          <div key={d.name} className="border-t border-line pt-5">
-            <h4 className="text-xl font-bold">{d.name}</h4>
-            <p className="mt-3 leading-loose">{d.description}</p>
-            <p className="mt-2 leading-loose">{d.treatment}</p>
-            <Warning title={isEn ? "Ask your doctor first" : "اسأل دكتورك الأول"} lines={[d.warning]} />
+          <div className="min-h-[380px] rounded-3xl bg-navy p-7 text-white md:p-12" aria-live="polite">
+            <div key={open} className="swap-in">
+              <Icon name={topic.icon} size={48} className="text-olive-light" />
+              <p className="mt-6 text-2xl font-bold leading-relaxed">{topic.description}</p>
+              {topic.treatment && (
+                <p className="mt-5 text-lg leading-relaxed">
+                  <strong>{isEn ? "How it is done: " : "بيتعمل إزاي: "}</strong>
+                  {topic.treatment}
+                </p>
+              )}
+              {topic.warning && (
+                <p className="mt-6 flex items-start gap-3 text-lg font-semibold leading-relaxed text-[#f3c48f]">
+                  <Icon name="alert" className="mt-1 shrink-0" />
+                  {topic.warning}
+                </p>
+              )}
+            </div>
           </div>
-        ))}
-      </div>
+        </div>
 
-      <h3 className={`${sub} mt-16 md:mt-20`}>{isEn ? "Well-known spots" : "أماكن معروفة هناك"}</h3>
-      <ul className="mt-6">
-        {SAFAGA_CENTERS.map((c) => localizeSafagaCenter(c, locale)).map((c) => (
-          <li key={c.name} className="grid gap-1 border-t border-line py-5 md:grid-cols-3">
-            <span className="text-lg font-bold">{c.name}</span>
-            <span className="leading-relaxed md:col-span-2">{c.desc}</span>
-          </li>
-        ))}
-      </ul>
-    </>
+        <h2 className={`${sectionTitle} mt-16 md:mt-20`}>{isEn ? "Well-known spots" : "أماكن معروفة هناك"}</h2>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {SAFAGA_CENTERS.map((c) => localizeSafagaCenter(c, locale)).map((c) => (
+            <div key={c.name} className="flex items-start gap-4 rounded-2xl bg-card p-6">
+              <Icon name={c.icon} size={26} className="text-link" />
+              <div>
+                <h3 className="text-xl font-bold">{c.name}</h3>
+                <p className="mt-1.5 leading-relaxed">{c.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
