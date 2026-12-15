@@ -141,7 +141,7 @@ export default function SeasonPicker({ destId, best, ok, locale }: Props) {
               }}
               onPointerCancel={() => setDragging(false)}
               style={{ touchAction: "none" }}
-              className={`pointer-events-auto absolute left-1/2 top-[6%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-white shadow-lg transition-[scale] duration-200 active:cursor-grabbing md:h-18 md:w-18 ${dragging ? "scale-115" : ""}`}
+              className={`pointer-events-auto select-none absolute left-1/2 top-[6%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-white shadow-lg transition-[scale] duration-200 active:cursor-grabbing md:h-18 md:w-18 ${dragging ? "scale-115" : ""}`}
             >
               <span className="text-xl font-bold md:text-2xl" style={{ transform: `rotate(${-shown}deg)` }}>{month}</span>
             </div>
