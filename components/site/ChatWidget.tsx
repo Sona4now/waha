@@ -140,6 +140,8 @@ export default function ChatWidget() {
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The text of a message that failed, so "Send again" can resend it.
+  const [failed, setFailed] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   // Track whether the user is "near the bottom" of the messages list. We only
@@ -239,6 +241,7 @@ export default function ChatWidget() {
     } catch {}
 
     setError(null);
+    setFailed(null);
     const userMsg: Message = {
       id: `u-${Date.now()}`,
       role: "user",
@@ -280,7 +283,10 @@ export default function ChatWidget() {
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || `HTTP ${res.status}`);
+        const msg = String(errorData.error || "");
+        // Only limits written for people (too many messages, too long) reach the visitor.
+        const forPeople = res.status === 429 || (res.status === 400 && /[\u0600-\u06FF]/.test(msg));
+        throw Object.assign(new Error(msg || `HTTP ${res.status}`), { forPeople });
       }
 
       if (!res.body) throw new Error(locale === "en" ? "No response body" : "لا يوجد response body");
@@ -333,14 +339,21 @@ export default function ChatWidget() {
       if (err instanceof Error && err.name === "AbortError") {
         // user cancelled
       } else {
-        const errMsg =
-          err instanceof Error
-            ? err.message
-            : locale === "en"
-              ? "An unexpected error occurred"
-              : "حدث خطأ غير متوقع";
+        const offline = typeof navigator !== "undefined" && !navigator.onLine;
+        const forPeople = err instanceof Error && (err as Error & { forPeople?: boolean }).forPeople;
+        const errMsg = forPeople
+          ? (err as Error).message
+          : locale === "en"
+            ? offline
+              ? "Your message didn't send. You're offline. Try again."
+              : "Your message didn't send. Try again."
+            : offline
+              ? "الرسالة ما وصلتش، النت فصل. جرّب تاني."
+              : "الرسالة ما وصلتش. جرّب تاني.";
         setError(errMsg);
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        setFailed(forPeople ? null : text.trim());
+        // Take the unsent message off the thread; "Send again" puts it back.
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id));
       }
     } finally {
       setIsStreaming(false);
@@ -663,9 +676,19 @@ export default function ChatWidget() {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
+                      role="alert"
                       className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-center"
                     >
-                      <p className="text-[11px] text-red-600">⚠️ {error}</p>
+                      <p className="text-[13px] text-red-700">{error}</p>
+                      {failed && (
+                        <button
+                          type="button"
+                          onClick={() => sendMessage(failed)}
+                          className="mt-2 min-h-[44px] rounded-full bg-[#91b149] px-5 text-sm font-bold text-[#0a0f14]"
+                        >
+                          {locale === "en" ? "Send again" : "ابعت تاني"}
+                        </button>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

@@ -21,14 +21,15 @@ import { localizeDestination } from "@/lib/localize";
 // Leaflet only runs in the browser.
 const StoryMap = dynamic(() => import("@/components/map/StoryMap"), {
   ssr: false,
-  loading: () => (
-    <div className="w-full h-full bg-[#1a2332] flex items-center justify-center">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-[3px] border-[#91b149] border-t-transparent rounded-full animate-spin" />
-        <span className="text-white/60 text-sm">Loading map…</span>
+  // A quiet placeholder the shape of the map, in the page's language.
+  loading: () => {
+    const en = typeof document !== "undefined" && document.documentElement.lang === "en";
+    return (
+      <div className="w-full h-full bg-[#1a2332] animate-pulse" role="status" aria-live="polite">
+        <span className="sr-only">{en ? "Loading the map" : "الخريطة بتحمّل"}</span>
       </div>
-    </div>
-  ),
+    );
+  },
 });
 
 export default function MapPage() {
