@@ -7,10 +7,11 @@
 //   - API routes (/api/*) and auth-related URLs: never cache (avoids
 //     stale auth state and accidentally caching personal data)
 
+// v5: new front page (Egypt journey); bumping clears every visitor's old caches.
 // v3 added top-destination precache so the most-visited
 // pages open instantly and work offline.
-const CACHE_VERSION = "waaha-v4";
-const RUNTIME_CACHE = "waaha-runtime-v4";
+const CACHE_VERSION = "waaha-v5";
+const RUNTIME_CACHE = "waaha-runtime-v5";
 
 const PRECACHE_URLS = [
   "/",
