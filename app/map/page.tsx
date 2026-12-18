@@ -26,7 +26,7 @@ const StoryMap = dynamic(() => import("@/components/map/StoryMap"), {
     const en = typeof document !== "undefined" && document.documentElement.lang === "en";
     return (
       <div className="w-full h-full bg-[#1a2332] animate-pulse" role="status" aria-live="polite">
-        <span className="sr-only">{en ? "Loading the map" : "الخريطة بتحمّل"}</span>
+        <span className="sr-only" suppressHydrationWarning>{en ? "Loading the map" : "الخريطة بتحمّل"}</span>
       </div>
     );
   },
