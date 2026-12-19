@@ -7,6 +7,7 @@ import type { TherapeuticSite } from "@/lib/therapeuticSites";
 import { NEED_TO_TREATMENTS, type Recommendation } from "@/hooks/useRecommendation";
 import { journeyWords, sitesCount } from "@/lib/journeyLabels";
 import { useTranslations } from "@/components/site/LocaleProvider";
+import { ROADS } from "@/data/roads";
 
 export type Act = "why" | "place" | "sites";
 
@@ -88,9 +89,15 @@ export default function StoryOverlay({ act, onActChange, recommendation, destina
                 <b className="font-semibold text-white">{words.join(en ? ", " : "، ")}</b>
               </p>
             )}
-            {destination.distanceKm ? (
+            {(ROADS[destination.id]?.km ?? destination.distanceKm) ? (
               <p className="mt-2 text-sm text-white/70">
-                {en ? `${destination.distanceKm} km from Cairo` : `${destination.distanceKm} كم من القاهرة`}
+                {ROADS[destination.id]
+                  ? en
+                    ? `${ROADS[destination.id].km} km by road from Cairo — the dotted line on the map`
+                    : `${ROADS[destination.id].km} كم بالطريق من القاهرة، الخط المنقّط على الخريطة`
+                  : en
+                    ? `${destination.distanceKm} km from Cairo`
+                    : `${destination.distanceKm} كم من القاهرة`}
               </p>
             ) : null}
           </>

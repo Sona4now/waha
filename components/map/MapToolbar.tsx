@@ -4,12 +4,11 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from "@/components/site/LocaleProvider";
 
-const TREATMENT_CHIPS = [
-  { key: "مفاصل", labelAr: "مفاصل", labelEn: "Joints" },
-  { key: "جلد", labelAr: "جلد", labelEn: "Skin" },
-  { key: "تنفس", labelAr: "تنفس", labelEn: "Respiratory" },
-  { key: "توتر", labelAr: "توتر", labelEn: "Stress" },
-  { key: "استرخاء", labelAr: "استرخاء", labelEn: "Relaxation" },
+/** Filters use the Egypt journey's own words; each covers the treatments behind it. */
+const NEED_CHIPS = [
+  { key: "body", labelAr: "جسمك", labelEn: "Your body" },
+  { key: "mind", labelAr: "دماغك", labelEn: "Your mind" },
+  { key: "relax", labelAr: "تغيير جو", labelEn: "A change of air" },
 ] as const;
 
 interface Props {
@@ -19,6 +18,8 @@ interface Props {
   onFilterChange: (f: string | null) => void;
   /** Called when the search input gets focus — parent can collapse overlays etc. */
   onSearchFocus?: () => void;
+  /** The need the visitor picked in the journey, for the "Like my journey" chip. */
+  myNeed?: string | null;
 }
 
 /**
@@ -34,6 +35,7 @@ export default function MapToolbar({
   treatmentFilter,
   onFilterChange,
   onSearchFocus,
+  myNeed = null,
 }: Props) {
   const { locale } = useTranslations();
   const isEn = locale === "en";
@@ -46,9 +48,8 @@ export default function MapToolbar({
   // even though the canonical filter value is the Arabic key.
   const activeFilterLabel = hasActiveFilter
     ? isEn
-      ? TREATMENT_CHIPS.find((c) => c.key === treatmentFilter)?.labelEn ??
-        treatmentFilter
-      : treatmentFilter
+      ? (NEED_CHIPS.find((c) => c.key === treatmentFilter)?.labelEn ?? treatmentFilter)
+      : (NEED_CHIPS.find((c) => c.key === treatmentFilter)?.labelAr ?? treatmentFilter)
     : isEn
       ? "Filter"
       : "فلتر";
@@ -148,7 +149,7 @@ export default function MapToolbar({
               >
                 <span>{isEn ? "All" : "الكل"}</span>
               </button>
-              {TREATMENT_CHIPS.map((c) => (
+              {NEED_CHIPS.map((c) => (
                 <button
                   key={c.key}
                   onClick={() =>
@@ -162,6 +163,9 @@ export default function MapToolbar({
                   }`}
                 >
                   <span>{isEn ? c.labelEn : c.labelAr}</span>
+                  {myNeed === c.key && (
+                    <span className="rounded-full bg-white/20 px-1.5 text-xs">{isEn ? "your pick" : "اختيارك"}</span>
+                  )}
                 </button>
               ))}
             </motion.div>

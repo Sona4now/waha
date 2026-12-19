@@ -1,12 +1,18 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from "react";
-import { MapContainer, TileLayer, Marker, CircleMarker, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, CircleMarker, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { DestinationFull } from "@/data/siteData";
 import type { TherapeuticSite } from "@/lib/therapeuticSites";
 import type { Recommendation } from "@/hooks/useRecommendation";
 import { useTranslations } from "@/components/site/LocaleProvider";
+import { NEED_TO_TREATMENTS } from "@/hooks/useRecommendation";
+import { getSeasonLabel } from "@/lib/season";
+import { ROADS } from "@/data/roads";
+
+/** Season dot colours: in its best months, a fair month, not its time. */
+const SEASON_DOT = { best: "#91b149", ok: "#f2b33d", off: "#9aa3ab" } as const;
 
 /* ── Map styles — real tile providers, not abstract art ── */
 type MapStyle = "streets" | "satellite" | "terrain" | "dark";
@@ -93,7 +99,7 @@ function esc(text: string) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function destinationIcon(id: string, name: string, color: string, size = 44, dim = false, recommended = false) {
+function destinationIcon(id: string, name: string, color: string, size = 44, dim = false, recommended = false, season: "best" | "ok" | "off" = "off") {
   const star = recommended
     ? `<span style="position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;background:#f2b33d;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)"><svg width="12" height="12" viewBox="0 0 24 24" fill="#12394d"><path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7Z"/></svg></span>`
     : "";
@@ -105,7 +111,7 @@ function destinationIcon(id: string, name: string, color: string, size = 44, dim
         <div style="position:absolute;inset:0;background:${color};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 6px 16px rgba(0,0,0,.35)"></div>
         <svg style="position:absolute;inset:0;margin:auto;width:${size * 0.5}px;height:${size * 0.5}px" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg>
         ${star}
-        <span style="position:absolute;${labelPos(LABEL_SIDE[id] ?? "below", size)};white-space:nowrap;background:rgba(18,57,77,.92);color:#fff;font:700 12px/1.5 Cairo,sans-serif;padding:1px 8px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(name)}</span>
+        <span style="position:absolute;${labelPos(LABEL_SIDE[id] ?? "below", size)};white-space:nowrap;background:rgba(18,57,77,.92);color:#fff;font:700 12px/1.5 Cairo,sans-serif;padding:1px 8px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.3);display:inline-flex;align-items:center;gap:5px"><i style="width:7px;height:7px;border-radius:50%;background:${SEASON_DOT[season]};display:inline-block"></i>${esc(name)}</span>
       </div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size],
@@ -242,6 +248,10 @@ interface Props {
   onSelectSite?: (id: string) => void;
   /** Page-level buttons (share, restart) that sit at the end of the map's control column. */
   extraControls?: ReactNode;
+  /** Draw the road from Cairo to this place. */
+  roadTo?: string | null;
+  /** Told when the visitor's location is found. */
+  onUserLocation?: (at: [number, number]) => void;
 }
 
 export default function StoryMap({
@@ -256,6 +266,8 @@ export default function StoryMap({
   selectedSite = null,
   onSelectSite,
   extraControls,
+  roadTo = null,
+  onUserLocation,
 }: Props) {
   const { locale } = useTranslations();
   const [mapStyle, setMapStyle] = useState<MapStyle>("streets");
@@ -314,13 +326,17 @@ export default function StoryMap({
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUserLocation([pos.coords.latitude, pos.coords.longitude]);
+        const at: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        setUserLocation(at);
+        onUserLocation?.(at);
         setLocating(false);
       },
       () => setLocating(false),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
-  }, []);
+  }, [onUserLocation]);
+
+  const road = roadTo ? ROADS[roadTo] : undefined;
 
   const cameraPoints = useMemo<[number, number][]>(() => {
     if (!highlightedDest) return [];
@@ -395,15 +411,22 @@ export default function StoryMap({
       {!highlighted && <FitAll points={destinations.map((d) => [d.lat, d.lng] as [number, number])} />}
       <CameraController points={cameraPoints} zoom={cameraZoom} />
 
+      {road && (
+        <Polyline
+          positions={road.p.map(([lng, lat]) => [lat, lng] as [number, number])}
+          pathOptions={{ color: "#b5d36a", weight: 5, opacity: 1, dashArray: "2 9", lineCap: "round" }}
+          interactive={false}
+        />
+      )}
+
       {/* Destination pins */}
       {destinations.map((dest) => {
         const isRecommended =
           recommendation && dest.id === recommendation.destinationId;
         const isHighlighted = highlighted === dest.id;
         // Filter match — dim pins that don't match the active treatment filter.
-        const matchesFilter =
-          !treatmentFilter ||
-          dest.treatments?.some((t) => t.includes(treatmentFilter));
+        const wanted = treatmentFilter ? (NEED_TO_TREATMENTS[treatmentFilter] ?? [treatmentFilter]) : null;
+        const matchesFilter = !wanted || dest.treatments?.some((t) => wanted.includes(t));
         const matchesQuery =
           !normalizedSearch ||
           matchesSearch(dest.name) ||
@@ -419,6 +442,11 @@ export default function StoryMap({
           dest.name,
           dest.environment,
           isRecommended ? (locale === "en" ? "Your suggested destination" : "وجهتك المقترحة") : "",
+          {
+            best: locale === "en" ? "In season now" : "وقته دلوقتي",
+            ok: locale === "en" ? "A fair time now" : "وقت مناسب دلوقتي",
+            off: locale === "en" ? "Not its season now" : "مش وقته دلوقتي",
+          }[getSeasonLabel(dest.bestMonths, dest.okMonths)],
           dim ? (locale === "en" ? "(not matching your search)" : "(غير مناسبة لبحثك)") : "",
           dest.treatments?.length
             ? locale === "en"
@@ -446,7 +474,7 @@ export default function StoryMap({
             )}
             <Marker
               position={[dest.lat, dest.lng]}
-              icon={destinationIcon(dest.id, dest.name, dest.color, isRecommended ? 52 : 42, dim, !!isRecommended)}
+              icon={destinationIcon(dest.id, dest.name, dest.color, isRecommended ? 52 : 42, dim, !!isRecommended, getSeasonLabel(dest.bestMonths, dest.okMonths))}
               alt={ariaLabel}
               title={dest.name}
               keyboard={true}
