@@ -426,3 +426,11 @@ body:has(.map-shell) > div.min-h-screen {
     --border: #1e3a5f;
   }
 }
+
+/* Controls that drop the outline (outline-none) still need a visible keyboard focus.
+   Unlayered so it wins over the utility; currentColor keeps it readable on light and dark surfaces. */
+.outline-none:focus-visible,
+.focus\:outline-none:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

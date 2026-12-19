@@ -2,12 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslations } from "./LocaleProvider";
 
 type Theme = "light" | "dark";
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
+  const { locale } = useTranslations();
+  const en = locale === "en";
 
   const applyTheme = (t: Theme) => {
     if (t === "dark") {
@@ -19,22 +22,39 @@ export default function ThemeToggle() {
     }
   };
 
-  // Initialize theme on mount. applyTheme only touches the DOM (no captured
-  // state/props), so it's safe to omit from the dep array.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // No saved choice means "follow the device", including when the device switches while the page is open.
   useEffect(() => {
+    // Mount flag and theme come from the browser, so they can only be set after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
-    const saved = (localStorage.getItem("waaha_theme") as Theme | null) || null;
-    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initial: Theme = saved ?? (systemPrefersDark ? "dark" : "light");
-    setTheme(initial);
-    applyTheme(initial);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const read = (): Theme | null => {
+      try {
+        const v = localStorage.getItem("waaha_theme");
+        return v === "light" || v === "dark" ? v : null;
+      } catch {
+        return null;
+      }
+    };
+    const sync = () => {
+      const t: Theme = read() ?? (media.matches ? "dark" : "light");
+      setTheme(t);
+      applyTheme(t);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
 
   const toggle = () => {
     const next: Theme = theme === "light" ? "dark" : "light";
+    const device: Theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     setTheme(next);
-    localStorage.setItem("waaha_theme", next);
+    try {
+      // Picking what the device already uses goes back to following the device.
+      if (next === device) localStorage.removeItem("waaha_theme");
+      else localStorage.setItem("waaha_theme", next);
+    } catch {}
     applyTheme(next);
   };
 
@@ -50,8 +70,8 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label={theme === "light" ? "تفعيل الوضع الليلي" : "تفعيل الوضع النهاري"}
-      title={theme === "light" ? "الوضع الليلي" : "الوضع النهاري"}
+      aria-label={theme === "light" ? (en ? "Turn on dark mode" : "تفعيل الوضع الليلي") : en ? "Turn on light mode" : "تفعيل الوضع النهاري"}
+      title={theme === "light" ? (en ? "Dark mode" : "الوضع الليلي") : en ? "Light mode" : "الوضع النهاري"}
       className="w-9 h-9 rounded-full flex items-center justify-center text-ink hover:bg-raised transition-colors"
     >
       <AnimatePresence mode="wait">

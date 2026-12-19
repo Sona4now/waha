@@ -43,6 +43,7 @@ export default function LeadCaptureForm({
   const [people, setPeople] = useState("2");
   const [notes, setNotes] = useState("");
   const [sent, setSent] = useState(false);
+  const [waUrl, setWaUrl] = useState("");
   const [returning, setReturning] = useState(false);
 
   // Pre-fill from a previous successful lead — same user shouldn't have to
@@ -76,6 +77,18 @@ export default function LeadCaptureForm({
           if (labelByTier[tier]) setNotes(labelByTier[tier]);
           sessionStorage.removeItem(TIER_KEY);
         }
+        // Came here from the Egypt journey: carry the party size and trip length over.
+        const rec = JSON.parse(localStorage.getItem("waaha_recommendation") || "null");
+        if (rec && rec.destinationId === destinationId) {
+          const party: Record<string, string> = { solo: "1", two: "2", family: "4" };
+          if (!raw && party[rec.who]) setPeople(party[rec.who]);
+          const length: Record<string, [string, string]> = {
+            day: ["يوم واحد", "One day"],
+            weekend: ["ويكند", "A weekend"],
+            week: ["أسبوع", "A week"],
+          };
+          if (length[rec.time]) setDates(length[rec.time][locale === "en" ? 1 : 0]);
+        }
         const cd = localStorage.getItem(COOLDOWN_KEY);
         if (cd) {
           const last = parseInt(cd, 10);
@@ -89,7 +102,7 @@ export default function LeadCaptureForm({
       } catch {}
     }, 0);
     return () => clearTimeout(id);
-  }, []);
+  }, [destinationId, locale]);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -124,7 +137,9 @@ export default function LeadCaptureForm({
       .join("\n");
 
     const url = `https://wa.me/${CONTACT_PHONE_INTL}?text=${encodeURIComponent(body)}`;
-    window.open(url, "_blank");
+    setWaUrl(url);
+    // A blocked pop-up returns null: open WhatsApp in this tab instead, so the message is never lost.
+    if (!window.open(url, "_blank")) window.location.href = url;
     setSent(true);
 
     // Persist profile for next time so they don't re-type.
@@ -181,6 +196,13 @@ export default function LeadCaptureForm({
             >
               {t("lead.anotherRequest")}
             </button>
+            {waUrl && (
+              <p className="mt-3 text-sm">
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="text-link underline">
+                  {t("lead.openWhatsapp")}
+                </a>
+              </p>
+            )}
           </motion.div>
         ) : (
           <motion.form

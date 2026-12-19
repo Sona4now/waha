@@ -58,13 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = normaliseLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   const isEn = locale === "en";
 
-  const title = "Waha Website";
+  const title = isEn ? "Waha: healing travel in Egypt" : "واحة: السياحة الاستشفائية في مصر";
 
   const description = isEn
     ? "Explore Egypt's natural wellness destinations: Safaga, Siwa, Sinai, Fayoum, and the oases. Waaha helps you learn, compare, and choose what may fit your needs."
     : "استكشف وجهات الاستشفاء من الطبيعة في مصر: سفاجا، سيوة، سيناء، الفيوم، والواحات. واحة تساعدك تتعرّف وتقارن وتفهم الأنسب لاحتياجك.";
 
-  const ogTitle = "Waha Website";
+  const ogTitle = title;
 
   const ogDescription = isEn
     ? "Explore Egypt's natural wellness destinations: Safaga, Siwa, Sinai, Fayoum, and more. Waaha helps you compare places and understand what may fit your needs."
@@ -83,9 +83,8 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: isEn ? "Waaha" : "واحة",
     title: {
       default: title,
-      template: isEn
-        ? "%s | Waaha"
-        : "%s | واحة",
+      // Page titles already carry the brand (" — واحة — WAHA"), so the template adds nothing.
+      template: "%s",
     },
     description,
     keywords: isEn
@@ -207,8 +206,15 @@ export default async function RootLayout({
       lang={locale}
       dir={dir}
       className={`h-full ${cairo.variable} ${reemKufi.variable} ${inter.variable}`}
+      suppressHydrationWarning
     >
       <head>
+        {/* Set the theme before the first paint, so dark-mode visitors never see a white flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("waaha_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var d=document.documentElement;d.classList.toggle("dark",t==="dark");d.setAttribute("data-theme",t)}catch(e){}`,
+          }}
+        />
         <link rel="apple-touch-icon" href="/apple-icon.png" />
         {/* JSON-LD: WebSite + Organization (root-level schemas).
             Page-specific schemas (TouristAttraction, Article, FAQPage,

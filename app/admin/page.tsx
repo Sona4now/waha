@@ -114,8 +114,8 @@ export default function AdminPage() {
     if (
       !confirm(
         isEn
-          ? "Are you sure? This will erase all visitor data (localStorage) from your device only."
-          : "هل أنت متأكد؟ ده هيمسح كل بيانات الزوار (localStorage) من جهازك فقط.",
+          ? "Erase the visitor data saved on this device? Favorites, feedback and the saved journey go, and cannot be restored. Other devices are not affected."
+          : "تمسح بيانات الزوار المحفوظة على الجهاز ده؟ المفضلة والتقييمات والرحلة المحفوظة هتتمسح، ومش هينفع ترجعها. الأجهزة التانية مش هتتأثر.",
       )
     )
       return;

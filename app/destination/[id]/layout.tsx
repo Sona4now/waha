@@ -26,7 +26,7 @@ export async function generateMetadata({
 
   if (!rawDest) {
     return {
-      title: isEn ? "Destination not found — Waaha" : "وجهة غير موجودة — واحة",
+      title: isEn ? "Destination not found" : "وجهة غير موجودة",
       robots: { index: false, follow: false },
     };
   }
@@ -51,7 +51,7 @@ export async function generateMetadata({
     : `السياحة الاستشفائية في ${dest.name} — ${dest.description}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     keywords: isEn
       ? [

@@ -23,6 +23,7 @@ import SeasonPicker from "@/components/destination/SeasonPicker";
 import SectionTabs, { type SectionTab } from "@/components/destination/SectionTabs";
 import SiteExplorer, { type ExplorerItem } from "@/components/destination/SiteExplorer";
 import LeadCaptureForm from "@/components/destination/LeadCaptureForm";
+import FromJourney from "@/components/destination/FromJourney";
 import RelatedArticles from "@/components/destination/RelatedArticles";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { DESTINATIONS, getDestById, type DestinationFull } from "@/data/siteData";
@@ -200,6 +201,7 @@ export default function DestinationDetailPage() {
           facts={facts}
           locale={locale}
         >
+          <FromJourney id={dest.id} locale={locale} />
           <a href="#ask" className={btnPrimary}>
             {isEn ? `Ask about ${dest.name}` : `اسأل عن ${dest.name}`}
           </a>

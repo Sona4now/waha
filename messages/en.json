@@ -85,8 +85,8 @@
     "notes": "Notes (optional)",
     "send": "Ask on WhatsApp",
     "sending": "Sending...",
-    "successTitle": "Request sent ✨",
-    "successBody": "Your message is ready on WhatsApp, and our team can help with guidance.",
+    "successTitle": "Your message is ready on WhatsApp",
+    "successBody": "Press Send in WhatsApp so it reaches us, and our team can help with guidance.",
     "directLine": "Need an immediate answer? Call",
     "noFee": "Free guidance · Waha is not a booking agency",
     "namePlaceholder": "e.g. Ahmed Mohamed",
@@ -99,6 +99,7 @@
     "groupFour": "4 people",
     "groupFivePlus": "5 or more",
     "returningHi": "Welcome back, {name} — your details are pre-filled. Just hit send.",
+    "openWhatsapp": "WhatsApp did not open? Open it here",
     "anotherRequest": "Send another request"
   },
   "destinationsPage": {
