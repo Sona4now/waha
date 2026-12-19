@@ -307,8 +307,15 @@
   }
 }
 
+/* The map is the whole page: no footer under it, so swiping the map never scrolls the page. */
+div.min-h-screen:has(.map-shell) > footer {
+  display: none;
+}
+
 /* Prevent parent's pb-16 on mobile from pushing the map down/off-screen */
-body:has(.map-shell) > div.min-h-screen {
+div.min-h-screen:has(.map-shell) {
+  /* Keep .map-shell's top margin inside this box (no margin collapse), so the page is exactly one screen. */
+  display: flow-root;
   padding-bottom: 0 !important;
 }
 

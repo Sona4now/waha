@@ -5,11 +5,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from "@/components/site/LocaleProvider";
 
 const TREATMENT_CHIPS = [
-  { key: "مفاصل", labelAr: "مفاصل", labelEn: "Joints", icon: "🦴" },
-  { key: "جلد", labelAr: "جلد", labelEn: "Skin", icon: "🧴" },
-  { key: "تنفس", labelAr: "تنفس", labelEn: "Respiratory", icon: "🫁" },
-  { key: "توتر", labelAr: "توتر", labelEn: "Stress", icon: "🧠" },
-  { key: "استرخاء", labelAr: "استرخاء", labelEn: "Relaxation", icon: "🧘" },
+  { key: "مفاصل", labelAr: "مفاصل", labelEn: "Joints" },
+  { key: "جلد", labelAr: "جلد", labelEn: "Skin" },
+  { key: "تنفس", labelAr: "تنفس", labelEn: "Respiratory" },
+  { key: "توتر", labelAr: "توتر", labelEn: "Stress" },
+  { key: "استرخاء", labelAr: "استرخاء", labelEn: "Relaxation" },
 ] as const;
 
 interface Props {
@@ -55,19 +55,20 @@ export default function MapToolbar({
 
   return (
     <div
-      className="absolute top-[112px] z-[999] pointer-events-none md:top-[60px]"
+      className="absolute z-[999] pointer-events-none"
       dir={isEn ? "ltr" : "rtl"}
       style={{
-        // Leave room on right/left for zoom + style switcher (44px + margins = ~60px).
-        right: "68px",
-        left: "68px",
+        // The map's control column sits at the inline end (44px + 12px margin).
+        top: "max(12px, env(safe-area-inset-top))",
+        insetInlineStart: "12px",
+        insetInlineEnd: "68px",
       }}
     >
-      <div className="pointer-events-auto flex flex-col gap-2 items-stretch max-w-md mx-auto">
+      <div className="pointer-events-auto flex flex-col gap-2 items-stretch max-w-md">
         {/* Search pill */}
         <div className="relative flex items-center bg-[#12394d]/92 backdrop-blur-xl border border-white/15 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.25)] overflow-hidden">
           <span
-            className="flex-shrink-0 pr-3 pl-1 text-white/60"
+            className="flex-shrink-0 ps-3 pe-1 text-white/70"
             aria-hidden="true"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -82,19 +83,21 @@ export default function MapToolbar({
             onFocus={onSearchFocus}
             placeholder={
               isEn
-                ? "Search a destination or therapeutic site…"
-                : "ابحث عن وجهة أو موقع علاجي…"
+                ? "Search a place or a healing site"
+                : "دوّر على مكان أو موقع علاجي"
             }
             aria-label={isEn ? "Search the map" : "ابحث في الخريطة"}
-            className="flex-1 bg-transparent text-white text-xs font-bold placeholder:text-white/45 focus:outline-none py-2.5 pr-0 pl-3 min-w-0"
+            className="flex-1 bg-transparent text-white text-base font-semibold placeholder:text-white/60 focus:outline-none py-2.5 px-1 min-w-0"
           />
           {hasQuery && (
             <button
               onClick={() => onSearchChange("")}
               aria-label={isEn ? "Clear search" : "مسح البحث"}
-              className="flex-shrink-0 w-7 h-7 rounded-full hover:bg-white/10 text-white/60 hover:text-white flex items-center justify-center transition-colors ml-1"
+              className="flex-shrink-0 w-9 h-9 rounded-full hover:bg-white/10 text-white/60 hover:text-white flex items-center justify-center transition-colors ml-1"
             >
-              ✕
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
           )}
           <button
@@ -109,7 +112,7 @@ export default function MapToolbar({
                   ? "Treatment filters"
                   : "فلاتر العلاج"
             }
-            className={`flex-shrink-0 flex items-center gap-1 px-3 h-9 ml-1 mr-1 rounded-full text-[11px] font-bold transition-colors ${
+            className={`flex-shrink-0 flex items-center gap-1 px-3 h-9 ml-1 mr-1 rounded-full text-xs font-bold transition-colors ${
               hasActiveFilter
                 ? "bg-[#91b149] text-[#0a0f14]"
                 : "bg-white/10 hover:bg-white/20 text-white"
@@ -118,7 +121,7 @@ export default function MapToolbar({
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
-            <span className="hidden xs:inline">{activeFilterLabel}</span>
+            <span>{activeFilterLabel}</span>
           </button>
         </div>
 
@@ -137,13 +140,12 @@ export default function MapToolbar({
               <button
                 onClick={() => onFilterChange(null)}
                 aria-pressed={!hasActiveFilter}
-                className={`flex-shrink-0 inline-flex items-center gap-1 px-3 h-8 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+                className={`flex-shrink-0 inline-flex items-center gap-1 px-3 h-9 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                   !hasActiveFilter
                     ? "bg-[#91b149] text-[#0a0f14] shadow-md"
                     : "bg-[#12394d]/92 backdrop-blur-md border border-white/15 text-white/80 hover:bg-[#12394d]"
                 }`}
               >
-                <span>✨</span>
                 <span>{isEn ? "All" : "الكل"}</span>
               </button>
               {TREATMENT_CHIPS.map((c) => (
@@ -153,13 +155,12 @@ export default function MapToolbar({
                     onFilterChange(treatmentFilter === c.key ? null : c.key)
                   }
                   aria-pressed={treatmentFilter === c.key}
-                  className={`flex-shrink-0 inline-flex items-center gap-1 px-3 h-8 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+                  className={`flex-shrink-0 inline-flex items-center gap-1 px-3 h-9 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                     treatmentFilter === c.key
                       ? "bg-[#91b149] text-[#0a0f14] shadow-md"
                       : "bg-[#12394d]/92 backdrop-blur-md border border-white/15 text-white/80 hover:bg-[#12394d]"
                   }`}
                 >
-                  <span>{c.icon}</span>
                   <span>{isEn ? c.labelEn : c.labelAr}</span>
                 </button>
               ))}

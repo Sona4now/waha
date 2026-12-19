@@ -1,32 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-// The intro saves its answers as waaha_recommendation (environment "green" is stored as "oasis").
-const LABELS: Record<string, Record<string, [string, string]>> = {
-  environment: {
-    sea: ["البحر", "The sea"],
-    desert: ["الصحرا والنجوم", "Desert and stars"],
-    mountains: ["الجبال", "Mountains"],
-    oasis: ["الخضرة والنخل", "Green and palms"],
-    green: ["الخضرة والنخل", "Green and palms"],
-  },
-  need: {
-    body: ["جسمك", "Your body"],
-    mind: ["دماغك", "Your mind"],
-    relax: ["تغيير جو", "A change of air"],
-  },
-  time: {
-    day: ["يوم واحد", "One day"],
-    weekend: ["ويكند", "A weekend"],
-    week: ["أسبوع", "A week"],
-  },
-  who: {
-    solo: ["لوحدك", "On your own"],
-    two: ["مع حد", "With someone"],
-    family: ["مع العيلة", "With family"],
-  },
-};
+import { journeyWords } from "@/lib/journeyLabels";
 
 /** One line under the hero for visitors who reached this place through the Egypt journey. */
 export default function FromJourney({
@@ -47,9 +22,7 @@ export default function FromJourney({
           localStorage.getItem("waaha_recommendation") || "null",
         );
         if (!rec || rec.destinationId !== id) return;
-        const list = (["environment", "need", "time", "who"] as const)
-          .map((k) => LABELS[k][rec[k]]?.[en ? 1 : 0])
-          .filter((w): w is string => Boolean(w));
+        const list = journeyWords(rec, en);
         if (list.length) setWords(list);
       } catch {}
     }, 0);

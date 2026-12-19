@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * The recommendation persisted by the cinematic intro (app/page.tsx).
@@ -15,20 +15,14 @@ export interface Recommendation {
   environment?: string;
   /** calm | exploratory | deep */
   journeyStyle?: string;
+  /** day | weekend | week (Egypt journey) */
+  time?: string;
+  /** solo | two | family (Egypt journey) */
+  who?: string;
   timestamp?: number;
 }
 
 const STORAGE_KEY = "waaha_recommendation";
-
-/**
- * Human-readable labels for each "need" stored by the cinematic intro.
- * These are the values the story map needs to speak back to the user.
- */
-export const NEED_LABELS: Record<string, string> = {
-  body: "راحة جسدية",
-  mind: "صفاء نفسي",
-  relax: "استرخاء",
-};
 
 /**
  * Maps intro `need` values to the treatment tags used across destinations.
@@ -41,26 +35,25 @@ export const NEED_TO_TREATMENTS: Record<string, string[]> = {
   relax: ["استرخاء", "توتر"],
 };
 
-export const ENVIRONMENT_LABELS: Record<string, string> = {
-  sea: "البحر",
-  desert: "الصحراء",
-  mountains: "الجبال",
-  oasis: "الواحات",
-};
-
 export function useRecommendation() {
-  const [rec] = useState<Recommendation | null>(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as Recommendation;
-      return parsed?.destinationId ? parsed : null;
-    } catch {
-      return null;
-    }
-  });
-  const loaded = true;
+  // Read after mount: the server has no localStorage, so reading it during the first render
+  // made the client's HTML differ from the server's (React error #418 on /map).
+  const [rec, setRec] = useState<Recommendation | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? (JSON.parse(raw) as Recommendation) : null;
+        setRec(parsed?.destinationId ? parsed : null);
+      } catch {
+        setRec(null);
+      }
+      setLoaded(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   return { recommendation: rec, loaded };
 }

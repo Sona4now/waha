@@ -282,7 +282,12 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
+                ${
+                  process.env.NODE_ENV === "production"
+                    ? "navigator.serviceWorker.register('/sw.js').catch(() => {});"
+                    : // In development a cached worker serves stale code, so remove it instead.
+                      "navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())); if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));"
+                }
               }
             `,
           }}

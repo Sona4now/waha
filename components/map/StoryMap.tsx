@@ -1,7 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from "react-leaflet";
+import { Fragment, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from "react";
+import { MapContainer, TileLayer, Marker, CircleMarker, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { DestinationFull } from "@/data/siteData";
 import type { TherapeuticSite } from "@/lib/therapeuticSites";
@@ -19,7 +19,6 @@ const TILE_CONFIG: Record<
     maxZoom: number;
     label: string;
     labelEn: string;
-    icon: string;
   }
 > = {
   streets: {
@@ -28,7 +27,6 @@ const TILE_CONFIG: Record<
     maxZoom: 19,
     label: "خريطة",
     labelEn: "Map",
-    icon: "🗺️",
   },
   satellite: {
     url: "/api/tiles/satellite/{z}/{x}/{y}",
@@ -36,7 +34,6 @@ const TILE_CONFIG: Record<
     maxZoom: 19,
     label: "أقمار",
     labelEn: "Satellite",
-    icon: "🛰️",
   },
   terrain: {
     url: "/api/tiles/terrain/{z}/{x}/{y}",
@@ -44,7 +41,6 @@ const TILE_CONFIG: Record<
     maxZoom: 17,
     label: "تضاريس",
     labelEn: "Terrain",
-    icon: "⛰️",
   },
   dark: {
     url: "/api/tiles/dark/{z}/{x}/{y}",
@@ -52,110 +48,88 @@ const TILE_CONFIG: Record<
     maxZoom: 19,
     label: "ليلي",
     labelEn: "Night",
-    icon: "🌙",
   },
 };
 
-/* ── Leaflet default icon fix (must run once) ── */
-delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
-
 /* ── Icons ─────────────────────────────────────────────── */
 
-function destinationIcon(
-  color: string,
-  emoji: string,
-  size = 48,
-  dim = false,
-  recommended = false,
-) {
-  const opacity = dim ? 0.35 : 1;
-  // A small gold star rides on top of the recommended pin so it's
-  // distinguishable without relying on color alone.
-  const starBadge = recommended
-    ? `
-      <div style="
-        position: absolute;
-        top: -6px; right: -6px;
-        width: 22px; height: 22px;
-        background: #f59e0b;
-        border: 2px solid white;
-        border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-        font-size: 11px;
-      ">⭐</div>`
+/** Line icons for each place, drawn in white on the pin (no emoji, so every phone shows the same). */
+const PLACE_ICON: Record<string, string> = {
+  // sea: waves
+  safaga: '<path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 17c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+  // oasis: palm
+  siwa: '<path d="M12 22V11"/><path d="M12 11c-1-3-4-4-7-3"/><path d="M12 11c1-3 4-4 7-3"/><path d="M12 11c-3 0-5 2-6 4"/><path d="M12 11c3 0 5 2 6 4"/>',
+  fayoum: '<path d="M12 22V11"/><path d="M12 11c-1-3-4-4-7-3"/><path d="M12 11c1-3 4-4 7-3"/><path d="M12 11c-3 0-5 2-6 4"/><path d="M12 11c3 0 5 2 6 4"/>',
+  // mountains
+  sinai: '<path d="M2 20 9 7l4 7 3-4 6 10Z"/>',
+  "wadi-degla": '<path d="M3 20V9l5-4v15"/><path d="M21 20V9l-5-4v15"/><path d="M8 20h8"/>',
+  // desert: dune and sun
+  bahariya: '<circle cx="16" cy="7" r="3"/><path d="M2 19c4-5 8-5 12-2 2 1.5 5 1 8-1"/>',
+  // farm: leaf
+  "shagie-farms": '<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19 13 11"/>',
+};
+
+/** Where each name sits around its pin, so the three places near Cairo don't cover each other. */
+const LABEL_SIDE: Record<string, "below" | "above" | "east" | "west"> = {
+  "shagie-farms": "above",
+  "wadi-degla": "east",
+  fayoum: "west",
+  sinai: "above",
+};
+
+/**
+ * Room to leave around the places so the panel never covers them. On phones the panel is a
+ * bottom sheet; on wide screens it is a card on the reading-start side (right in Arabic).
+ */
+function panelPadding(el: HTMLElement): { tl: L.Point; br: L.Point } {
+  const phone = el.clientWidth < 768;
+  if (phone) return { tl: L.point(60, 64), br: L.point(24, Math.round(el.clientHeight * 0.5)) };
+  const rtl = el.closest("[dir]")?.getAttribute("dir") !== "ltr";
+  const card = 480;
+  return rtl ? { tl: L.point(90, 64), br: L.point(card, 48) } : { tl: L.point(card, 64), br: L.point(90, 48) };
+}
+
+function esc(text: string) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function destinationIcon(id: string, name: string, color: string, size = 44, dim = false, recommended = false) {
+  const star = recommended
+    ? `<span style="position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;background:#f2b33d;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)"><svg width="12" height="12" viewBox="0 0 24 24" fill="#12394d"><path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7Z"/></svg></span>`
     : "";
+  const glyph = PLACE_ICON[id] ?? '<circle cx="12" cy="12" r="4"/>';
   return L.divIcon({
     className: "custom-marker",
     html: `
-      <div style="
-        position: relative; width: ${size}px; height: ${size}px;
-        opacity: ${opacity}; transition: opacity 0.5s;
-      ">
-        <div style="
-          position: absolute; inset: 0;
-          background: ${color};
-          border: 3px solid white;
-          border-radius: 50% 50% 50% 0;
-          transform: rotate(-45deg);
-          display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        ">
-          <span style="transform: rotate(45deg); font-size: ${size * 0.42}px; line-height: 1;">${emoji}</span>
-        </div>
-        ${starBadge}
-      </div>
-    `,
+      <div style="position:relative;width:${size}px;height:${size}px;opacity:${dim ? 0.35 : 1};transition:opacity .4s">
+        <div style="position:absolute;inset:0;background:${color};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 6px 16px rgba(0,0,0,.35)"></div>
+        <svg style="position:absolute;inset:0;margin:auto;width:${size * 0.5}px;height:${size * 0.5}px" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg>
+        ${star}
+        <span style="position:absolute;${labelPos(LABEL_SIDE[id] ?? "below", size)};white-space:nowrap;background:rgba(18,57,77,.92);color:#fff;font:700 12px/1.5 Cairo,sans-serif;padding:1px 8px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(name)}</span>
+      </div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size],
-    popupAnchor: [0, -size],
   });
 }
 
-function subSiteIcon(emoji: string, name: string = "") {
-  // Escape a short display name in the label under the pin.
-  const safe = (name || "").toString();
-  const safeName = safe.length > 18 ? safe.slice(0, 17) + "…" : safe;
-  const esc = safeName.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function labelPos(side: "below" | "above" | "east" | "west", size: number) {
+  if (side === "above") return `bottom:${size + 6}px;left:50%;transform:translateX(-50%)`;
+  if (side === "east") return `left:${size + 4}px;top:${size * 0.18}px`;
+  if (side === "west") return `right:${size + 4}px;top:${size * 0.18}px`;
+  return `top:${size + 4}px;left:50%;transform:translateX(-50%)`;
+}
+
+function subSiteIcon(name: string, selected: boolean) {
+  const short = name.length > 22 ? name.slice(0, 21) + "…" : name;
   return L.divIcon({
     className: "sub-site-marker",
     html: `
-      <div style="
-        position: relative;
-        display: flex; flex-direction: column;
-        align-items: center; gap: 2px;
-        font-family: Cairo, sans-serif;
-      ">
-        <div style="
-          width: 30px; height: 30px;
-          background: rgba(255,255,255,0.95);
-          border: 2px solid #91b149;
-          border-radius: 50%;
-          display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-          font-size: 14px; line-height: 1;
-        ">${emoji}</div>
-        <span style="
-          background: rgba(18,57,77,0.92);
-          color: white;
-          padding: 2px 8px;
-          border-radius: 10px;
-          font-size: 10px;
-          font-weight: 700;
-          white-space: nowrap;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-          direction: rtl;
-        ">${esc}</span>
-      </div>
-    `,
-    iconSize: [120, 48],
-    iconAnchor: [60, 15],
-    popupAnchor: [0, -15],
+      <div style="display:flex;flex-direction:column;align-items:center;gap:3px;font-family:Cairo,sans-serif">
+        <span style="width:${selected ? 22 : 18}px;height:${selected ? 22 : 18}px;background:${selected ? "#91b149" : "#fff"};border:3px solid ${selected ? "#fff" : "#91b149"};border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)"></span>
+        <span style="background:rgba(18,57,77,.92);color:#fff;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(short)}</span>
+      </div>`,
+    iconSize: [140, 46],
+    iconAnchor: [70, 11],
   });
 }
 
@@ -199,30 +173,54 @@ function MapInvalidator() {
   return null;
 }
 
-/* ── Camera controller ─────────────────────────────────── */
-
-interface CameraControllerProps {
-  target: [number, number] | null;
-  zoom: number;
+/** First view: every place in sight, above the bottom panel. */
+function FitAll({ points }: { points: [number, number][] }) {
+  const map = useMap();
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current || !points.length) return;
+    // Wait a frame or two so the container has its real size.
+    const t = setTimeout(() => {
+      done.current = true;
+      map.invalidateSize({ animate: false });
+      const el = map.getContainer();
+      const pad = panelPadding(el);
+      // The first panel is short, so on phones a third of the height is enough room.
+      const br = el.clientWidth < 768 ? L.point(24, Math.round(el.clientHeight * 0.34)) : pad.br;
+      map.fitBounds(L.latLngBounds(points), {
+        paddingTopLeft: pad.tl,
+        paddingBottomRight: br,
+        maxZoom: 7,
+        animate: false,
+      });
+    }, 120);
+    return () => clearTimeout(t);
+    // Runs once per mount; the place list never changes while the map is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map]);
+  return null;
 }
 
-function CameraController({ target, zoom }: CameraControllerProps) {
+/* ── Camera controller ─────────────────────────────────── */
+
+/**
+ * Moves the camera to a place. With its healing sites shown, it frames the place and all its sites;
+ * on phones it keeps them above the bottom panel. Reduced-motion users get a jump, not a flight.
+ */
+function CameraController({ points, zoom }: { points: [number, number][]; zoom: number }) {
   const map = useMap();
-  // Destructure to primitives so the effect dep array compares VALUES,
-  // not the array reference. Before: a fresh `[lat, lng]` array on every
-  // parent render re-fired `flyTo` and snapped the user's zoom back to
-  // `cameraZoom` — making manual zoom impossible.
-  const lat = target?.[0] ?? null;
-  const lng = target?.[1] ?? null;
-  const lastFlownRef = useRef<string>("");
+  const key = points.map((p) => p.map((n) => n.toFixed(4)).join(",")).join("|") + "@" + zoom;
+  const last = useRef("");
   useEffect(() => {
-    if (lat === null || lng === null) return;
-    // Skip if we already flew to this exact target at this zoom.
-    const key = `${lat.toFixed(4)},${lng.toFixed(4)},${zoom}`;
-    if (lastFlownRef.current === key) return;
-    lastFlownRef.current = key;
-    map.flyTo([lat, lng], zoom, { duration: 1.8 });
-  }, [lat, lng, zoom, map]);
+    if (!points.length || last.current === key) return;
+    last.current = key;
+    const pad = panelPadding(map.getContainer());
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const opts = { paddingTopLeft: pad.tl, paddingBottomRight: pad.br, maxZoom: zoom };
+    const bounds = L.latLngBounds(points);
+    if (calm) map.fitBounds(bounds, { ...opts, animate: false });
+    else map.flyToBounds(bounds, { ...opts, duration: 1.4 });
+  }, [key, map, points, zoom]);
   return null;
 }
 
@@ -239,6 +237,11 @@ interface Props {
   treatmentFilter?: string | null;
   /** Optional search query — filters destinations + sub-sites */
   searchQuery?: string;
+  /** Tapping a healing site inside a place selects it (details show in the page's panel). */
+  selectedSite?: string | null;
+  onSelectSite?: (id: string) => void;
+  /** Page-level buttons (share, restart) that sit at the end of the map's control column. */
+  extraControls?: ReactNode;
 }
 
 export default function StoryMap({
@@ -250,6 +253,9 @@ export default function StoryMap({
   onSelectDestination,
   treatmentFilter,
   searchQuery,
+  selectedSite = null,
+  onSelectSite,
+  extraControls,
 }: Props) {
   const { locale } = useTranslations();
   const [mapStyle, setMapStyle] = useState<MapStyle>("streets");
@@ -268,9 +274,8 @@ export default function StoryMap({
   // Auto-switch to dark tiles when user prefers dark mode (only on first mount)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-    const hasDarkClass = document.documentElement.classList.contains("dark");
-    if (prefersDark || hasDarkClass) {
+    // Follow the site's own theme (which already follows the device unless the visitor chose).
+    if (document.documentElement.classList.contains("dark")) {
       const id = setTimeout(() => setMapStyle("dark"), 0);
       return () => clearTimeout(id);
     }
@@ -317,11 +322,14 @@ export default function StoryMap({
     );
   }, []);
 
-  const cameraTarget: [number, number] | null = highlightedDest
-    ? [highlightedDest.lat, highlightedDest.lng]
-    : null;
+  const cameraPoints = useMemo<[number, number][]>(() => {
+    if (!highlightedDest) return [];
+    const pts: [number, number][] = [[highlightedDest.lat, highlightedDest.lng]];
+    if (showSubSites) subSites.filter((s) => s.destinationId === highlightedDest.id).forEach((s) => pts.push([s.lat, s.lng]));
+    return pts;
+  }, [highlightedDest, showSubSites, subSites]);
 
-  const cameraZoom = showSubSites ? 10 : 6;
+  const cameraZoom = showSubSites ? 11 : 7;
 
   // If no tiles have loaded after ~4s, assume they failed and show a fallback banner.
   const showTileFailureBanner = tileError && tilesSeen === 0;
@@ -362,7 +370,8 @@ export default function StoryMap({
       <MapContainer
         center={[26.8, 30.8]}
         zoom={6}
-        minZoom={5}
+        minZoom={4}
+        zoomSnap={0.25}
         maxZoom={tile.maxZoom}
         className="w-full h-full relative"
         style={{ background: "transparent" }}
@@ -383,9 +392,8 @@ export default function StoryMap({
       />
 
       <MapInvalidator />
-      <CameraController target={cameraTarget} zoom={cameraZoom} />
-
-      <StyleSwitcher current={mapStyle} onChange={setMapStyle} locale={locale} />
+      {!highlighted && <FitAll points={destinations.map((d) => [d.lat, d.lng] as [number, number])} />}
+      <CameraController points={cameraPoints} zoom={cameraZoom} />
 
       {/* Destination pins */}
       {destinations.map((dest) => {
@@ -406,8 +414,6 @@ export default function StoryMap({
           (highlighted !== null && !isHighlighted && !isRecommended) ||
           !matchesFilter ||
           !matchesQuery;
-        const size = isRecommended ? 56 : 44;
-
         // Build a descriptive alt label for screen readers.
         const ariaLabel = [
           dest.name,
@@ -440,89 +446,13 @@ export default function StoryMap({
             )}
             <Marker
               position={[dest.lat, dest.lng]}
-              icon={destinationIcon(
-                dest.color,
-                dest.envIcon,
-                size,
-                dim,
-                !!isRecommended,
-              )}
+              icon={destinationIcon(dest.id, dest.name, dest.color, isRecommended ? 52 : 42, dim, !!isRecommended)}
               alt={ariaLabel}
-              title={
-                dim && !matchesFilter
-                  ? locale === "en"
-                    ? "Not matching the current filter — click to explore"
-                    : "مش مناسبة للفلتر الحالي — اضغط للاستكشاف"
-                  : dest.name
-              }
+              title={dest.name}
               keyboard={true}
+              zIndexOffset={isRecommended || isHighlighted ? 500 : 0}
               eventHandlers={{ click: () => onSelectDestination(dest.id) }}
-            >
-              <Popup maxWidth={260} className="custom-popup">
-                <div dir={locale === "en" ? "ltr" : "rtl"} style={{ fontFamily: "Cairo, sans-serif" }}>
-                  <div
-                    style={{
-                      fontSize: 17,
-                      fontWeight: 800,
-                      color: "#12394d",
-                      marginBottom: 4,
-                      fontFamily: "Reem Kufi, Cairo, sans-serif",
-                    }}
-                  >
-                    {dest.name}
-                  </div>
-                  <div style={{ marginBottom: 6 }}>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        padding: "3px 10px",
-                        borderRadius: 50,
-                        background: `${dest.color}18`,
-                        color: dest.color,
-                      }}
-                    >
-                      {dest.envIcon} {dest.environment}
-                    </span>
-                  </div>
-                  <p style={{ fontSize: 12, color: "#7b7c7d", lineHeight: 1.7, marginBottom: 8 }}>
-                    {dest.description}
-                  </p>
-                  {isRecommended && (
-                    <div
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 800,
-                        background: "#91b149",
-                        color: "white",
-                        padding: "4px 10px",
-                        borderRadius: 50,
-                        textAlign: "center",
-                        marginBottom: 8,
-                      }}
-                    >
-                      {locale === "en" ? "⭐ Your suggested destination" : "⭐ وجهتك المقترحة"}
-                    </div>
-                  )}
-                  <a
-                    href={`/destination/${dest.id}`}
-                    style={{
-                      display: "block",
-                      textAlign: "center",
-                      padding: "7px 0",
-                      background: "#1d5770",
-                      color: "white",
-                      borderRadius: 50,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      textDecoration: "none",
-                    }}
-                  >
-                    {locale === "en" ? "Discover more" : "اكتشف المزيد"}
-                  </a>
-                </div>
-              </Popup>
-            </Marker>
+            />
           </Fragment>
         );
       })}
@@ -532,50 +462,12 @@ export default function StoryMap({
         <Marker
           key={site.id}
           position={[site.lat, site.lng]}
-          icon={subSiteIcon(site.icon, site.name)}
-          alt={`${site.name} — ${site.subtitle} — ${site.treatments.join(locale === "en" ? ", " : "، ")}`}
+          icon={subSiteIcon(site.name, selectedSite === site.id)}
+          alt={`${site.name} — ${site.subtitle}`}
           title={site.name}
           keyboard={true}
-        >
-          <Popup maxWidth={240}>
-            <div dir={locale === "en" ? "ltr" : "rtl"} style={{ fontFamily: "Cairo, sans-serif" }}>
-              <div
-                style={{
-                  fontSize: 14,
-                  fontWeight: 800,
-                  color: "#12394d",
-                  marginBottom: 2,
-                  fontFamily: "Reem Kufi, Cairo, sans-serif",
-                }}
-              >
-                {site.icon} {site.name}
-              </div>
-              <div style={{ fontSize: 11, color: "#7b7c7d", marginBottom: 6 }}>
-                {site.subtitle}
-              </div>
-              <p style={{ fontSize: 11, color: "#12394d", lineHeight: 1.6, marginBottom: 6 }}>
-                {site.pitch}
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
-                {site.treatments.map((t) => (
-                  <span
-                    key={t}
-                    style={{
-                      fontSize: 9,
-                      fontWeight: 700,
-                      padding: "2px 7px",
-                      borderRadius: 50,
-                      background: "#e4edf2",
-                      color: "#1d5770",
-                    }}
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </Popup>
-        </Marker>
+          eventHandlers={{ click: () => onSelectSite?.(site.id) }}
+        />
       ))}
 
       {/* User location marker — shows current position when geolocation is granted */}
@@ -606,7 +498,14 @@ export default function StoryMap({
       )}
 
       {/* Zoom + locate controls */}
-      <MapZoomControl onLocate={handleLocateMe} locating={locating} locale={locale} />
+      <MapControls
+        onLocate={handleLocateMe}
+        locating={locating}
+        locale={locale}
+        mapStyle={mapStyle}
+        onStyleChange={setMapStyle}
+        extra={extraControls}
+      />
     </MapContainer>
 
       {/* Offline / tile-error banner — shown when tiles can't load.
@@ -618,12 +517,11 @@ export default function StoryMap({
           dir={locale === "en" ? "ltr" : "rtl"}
           style={{ top: "calc(env(safe-area-inset-top) + 140px)" }}
         >
-          <div className="pointer-events-auto bg-[#1d5770]/95 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1.5 rounded-full border border-white/15 shadow-lg flex items-center gap-1.5 max-w-[88vw]">
-            <span>📡</span>
+          <div className="pointer-events-auto bg-[#1d5770]/95 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/15 shadow-lg flex items-center gap-1.5 max-w-[88vw]">
             <span className="truncate">
               {locale === "en"
-                ? "Offline mode — map running without tiles"
-                : "وضع غير متصل — الخريطة شغالة بدون tiles"}
+                ? "The map pictures did not load. Places still work."
+                : "صور الخريطة ما اتحمّلتش، بس الأماكن شغالة."}
             </span>
           </div>
         </div>
@@ -643,193 +541,114 @@ function UserLocationCamera({ target }: { target: [number, number] }) {
     const key = `${target[0]},${target[1]}`;
     if (lastTarget.current === key) return;
     lastTarget.current = key;
-    map.flyTo(target, 10, { duration: 1.5 });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) map.setView(target, 10);
+    else map.flyTo(target, 10, { duration: 1.5 });
   }, [target, map]);
   return null;
 }
 
-function MapZoomControl({
+const ctrlBtn =
+  "flex h-11 w-11 items-center justify-center bg-[#12394d]/92 text-white backdrop-blur-md hover:bg-[#12394d] disabled:opacity-60";
+
+/** One column of map controls at the inline end: zoom, locate, map type, then page buttons. */
+function MapControls({
   onLocate,
   locating,
   locale,
+  mapStyle,
+  onStyleChange,
+  extra,
 }: {
   onLocate: () => void;
   locating: boolean;
   locale: string;
+  mapStyle: MapStyle;
+  onStyleChange: (s: MapStyle) => void;
+  extra?: ReactNode;
 }) {
   const map = useMap();
-  const zoomIn = useCallback(() => map.zoomIn(), [map]);
-  const zoomOut = useCallback(() => map.zoomOut(), [map]);
+  const en = locale === "en";
+  const [open, setOpen] = useState(false);
+  const styles: MapStyle[] = ["streets", "dark", "satellite", "terrain"];
+  const ref = useRef<HTMLDivElement>(null);
 
-  const baseBtnStyle: React.CSSProperties = {
-    width: 44,
-    height: 44,
-    background: "rgba(18, 57, 77, 0.92)",
-    color: "white",
-    border: "1px solid rgba(255,255,255,0.15)",
-    fontSize: 20,
-    fontWeight: 700,
-    cursor: "pointer",
-    backdropFilter: "blur(8px)",
-  };
-
-  return (
-    <div
-      className="leaflet-top leaflet-left"
-      style={{ pointerEvents: "auto" }}
-    >
-      <div
-        style={{
-          margin: 12,
-          marginTop: "calc(max(12px, env(safe-area-inset-top)) + 52px)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-        }}
-      >
-        {/* Zoom group */}
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <button
-            onClick={zoomIn}
-            aria-label={locale === "en" ? "Zoom in" : "تكبير"}
-            style={{ ...baseBtnStyle, borderRadius: "12px 12px 0 0" }}
-          >
-            +
-          </button>
-          <button
-            onClick={zoomOut}
-            aria-label={locale === "en" ? "Zoom out" : "تصغير"}
-            style={{ ...baseBtnStyle, borderRadius: "0 0 12px 12px" }}
-          >
-            −
-          </button>
-        </div>
-
-        {/* Locate-me button */}
-        <button
-          onClick={onLocate}
-          aria-label={
-            locating
-              ? locale === "en"
-                ? "Locating you"
-                : "جاري تحديد موقعك"
-              : locale === "en"
-                ? "Locate me"
-                : "اعرف موقعي"
-          }
-          title={locale === "en" ? "Locate me" : "اعرف موقعي"}
-          disabled={locating}
-          style={{
-            ...baseBtnStyle,
-            borderRadius: 12,
-            fontSize: 18,
-            opacity: locating ? 0.6 : 1,
-          }}
-        >
-          {locating ? (
-            <span
-              style={{
-                display: "inline-block",
-                width: 14,
-                height: 14,
-                border: "2px solid rgba(255,255,255,0.3)",
-                borderTopColor: "#91b149",
-                borderRadius: "50%",
-                animation: "spin-slow 0.8s linear infinite",
-              }}
-            />
-          ) : (
-            "📍"
-          )}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Segmented toggle for map style — rendered inside the leaflet container
- * so it sits on top of the tiles with the proper z-index.
- */
-function StyleSwitcher({
-  current,
-  onChange,
-  locale,
-}: {
-  current: MapStyle;
-  onChange: (s: MapStyle) => void;
-  locale: string;
-}) {
-  const styles: MapStyle[] = ["streets", "satellite", "terrain"];
-  // Collapse to icon-only under ~640px so it can't overflow the top bar.
-  const [isSmall, setIsSmall] = useState(
-    typeof window !== "undefined" ? window.innerWidth < 640 : false,
-  );
+  // Clicks inside the controls must not pan or zoom the map underneath.
   useEffect(() => {
-    const onResize = () => setIsSmall(window.innerWidth < 640);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    if (ref.current) {
+      L.DomEvent.disableClickPropagation(ref.current);
+      L.DomEvent.disableScrollPropagation(ref.current);
+    }
   }, []);
 
   return (
     <div
-      className="leaflet-top leaflet-right"
-      style={{ pointerEvents: "auto" }}
+      ref={ref}
+      className={`absolute z-[1000] flex flex-col gap-2 ${en ? "right-3" : "left-3"}`}
+      style={{ top: "max(12px, env(safe-area-inset-top))" }}
     >
-      <div
-        style={{
-          margin: 12,
-          marginTop: "calc(max(12px, env(safe-area-inset-top)) + 52px)",
-          display: "flex",
-          background: "rgba(18, 57, 77, 0.92)",
-          border: "1px solid rgba(255,255,255,0.15)",
-          borderRadius: 999,
-          padding: 4,
-          backdropFilter: "blur(8px)",
-          gap: 2,
-          boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
-        }}
-        dir={locale === "en" ? "ltr" : "rtl"}
-        role="group"
-        aria-label={locale === "en" ? "Map style" : "نمط الخريطة"}
-      >
-        {styles.map((s) => {
-          const cfg = TILE_CONFIG[s];
-          const active = current === s;
-          return (
-            <button
-              key={s}
-              onClick={() => onChange(s)}
-              aria-pressed={active}
-              aria-label={locale === "en" ? cfg.labelEn : cfg.label}
-              title={locale === "en" ? cfg.labelEn : cfg.label}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: isSmall ? 0 : 6,
-                minWidth: 40,
-                minHeight: 40,
-                padding: isSmall ? "0 10px" : "6px 14px",
-                background: active ? "#91b149" : "transparent",
-                color: active ? "#0a0f14" : "rgba(255,255,255,0.8)",
-                border: "none",
-                borderRadius: 999,
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: "pointer",
-                fontFamily: "Cairo, sans-serif",
-                transition: "background 0.2s, color 0.2s",
-              }}
-            >
-              <span style={{ fontSize: 15 }}>{cfg.icon}</span>
-              {!isSmall && (
-                <span>{locale === "en" ? cfg.labelEn : cfg.label}</span>
-              )}
-            </button>
-          );
-        })}
+      <div className="flex flex-col overflow-hidden rounded-xl border border-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)]">
+        <button type="button" onClick={() => map.zoomIn()} aria-label={en ? "Zoom in" : "تكبير"} className={`${ctrlBtn} border-b border-white/10 text-xl font-bold`}>
+          +
+        </button>
+        <button type="button" onClick={() => map.zoomOut()} aria-label={en ? "Zoom out" : "تصغير"} className={`${ctrlBtn} text-xl font-bold`}>
+          −
+        </button>
       </div>
+
+      <button
+        type="button"
+        onClick={onLocate}
+        disabled={locating}
+        aria-label={locating ? (en ? "Finding you" : "بنحدد مكانك") : en ? "Show where I am" : "ورّيني مكاني"}
+        title={en ? "Show where I am" : "ورّيني مكاني"}
+        className={`${ctrlBtn} rounded-xl border border-white/15`}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="7" />
+          <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </svg>
+      </button>
+
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={en ? "Map type" : "نوع الخريطة"}
+          title={en ? "Map type" : "نوع الخريطة"}
+          className={`${ctrlBtn} rounded-xl border border-white/15`}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+            <path d="m12 3 9 5-9 5-9-5Z" />
+            <path d="m3 13 9 5 9-5" />
+          </svg>
+        </button>
+        {open && (
+          <ul
+            className={`absolute top-0 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#12394d]/95 shadow-lg backdrop-blur-md ${en ? "right-full mr-2" : "left-full ml-2"}`}
+            dir={en ? "ltr" : "rtl"}
+          >
+            {styles.map((st) => (
+              <li key={st}>
+                <button
+                  type="button"
+                  aria-pressed={mapStyle === st}
+                  onClick={() => {
+                    onStyleChange(st);
+                    setOpen(false);
+                  }}
+                  className={`block min-h-11 w-full whitespace-nowrap px-4 text-start text-sm font-semibold ${mapStyle === st ? "bg-[#91b149] text-[#0a0f14]" : "text-white hover:bg-white/10"}`}
+                >
+                  {en ? TILE_CONFIG[st].labelEn : TILE_CONFIG[st].label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {extra}
     </div>
   );
 }

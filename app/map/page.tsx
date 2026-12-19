@@ -1,22 +1,18 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { useSearchParams, useRouter } from "next/navigation";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import SiteLayout from "@/components/site/SiteLayout";
 import { DESTINATIONS, type DestinationFull } from "@/data/siteData";
-import {
-  useRecommendation,
-  NEED_TO_TREATMENTS,
-} from "@/hooks/useRecommendation";
-import { THERAPEUTIC_SITES, localizeSite } from "@/lib/therapeuticSites";
+import { useRecommendation } from "@/hooks/useRecommendation";
+import { THERAPEUTIC_SITES, localizeSite, type TherapeuticSite } from "@/lib/therapeuticSites";
 import StoryOverlay, { type Act } from "@/components/map/StoryOverlay";
 import MapToolbar from "@/components/map/MapToolbar";
-import { playChime } from "@/lib/meditation/chimes";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { localizeDestination } from "@/lib/localize";
+import { sitesCount } from "@/lib/journeyLabels";
 
 // Leaflet only runs in the browser.
 const StoryMap = dynamic(() => import("@/components/map/StoryMap"), {
@@ -25,405 +21,290 @@ const StoryMap = dynamic(() => import("@/components/map/StoryMap"), {
   loading: () => {
     const en = typeof document !== "undefined" && document.documentElement.lang === "en";
     return (
-      <div className="w-full h-full bg-[#1a2332] animate-pulse" role="status" aria-live="polite">
-        <span className="sr-only" suppressHydrationWarning>{en ? "Loading the map" : "الخريطة بتحمّل"}</span>
+      <div className="h-full w-full animate-pulse bg-[#1a2332] motion-reduce:animate-none" role="status" aria-live="polite">
+        <span className="sr-only" suppressHydrationWarning>
+          {en ? "Loading the map" : "الخريطة بتحمّل"}
+        </span>
       </div>
     );
   },
 });
 
+const ctrlBtn =
+  "flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#12394d]/92 text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)] backdrop-blur-md hover:bg-[#12394d]";
+
 export default function MapPage() {
   const { recommendation, loaded } = useRecommendation();
   const { locale } = useTranslations();
-  const searchParams = useSearchParams();
-  const router = useRouter();
+  const en = locale === "en";
 
-  const [act, setAct] = useState<Act>("welcome");
+  const [act, setAct] = useState<Act>("why");
   const [freeExplore, setFreeExplore] = useState(false);
   const [manualHighlight, setManualHighlight] = useState<string | null>(null);
+  const [selectedSite, setSelectedSite] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [treatmentFilter, setTreatmentFilter] = useState<string | null>(null);
-  // On mobile, the overlay/info card is a bottom sheet that can collapse.
   const [sheetCollapsed, setSheetCollapsed] = useState(false);
+  const [shared, setShared] = useState(false);
 
-  // ── Deep-link: read URL params on first load ──
+  // Deep link: read the URL once on load (?d=place&q=search&f=filter).
   useEffect(() => {
-    const destId = searchParams.get("d");
-    const q = searchParams.get("q");
-    const f = searchParams.get("f");
-    if (destId && DESTINATIONS.some((d) => d.id === destId)) {
-      setFreeExplore(true);
-      setManualHighlight(destId);
-    }
-    if (q) setSearchQuery(q);
-    if (f) setTreatmentFilter(f);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const p = new URLSearchParams(window.location.search);
+    const destId = p.get("d");
+    const timer = setTimeout(() => {
+      if (destId && DESTINATIONS.some((d) => d.id === destId)) {
+        setFreeExplore(true);
+        setManualHighlight(destId);
+      }
+      if (p.get("q")) setSearchQuery(p.get("q") || "");
+      if (p.get("f")) setTreatmentFilter(p.get("f"));
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
-
-  // ── Deep-link: write state back to URL (shallow, no reload) ──
-  useEffect(() => {
-    if (!loaded) return;
-    const params = new URLSearchParams();
-    if (freeExplore && manualHighlight) params.set("d", manualHighlight);
-    if (searchQuery) params.set("q", searchQuery);
-    if (treatmentFilter) params.set("f", treatmentFilter);
-    const qs = params.toString();
-    const newUrl = qs ? `/map?${qs}` : "/map";
-    window.history.replaceState(null, "", newUrl);
-  }, [loaded, freeExplore, manualHighlight, searchQuery, treatmentFilter]);
 
   const recommendedDest = useMemo(() => {
     if (!recommendation) return null;
-    const raw = DESTINATIONS.find(
-      (d) => d.id === recommendation.destinationId,
-    );
+    const raw = DESTINATIONS.find((d) => d.id === recommendation.destinationId);
     return raw ? localizeDestination(raw, locale) : null;
   }, [recommendation, locale]);
 
-  /**
-   * Destinations that match the user's stored treatment need.
-   * Used both to dim "irrelevant" pins and to suggest alternatives.
-   */
-  const compatibleDestinations = useMemo(() => {
-    if (!recommendation?.need) return DESTINATIONS;
-    const needTreatments = NEED_TO_TREATMENTS[recommendation.need] || [];
-    return DESTINATIONS.filter((d) =>
-      d.treatments.some((t) => needTreatments.includes(t)),
-    );
-  }, [recommendation]);
+  // Without a journey result there is no story: the map opens ready to explore.
+  const exploring = freeExplore || (loaded && !recommendedDest);
 
-  const alternateCompatible = useMemo(() => {
-    return compatibleDestinations
-      .filter((d) => d.id !== recommendedDest?.id)
-      .map((d) => localizeDestination(d, locale));
-  }, [compatibleDestinations, recommendedDest, locale]);
+  // Keep the URL in step with what is on screen, so it can be shared.
+  useEffect(() => {
+    if (!loaded) return;
+    const params = new URLSearchParams();
+    if (exploring && manualHighlight) params.set("d", manualHighlight);
+    if (searchQuery) params.set("q", searchQuery);
+    if (treatmentFilter) params.set("f", treatmentFilter);
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `/map?${qs}` : "/map");
+  }, [loaded, exploring, manualHighlight, searchQuery, treatmentFilter]);
 
-  // What the camera and sub-site layer focus on right now.
-  const highlighted = useMemo(() => {
-    if (freeExplore) return manualHighlight;
-    if (act === "welcome" || act === "context") return null;
-    return recommendedDest?.id ?? null;
-  }, [freeExplore, manualHighlight, act, recommendedDest]);
+  // What the camera and the healing-site layer focus on.
+  const highlighted = exploring ? manualHighlight : act === "why" ? null : (recommendedDest?.id ?? null);
+  const showSubSites = exploring ? manualHighlight !== null : act !== "why";
 
-  // Show sub-sites when:
-  // - Story is at sites/reveal acts, OR
-  // - Free-exploring a destination (user clicked a pin) — big UX win!
-  const showSubSites =
-    (!freeExplore && (act === "sites" || act === "reveal")) ||
-    (freeExplore && manualHighlight !== null);
-
-  const focusedSubSites = useMemo(() => {
-    if (!highlighted) return [];
-    return THERAPEUTIC_SITES.filter(
-      (s) => s.destinationId === highlighted,
-    ).map((s) => localizeSite(s, locale));
-  }, [highlighted, locale]);
+  const destinations = useMemo(() => DESTINATIONS.map((d) => localizeDestination(d, locale)), [locale]);
+  const allSites = useMemo(() => THERAPEUTIC_SITES.map((s) => localizeSite(s, locale)), [locale]);
+  const focusedSubSites = useMemo(
+    () => (highlighted ? allSites.filter((s) => s.destinationId === highlighted) : []),
+    [highlighted, allSites],
+  );
 
   const handleSelectDestination = useCallback((id: string) => {
     setFreeExplore(true);
     setManualHighlight(id);
+    setSelectedSite(null);
     setSheetCollapsed(false);
   }, []);
 
-  const skipToExplore = useCallback(() => {
+  const handleSelectSite = useCallback((id: string) => {
+    setSelectedSite(id);
+    setSheetCollapsed(false);
+  }, []);
+
+  const exploreAll = useCallback(() => {
     setFreeExplore(true);
     setManualHighlight(null);
+    setSelectedSite(null);
   }, []);
 
   const restartStory = useCallback(() => {
     setFreeExplore(false);
     setManualHighlight(null);
+    setSelectedSite(null);
     setSearchQuery("");
     setTreatmentFilter(null);
-    setAct("welcome");
-    router.replace("/map");
-  }, [router]);
+    setSheetCollapsed(false);
+    setAct("why");
+  }, []);
 
   const handleShare = useCallback(async () => {
-    const shareUrl = window.location.href;
-    const dest = manualHighlight
-      ? DESTINATIONS.find((d) => d.id === manualHighlight)
-      : null;
-    const localizedName = dest
-      ? localizeDestination(dest, locale).name
-      : "";
+    const url = window.location.href;
+    const dest = manualHighlight ? destinations.find((d) => d.id === manualHighlight) : null;
     try {
       if (navigator.share) {
         await navigator.share({
-          title:
-            locale === "en"
-              ? "My therapeutic map — Waha"
-              : "خريطتي العلاجية — واحة",
-          text: localizedName
-            ? locale === "en"
-              ? `Discover ${localizedName} on the Waha map`
-              : `اكتشف ${localizedName} على خريطة واحة`
-            : locale === "en"
-              ? "Discover the therapeutic destinations of Egypt on the map"
-              : "اكتشف خريطة الوجهات الاستشفائية في مصر",
-          url: shareUrl,
+          title: en ? "The Waha map" : "خريطة واحة",
+          text: dest
+            ? en
+              ? `${dest.name} on the Waha map`
+              : `${dest.name} على خريطة واحة`
+            : en
+              ? "Egypt's healing places on one map"
+              : "أماكن الاستشفاء في مصر على خريطة واحدة",
+          url,
         });
       } else {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(url);
+        setShared(true);
+        setTimeout(() => setShared(false), 2500);
       }
     } catch {
-      /* user canceled or clipboard denied — silent */
+      /* the visitor cancelled the share sheet */
     }
-  }, [manualHighlight, locale]);
+  }, [manualHighlight, destinations, en]);
 
-  // Play a soft chime when the user crosses into a new narrative act.
-  const prevActRef = useRef<Act>(act);
-  useEffect(() => {
-    if (prevActRef.current === act) return;
-    prevActRef.current = act;
-    if (freeExplore) return;
-    const freqByAct: Record<Act, number> = {
-      welcome: 659.25,
-      context: 587.33,
-      "fly-to": 783.99,
-      reveal: 880.0,
-      sites: 523.25,
-    };
-    playChime(freqByAct[act], 0.15, 1.4);
-  }, [act, freeExplore]);
+  const highlightedDest = manualHighlight ? (destinations.find((d) => d.id === manualHighlight) ?? null) : null;
+  const site = selectedSite ? (focusedSubSites.find((s) => s.id === selectedSite) ?? null) : null;
 
-  if (!loaded) {
-    return (
-      <SiteLayout>
-        <div className="fixed inset-0 bg-[#0a151f]" />
-      </SiteLayout>
-    );
-  }
-
-  if (!recommendation || !recommendedDest) {
-    if (!freeExplore) setFreeExplore(true);
-  }
-
-  const rawHighlighted = manualHighlight
-    ? DESTINATIONS.find((d) => d.id === manualHighlight)
-    : null;
-  const highlightedDest = rawHighlighted
-    ? localizeDestination(rawHighlighted, locale)
-    : null;
+  const controls = (
+    <>
+      <button type="button" onClick={handleShare} aria-label={en ? "Share this map" : "شارك الخريطة"} title={en ? "Share" : "شارك"} className={ctrlBtn}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+        </svg>
+      </button>
+      {exploring && recommendedDest && (
+        <button type="button" onClick={restartStory} aria-label={en ? "Back to your story" : "ارجع لقصتك"} title={en ? "Your story" : "قصتك"} className={ctrlBtn}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      )}
+    </>
+  );
 
   return (
     <SiteLayout>
-      <div
-        className="map-shell relative w-full bg-[#0a151f] touch-manipulation"
-        dir={locale === "en" ? "ltr" : "rtl"}
-      >
-        {/* Map fills the screen as a canvas */}
-        <div className="absolute inset-0">
-          <StoryMap
-            destinations={DESTINATIONS.map((d) => localizeDestination(d, locale))}
-            subSites={THERAPEUTIC_SITES.map((s) => localizeSite(s, locale))}
-            recommendation={recommendation}
-            highlighted={highlighted}
-            showSubSites={showSubSites}
-            onSelectDestination={handleSelectDestination}
-            treatmentFilter={treatmentFilter}
-            searchQuery={searchQuery}
-          />
-        </div>
+      <MotionConfig reducedMotion="user">
+        <div className="map-shell relative w-full touch-manipulation bg-[#0a151f]" dir={en ? "ltr" : "rtl"}>
+          {loaded && (
+            <div className="absolute inset-0">
+              <StoryMap
+                destinations={destinations}
+                subSites={allSites}
+                recommendation={recommendation}
+                highlighted={highlighted}
+                showSubSites={showSubSites}
+                onSelectDestination={handleSelectDestination}
+                treatmentFilter={treatmentFilter}
+                searchQuery={searchQuery}
+                selectedSite={selectedSite}
+                onSelectSite={handleSelectSite}
+                extraControls={controls}
+              />
+            </div>
+          )}
 
-        {/* Soft vignette — only during welcome so the rest of the story
-            keeps the map readable. */}
-        {!freeExplore && act === "welcome" && (
-          <div
-            className="pointer-events-none absolute inset-0 transition-opacity duration-700"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, transparent 25%, rgba(10,21,31,0.40) 80%, rgba(10,21,31,0.65) 100%)",
-            }}
-          />
-        )}
+          {exploring && (
+            <MapToolbar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              treatmentFilter={treatmentFilter}
+              onFilterChange={setTreatmentFilter}
+              onSearchFocus={() => setSheetCollapsed(true)}
+            />
+          )}
 
-        {/* Top bar — home + restart + share */}
-        <div
-          className="absolute right-3 left-3 z-[1001] flex items-center justify-between gap-2 pointer-events-none"
-          style={{ top: "max(12px, env(safe-area-inset-top))" }}
-        >
-          <Link
-            href="/home"
-            className="pointer-events-auto inline-flex items-center gap-1.5 bg-[#12394d]/90 backdrop-blur-md px-3 h-9 rounded-full text-white text-xs font-bold border border-white/15 hover:bg-[#12394d] no-underline transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
-            aria-label={locale === "en" ? "Back to home" : "العودة للرئيسية"}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-            <span className="hidden xs:inline sm:inline">
-              {locale === "en" ? "Home" : "الرئيسية"}
-            </span>
-          </Link>
+          <p role="status" className="sr-only">
+            {shared ? (en ? "Link copied" : "اتنسخ الرابط") : ""}
+          </p>
+          {shared && (
+            <p className="absolute left-1/2 top-16 z-[1001] -translate-x-1/2 rounded-full bg-[#91b149] px-4 py-1.5 text-sm font-bold text-[#0a0f14] shadow-lg" aria-hidden="true">
+              {en ? "Link copied" : "اتنسخ الرابط"}
+            </p>
+          )}
 
-          <div className="flex items-center gap-2">
-            {/* Share */}
-            <button
-              onClick={handleShare}
-              className="pointer-events-auto bg-[#12394d]/90 backdrop-blur-md w-9 h-9 rounded-full text-white text-xs font-bold border border-white/15 hover:bg-[#12394d] transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center"
-              aria-label={locale === "en" ? "Share map" : "شارك الخريطة"}
-              title={locale === "en" ? "Share" : "شارك"}
+          {loaded && !exploring && recommendedDest && recommendation && (
+            <BottomSheet collapsed={sheetCollapsed} onToggle={() => setSheetCollapsed((v) => !v)} collapsedLabel={recommendedDest.name} en={en}>
+              <StoryOverlay
+                act={act}
+                onActChange={setAct}
+                recommendation={recommendation}
+                destination={recommendedDest}
+                focusedSubSites={focusedSubSites}
+                onExplore={exploreAll}
+              />
+            </BottomSheet>
+          )}
+
+          {loaded && exploring && (
+            <BottomSheet
+              collapsed={sheetCollapsed}
+              onToggle={() => setSheetCollapsed((v) => !v)}
+              collapsedLabel={highlightedDest ? highlightedDest.name : en ? "Pick a place" : "اختار مكان"}
+              en={en}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="6" cy="12" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-              </svg>
-            </button>
-
-            {freeExplore && (
-              <button
-                onClick={restartStory}
-                className="pointer-events-auto bg-[#91b149] hover:bg-[#a3c45a] px-3 h-9 rounded-full text-[#0a0f14] text-xs font-bold border border-white/10 transition-colors inline-flex items-center gap-1.5 shadow-[0_4px_12px_rgba(145,177,73,0.3)]"
-                aria-label={locale === "en" ? "Restart story" : "إعادة القصة"}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="1 4 1 10 7 10" />
-                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                </svg>
-                <span className="hidden xs:inline">
-                  {locale === "en" ? "Restart" : "إعادة"}
-                </span>
-              </button>
-            )}
-          </div>
+              <ExplorePanel dest={highlightedDest} sites={focusedSubSites} site={site} onSite={handleSelectSite} en={en} />
+            </BottomSheet>
+          )}
         </div>
-
-        {/* Search + filter toolbar — only in free-explore mode so it doesn't
-            compete with the narrative cards during the story. */}
-        {freeExplore && (
-          <MapToolbar
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            treatmentFilter={treatmentFilter}
-            onFilterChange={setTreatmentFilter}
-            onSearchFocus={() => setSheetCollapsed(true)}
-          />
-        )}
-
-        {/* Narrative overlay (story mode) — collapsible bottom sheet on mobile */}
-        {!freeExplore && recommendedDest && recommendation && (
-          <BottomSheet
-            collapsed={sheetCollapsed}
-            onToggle={() => setSheetCollapsed((v) => !v)}
-            collapsedLabel={recommendedDest.name}
-            locale={locale}
-          >
-            <StoryOverlay
-              act={act}
-              onActChange={setAct}
-              recommendation={recommendation}
-              destination={recommendedDest}
-              compatibleDestinations={alternateCompatible}
-              focusedSubSites={focusedSubSites}
-              onSkip={skipToExplore}
-            />
-          </BottomSheet>
-        )}
-
-        {/* Free-explore info sheet (destination pitch + sub-sites list) */}
-        {freeExplore && (
-          <BottomSheet
-            collapsed={sheetCollapsed}
-            onToggle={() => setSheetCollapsed((v) => !v)}
-            collapsedLabel={
-              highlightedDest
-                ? highlightedDest.name
-                : locale === "en"
-                  ? "Free-explore mode"
-                  : "وضع الاستكشاف الحر"
-            }
-            locale={locale}
-          >
-            <FreeExplorePanel
-              highlightedDest={highlightedDest ?? null}
-              subSites={focusedSubSites}
-              locale={locale}
-            />
-          </BottomSheet>
-        )}
-      </div>
+      </MotionConfig>
     </SiteLayout>
   );
 }
 
-/* ─────────────────────────────────────────────────────────
-   Collapsible bottom-sheet wrapper used for both the story
-   overlay and the free-explore info panel.
-
-   · Desktop: floats as a fixed-size card in bottom-right.
-   · Mobile: full-width at bottom with a drag-handle / chevron
-     that toggles between expanded and a minimized pill.
-   ───────────────────────────────────────────────────────── */
-
+/**
+ * The panel at the bottom (a floating card on wide screens). It shrinks to a pill so the whole
+ * map can be seen, and the pill opens it again.
+ */
 function BottomSheet({
   collapsed,
   onToggle,
   collapsedLabel,
-  locale,
+  en,
   children,
 }: {
   collapsed: boolean;
   onToggle: () => void;
   collapsedLabel: string;
-  locale: "ar" | "en";
+  en: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div
-      className="absolute z-[1000] pointer-events-none"
-      style={{
-        bottom: "max(12px, env(safe-area-inset-bottom))",
-        right: 0,
-        left: 0,
-      }}
-      dir={locale === "en" ? "ltr" : "rtl"}
+      className="pointer-events-none absolute inset-x-0 z-[1000] px-3 md:px-6"
+      style={{ bottom: "max(12px, env(safe-area-inset-bottom))" }}
+      dir={en ? "ltr" : "rtl"}
     >
       <AnimatePresence initial={false} mode="wait">
         {collapsed ? (
           <motion.div
             key="collapsed"
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.25 }}
-            className="flex justify-center md:justify-end md:pr-6 px-4 pointer-events-none"
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.2 }}
+            className="flex justify-center md:justify-start"
           >
             <button
+              type="button"
               onClick={onToggle}
-              dir={locale === "en" ? "ltr" : "rtl"}
-              className="pointer-events-auto inline-flex items-center gap-2 bg-[#12394d]/95 backdrop-blur-xl border border-white/15 rounded-full px-4 py-2.5 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.5)] text-white text-sm font-bold hover:bg-[#12394d]"
               aria-expanded="false"
-              aria-label={locale === "en" ? "Open panel" : "فتح اللوحة"}
+              className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-[#12394d]/95 px-5 text-sm font-bold text-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl hover:bg-[#12394d]"
             >
-              <span>{collapsedLabel}</span>
+              {collapsedLabel}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="18 15 12 9 6 15" />
+                <path d="m18 15-6-6-6 6" />
               </svg>
             </button>
           </motion.div>
         ) : (
           <motion.div
             key="expanded"
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.3 }}
-            className="px-4 md:px-0 md:pr-6 pointer-events-none"
+            transition={{ duration: 0.22 }}
+            className="pointer-events-auto relative mx-auto w-full md:mx-0 md:max-w-sm"
           >
-            <div className="md:max-w-sm md:mr-auto md:ml-0 mx-auto w-full pointer-events-auto relative">
-              {/* Drag handle / collapse */}
-              <button
-                onClick={onToggle}
-                className="md:hidden absolute -top-2 left-1/2 -translate-x-1/2 z-10 bg-[#12394d]/95 backdrop-blur-md w-12 h-5 rounded-full border border-white/15 flex items-center justify-center shadow-md hover:bg-[#12394d] transition-colors"
-                aria-label={locale === "en" ? "Collapse panel" : "تصغير اللوحة"}
-              >
-                <div className="w-8 h-1 bg-white/40 rounded-full" />
-              </button>
-              {children}
-            </div>
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-expanded="true"
+              aria-label={en ? "Shrink the panel to see the map" : "صغّر اللوحة عشان تشوف الخريطة"}
+              className="absolute -top-3 left-1/2 z-10 flex h-6 w-14 -translate-x-1/2 items-center justify-center rounded-full border border-white/15 bg-[#12394d] shadow-md"
+            >
+              <span className="h-1 w-8 rounded-full bg-white/50" />
+            </button>
+            {children}
           </motion.div>
         )}
       </AnimatePresence>
@@ -431,129 +312,75 @@ function BottomSheet({
   );
 }
 
-/* ─────────────────────────────────────────────────────────
-   Panel shown inside the bottom-sheet during free-explore.
-   When a destination is selected it lists the sub-sites.
-   ───────────────────────────────────────────────────────── */
-
-function FreeExplorePanel({
-  highlightedDest,
-  subSites,
-  locale,
+/** What the panel shows while exploring: a hint, a place with its sites, or one site. */
+function ExplorePanel({
+  dest,
+  sites,
+  site,
+  onSite,
+  en,
 }: {
-  highlightedDest: DestinationFull | null;
-  subSites: typeof THERAPEUTIC_SITES;
-  locale: "ar" | "en";
+  dest: DestinationFull | null;
+  sites: TherapeuticSite[];
+  site: TherapeuticSite | null;
+  onSite: (id: string) => void;
+  en: boolean;
 }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="bg-[#12394d]/95 backdrop-blur-xl border border-white/10 rounded-2xl p-4 shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] max-h-[min(62vh,480px)] overflow-y-auto"
-      dir={locale === "en" ? "ltr" : "rtl"}
-    >
-      <div className="text-[10px] uppercase tracking-[0.3em] text-[#91b149] font-bold mb-2">
-        {locale === "en" ? "Free-explore mode" : "وضع الاستكشاف الحر"}
+  if (!dest) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-[#12394d]/95 p-4 text-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+        <p className="text-sm leading-relaxed text-white/85">
+          {en
+            ? "Tap a place on the map to see the healing sites inside it, or search above."
+            : "دوس على أي مكان في الخريطة عشان تشوف المواقع العلاجية اللي جوّاه، أو دوّر من فوق."}
+        </p>
       </div>
-      {highlightedDest ? (
-        <>
-          <div className="font-display font-black text-white text-lg mb-1">
-            {highlightedDest.envIcon} {highlightedDest.name}
-          </div>
-          <p className="text-white/60 text-xs leading-relaxed mb-3">
-            {highlightedDest.description}
-          </p>
+    );
+  }
 
-          {subSites.length > 0 && (
-            <div className="mb-3">
-              <div className="text-[10px] font-bold text-white/50 mb-2">
-                {locale === "en"
-                  ? `${subSites.length} therapeutic sites inside ${highlightedDest.name}`
-                  : `${subSites.length} موقع علاجي داخل ${highlightedDest.name}`}
-              </div>
-              <div className="space-y-1.5">
-                {subSites.slice(0, 5).map((site) => (
-                  <div
-                    key={site.id}
-                    className="flex items-start gap-2 p-2 rounded-lg bg-white/5 border border-white/5"
-                  >
-                    <span className="text-base flex-shrink-0" aria-hidden="true">
-                      {site.icon}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-white font-bold text-xs leading-tight truncate">
-                        {site.name}
-                      </div>
-                      <div className="text-white/50 text-[10px] truncate">
-                        {site.subtitle}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+  return (
+    <div className="max-h-[min(44dvh,420px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#12394d]/95 p-4 text-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl md:max-h-[min(70vh,520px)]">
+      <h2 className="font-display text-xl font-black">{dest.name}</h2>
 
-          <Link
-            href={`/destination/${highlightedDest.id}`}
-            className="block w-full py-2.5 bg-gradient-to-l from-[#91b149] to-[#6a8435] text-white font-bold text-sm rounded-full no-underline text-center hover:shadow-[0_6px_18px_rgba(145,177,73,0.4)] transition-shadow"
-          >
-            {locale === "en" ? "Discover more →" : "اكتشف المزيد ←"}
-          </Link>
-        </>
+      {site ? (
+        <div className="mt-2 rounded-xl border border-[#91b149]/40 bg-white/5 p-3">
+          <p className="text-sm font-bold">{site.name}</p>
+          <p className="mt-0.5 text-xs text-white/65">{site.subtitle}</p>
+          <p className="mt-2 text-sm leading-relaxed text-white/85">{site.pitch}</p>
+        </div>
       ) : (
-        <p className="text-white/60 text-xs leading-relaxed">
-          {locale === "en"
-            ? "Tap any pin to learn more about a destination — or use the search and filters above."
-            : "اضغط على أي pin لتعرف أكتر عن الوجهة — أو استخدم البحث والفلاتر فوق."}
-        </p>
+        <p className="mt-1.5 text-sm leading-relaxed text-white/80">{dest.description}</p>
       )}
-    </motion.div>
-  );
-}
 
-/* ─────────────────────────────────────────────────────────
-   Fallback shown when the user hasn't completed the intro yet
-   ───────────────────────────────────────────────────────── */
+      {sites.length > 0 && (
+        <>
+          <p className="mt-3 text-xs font-bold text-white/65">
+            {en ? `${sitesCount(sites.length, true)} inside ${dest.name}` : `${sitesCount(sites.length, false)} جوّه ${dest.name}`}
+          </p>
+          <ul className="mt-1.5 space-y-1.5">
+            {sites.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => onSite(s.id)}
+                  aria-pressed={site?.id === s.id}
+                  className={`w-full rounded-lg border p-2 text-start ${site?.id === s.id ? "border-[#91b149] bg-[#91b149]/15" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+                >
+                  <span className="block text-sm font-bold leading-tight">{s.name}</span>
+                  <span className="block truncate text-xs text-white/65">{s.subtitle}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
-function NoRecommendationScreen({ locale }: { locale: "ar" | "en" }) {
-  return (
-    <div
-      className="min-h-[calc(100vh-72px)] bg-[#070d15] flex items-center justify-center px-4 py-16"
-      dir={locale === "en" ? "ltr" : "rtl"}
-    >
-      <div className="max-w-md text-center">
-        <div className="text-[10px] uppercase tracking-[0.4em] text-[#91b149] font-bold mb-3">
-          {locale === "en" ? "Healing Map" : "خريطة الشفاء"}
-        </div>
-        <div className="text-6xl mb-6">🗺️</div>
-        <h1 className="font-display text-3xl font-black text-white mb-3">
-          {locale === "en"
-            ? "The map tells your story"
-            : "الخريطة بتحكي قصتك"}
-        </h1>
-        <p className="text-white/60 text-sm leading-relaxed mb-8">
-          {locale === "en"
-            ? "To show you a personalised map, we need to learn how you feel first. Take the short journey (2 minutes) and we'll tell the story together."
-            : "عشان نوريك الخريطة بشكل مخصص، محتاجين نعرف إحساسك الأول. خد الرحلة القصيرة (دقيقتين) وهنحكيلك القصة من جديد."}
-        </p>
-        <div className="flex flex-col gap-3 max-w-xs mx-auto">
-          <Link
-            href="/"
-            className="w-full py-3 bg-gradient-to-l from-[#91b149] to-[#6a8435] text-white font-bold rounded-full no-underline hover:shadow-[0_8px_24px_rgba(145,177,73,0.4)] transition-shadow"
-          >
-            {locale === "en" ? "Start the journey" : "ابدأ الرحلة"}
-          </Link>
-          <Link
-            href="/destinations"
-            className="w-full py-3 bg-white/10 hover:bg-white/15 text-white font-bold rounded-full no-underline border border-white/10 transition-colors"
-          >
-            {locale === "en"
-              ? "Browse all destinations manually"
-              : "تصفح كل الوجهات يدوياً"}
-          </Link>
-        </div>
-      </div>
+      <Link
+        href={`/destination/${dest.id}`}
+        className="mt-4 block w-full rounded-full bg-[#91b149] py-2.5 text-center text-sm font-bold text-[#0a0f14] no-underline hover:bg-[#a3c45a]"
+      >
+        {en ? `Discover ${dest.name}` : `اكتشف ${dest.name}`}
+      </Link>
     </div>
   );
 }
