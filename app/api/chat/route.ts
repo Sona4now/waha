@@ -288,7 +288,7 @@ export async function POST(req: NextRequest) {
       last.role === "user" &&
       /^\s*(jana|جنا|جنى|جانا|چانا)[\s!.؟?]*$/i.test(last.content)
     ) {
-      const text = `jana jana jana jana jana\n\n${JANA_SONG_URL}`;
+      const text = `jana jana jana jana jana\n\n${JANA_SONG_URL}\n\nابعتي اليوزر بتاع الإنستا بدل ما أجيبه بطريقتي`;
       return new Response(
         `data: ${JSON.stringify({ text })}\n\ndata: [DONE]\n\n`,
         {
