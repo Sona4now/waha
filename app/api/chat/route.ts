@@ -16,6 +16,9 @@ const MAX_MESSAGES = 50;
 const MAX_MESSAGE_CHARS = 4096;
 const VALID_ROLES = new Set(["user", "assistant"]);
 
+// Amr Diab - «چانا», album «شفت الأيام» (2014), official upload.
+const JANA_SONG_URL = "https://www.youtube.com/watch?v=4ZpCu3BFwa0";
+
 const SYSTEM_PROMPT = `أنت المساعد الذكي لمنصة "واحة — WAHA" — منصة محتوى رقمية للسياحة البيئية المستدامة والاستشفاء من الطبيعة في مصر.
 
 ## مين هي واحة بالظبط؟ (مهم جداً تفهم ده)
@@ -276,6 +279,25 @@ export async function POST(req: NextRequest) {
         );
       }
       messages.push({ role: role as Message["role"], content });
+    }
+
+    // Fixed reply: a message that is just "jana" gets the chant and Amr
+    // Diab's song «چانا», without calling the model.
+    const last = messages[messages.length - 1];
+    if (
+      last.role === "user" &&
+      /^\s*(jana|جنا|جنى|جانا|چانا)[\s!.؟?]*$/i.test(last.content)
+    ) {
+      const text = `jana jana jana jana jana\n\n${JANA_SONG_URL}`;
+      return new Response(
+        `data: ${JSON.stringify({ text })}\n\ndata: [DONE]\n\n`,
+        {
+          headers: {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache",
+          },
+        }
+      );
     }
 
     // Locale-aware system prompt: append a small directive that overrides

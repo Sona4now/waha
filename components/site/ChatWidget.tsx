@@ -557,7 +557,24 @@ export default function ChatWidget() {
                             >
                               {cleanContent || msg.content ? (
                                 <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
-                                  {cleanContent}
+                                  {cleanContent
+                                    .split(/(https?:\/\/[^\s]+)/)
+                                    .map((part, i) =>
+                                      i % 2 === 1 ? (
+                                        <a
+                                          key={i}
+                                          href={part}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          dir="ltr"
+                                          className="underline break-all"
+                                        >
+                                          {part}
+                                        </a>
+                                      ) : (
+                                        part
+                                      )
+                                    )}
                                   {isStreaming &&
                                     msg.role === "assistant" &&
                                     isLast && (
