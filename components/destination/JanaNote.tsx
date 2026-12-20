@@ -4,7 +4,7 @@
 // To bring the real Safaga page back, delete this file, the
 // `id === "safaga"` lines in app/destination/[id]/page.tsx and the
 // .jana-note footer rule in app/globals.css.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import SiteLayout from "@/components/site/SiteLayout";
 import JanaSong from "@/components/destination/JanaSong";
@@ -69,6 +69,23 @@ function SwapBadge() {
 }
 
 export default function JanaNote() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [opened, setOpened] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  // The tap that clears the blur is the gesture browsers need for sound.
+  const open = () => {
+    audio.current?.play().catch(() => {});
+    setOpened(true);
+  };
+
+  const toggle = () => {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => {});
+    else a.pause();
+  };
+
   return (
     <SiteLayout>
       <MotionConfig reducedMotion="user">
@@ -93,6 +110,7 @@ export default function JanaNote() {
           ))}
 
           <motion.article
+            key={opened ? "open" : "closed"} // replay the entrance once the blur clears
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.6, ease }}
@@ -166,9 +184,49 @@ export default function JanaNote() {
                 Not now? That&apos;s fine, LinkedIn is nice too.
               </p>
             </motion.div>
-            <JanaSong />
+            <JanaSong playing={playing} onToggle={toggle} />
           </motion.article>
         </section>
+
+        <audio
+          ref={audio}
+          src="/jana/rouhi.mp3"
+          loop
+          preload="auto"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
+
+        {/* Blur over the whole site until Jana taps: the tap starts the song */}
+        <AnimatePresence>
+          {!opened && (
+            <motion.button
+              type="button"
+              autoFocus
+              onClick={open}
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
+              transition={{ duration: 0.7, ease }}
+              className="fixed inset-0 z-[150] flex flex-col items-center justify-center gap-4 bg-[#f5efe3]/45 dark:bg-[#0a151f]/55 backdrop-blur-xl text-center outline-none"
+              style={{ WebkitBackdropFilter: "blur(24px)" }}
+            >
+              <motion.span
+                aria-hidden="true"
+                className="text-6xl"
+                animate={{ scale: [1, 1.15, 1] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                💌
+              </motion.span>
+              <span lang="en" className="text-2xl font-bold text-[#12394d] dark:text-white">
+                Jana, tap to open
+              </span>
+              <span lang="en" className="text-[13px] font-medium text-[#12394d]/75 dark:text-white/75">
+                Turn your sound on 🔊
+              </span>
+            </motion.button>
+          )}
+        </AnimatePresence>
       </MotionConfig>
     </SiteLayout>
   );

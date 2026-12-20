@@ -1,72 +1,54 @@
 "use client";
 
-// Part of the temporary Jana page. Plays Elissa's «بدي دوب» (official
-// ElissaVEVO upload) in YouTube's own player, starting on the first tap or
-// key press anywhere on the page (browsers block sound before that).
-// The player is driven by postMessage, so no YouTube script runs on the site.
-import { useEffect, useRef, useState } from "react";
+// Part of the temporary Jana page: play/pause control for the song.
+// The <audio> element (public/jana/rouhi.mp3, Amr Diab «روحي مرتاحالك»
+// clip) lives in JanaNote, which starts it when the blur is tapped.
 
-const VIDEO_ID = "3u0-pIIvghE";
-const ORIGIN = "https://www.youtube-nocookie.com";
-
-export default function JanaSong() {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const send = (msg: object) =>
-      frame.current?.contentWindow?.postMessage(JSON.stringify(msg), ORIGIN);
-
-    const start = () => {
-      send({ event: "command", func: "playVideo", args: [] });
-      window.removeEventListener("pointerdown", start);
-      window.removeEventListener("keydown", start);
-    };
-    window.addEventListener("pointerdown", start);
-    window.addEventListener("keydown", start);
-
-    // Ask the player for its state so the label can say "Now playing".
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== ORIGIN || typeof e.data !== "string") return;
-      try {
-        const d = JSON.parse(e.data);
-        const state = d?.info?.playerState;
-        if (typeof state === "number") setPlaying(state === 1);
-      } catch {
-        /* not a player message */
-      }
-    };
-    window.addEventListener("message", onMessage);
-    const listen = setInterval(() => send({ event: "listening" }), 1000);
-
-    return () => {
-      window.removeEventListener("pointerdown", start);
-      window.removeEventListener("keydown", start);
-      window.removeEventListener("message", onMessage);
-      clearInterval(listen);
-    };
-  }, []);
-
+export default function JanaSong({
+  playing,
+  onToggle,
+}: {
+  playing: boolean;
+  onToggle: () => void;
+}) {
   return (
     <div className="mt-4 flex items-center justify-center gap-3">
-      <iframe
-        ref={frame}
-        title="Baddy Doub, Elissa"
-        src={`${ORIGIN}/embed/${VIDEO_ID}?enablejsapi=1&playsinline=1&rel=0`}
-        allow="autoplay; encrypted-media; picture-in-picture"
-        className="h-[63px] w-[112px] shrink-0 rounded-lg shadow-md"
-      />
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={playing ? "Pause music" : "Play music"}
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#fd5949] via-[#d6249f] to-[#285AEB] text-white shadow-md transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d6249f]"
+      >
+        {playing ? (
+          <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+          </svg>
+        )}
+      </button>
       <p
         aria-live="polite"
         className="text-start text-[12.5px] font-medium leading-snug text-[#12394d]/75 dark:text-white/75"
       >
-        <span className={playing ? "inline-block animate-pulse" : "inline-block"} aria-hidden="true">♪</span>{" "}
-        {playing ? (
-          <>Now playing<br />Baddy Doub, Elissa</>
-        ) : (
-          <>Tap anywhere<br />for music</>
-        )}
+        {playing ? "Now playing" : "Paused"}
+        <br />
+        <bdi lang="ar">روحي مرتاحالك</bdi>, Amr Diab
       </p>
+      {playing && (
+        <span className="flex h-5 items-end gap-[3px]" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <span
+              key={i}
+              className="w-[3px] rounded-full bg-[#d6249f] motion-safe:animate-[janaBar_0.9s_ease-in-out_infinite]"
+              style={{ height: "40%", animationDelay: `${i * 0.15}s` }}
+            />
+          ))}
+        </span>
+      )}
     </div>
   );
 }

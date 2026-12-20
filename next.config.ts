@@ -28,7 +28,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https://images.unsplash.com https://res.cloudinary.com https://*.b-cdn.net https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://tile.opentopomap.org https://*.opentopomap.org https://unpkg.com",
       "media-src 'self' https://cdn.freesound.org https://*.freesound.org https://*.b-cdn.net blob: data:",
       "connect-src 'self' https://*.vercel.com https://vercel.live https://api.anthropic.com https://cdn.freesound.org https://*.b-cdn.net",
-      "frame-src 'self' https://kuula.co https://iframe.mediadelivery.net https://www.youtube-nocookie.com",
+      "frame-src 'self' https://kuula.co https://iframe.mediadelivery.net",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
