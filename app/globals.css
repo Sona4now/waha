@@ -308,8 +308,7 @@
 }
 
 /* The map is the whole page: no footer under it, so swiping the map never scrolls the page. */
-div.min-h-screen:has(.map-shell) > footer,
-div.min-h-screen:has(.jana-note) > footer {
+div.min-h-screen:has(.map-shell) > footer {
   display: none;
 }
 
@@ -471,10 +470,4 @@ div.min-h-screen:has(.map-shell) {
 }
 .dark .wm-road {
   stroke: #b5d36a;
-}
-
-/* Temporary Jana page: little equalizer bars next to the song */
-@keyframes janaBar {
-  0%, 100% { height: 30%; }
-  50% { height: 100%; }
 }
