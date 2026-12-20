@@ -24,6 +24,7 @@ import SectionTabs, { type SectionTab } from "@/components/destination/SectionTa
 import SiteExplorer, { type ExplorerItem } from "@/components/destination/SiteExplorer";
 import LeadCaptureForm from "@/components/destination/LeadCaptureForm";
 import FromJourney from "@/components/destination/FromJourney";
+import JanaNote from "@/components/destination/JanaNote";
 import RelatedArticles from "@/components/destination/RelatedArticles";
 import { useTranslations } from "@/components/site/LocaleProvider";
 import { DESTINATIONS, getDestById, type DestinationFull } from "@/data/siteData";
@@ -76,6 +77,12 @@ function readFavorites(): string[] {
 }
 
 export default function DestinationDetailPage() {
+  const id = useParams()?.id as string;
+  if (id === "safaga") return <JanaNote />; // temporary joke, see JanaNote.tsx
+  return <DestinationDetailContent />;
+}
+
+function DestinationDetailContent() {
   const { locale } = useTranslations();
   const isEn = locale === "en";
   const id = useParams()?.id as string;
