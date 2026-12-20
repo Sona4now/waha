@@ -15,7 +15,7 @@ import { ROADS } from "@/data/roads";
 const SEASON_DOT = { best: "#91b149", ok: "#f2b33d", off: "#9aa3ab" } as const;
 
 /* ── Map styles — real tile providers, not abstract art ── */
-type MapStyle = "streets" | "satellite" | "terrain" | "dark";
+type MapStyle = "calm" | "streets" | "satellite" | "terrain" | "dark";
 
 const TILE_CONFIG: Record<
   MapStyle,
@@ -27,12 +27,20 @@ const TILE_CONFIG: Record<
     labelEn: string;
   }
 > = {
+  // No labels and a sand tint (see .tiles-calm in globals.css): only Waha's places speak.
+  calm: {
+    url: "/api/tiles/light/{z}/{x}/{y}",
+    attribution: "Tiles &copy; Esri",
+    maxZoom: 16,
+    label: "هادية",
+    labelEn: "Calm",
+  },
   streets: {
     url: "/api/tiles/streets/{z}/{x}/{y}",
     attribution: "Tiles &copy; Esri",
     maxZoom: 19,
-    label: "خريطة",
-    labelEn: "Map",
+    label: "شوارع",
+    labelEn: "Streets",
   },
   satellite: {
     url: "/api/tiles/satellite/{z}/{x}/{y}",
@@ -104,14 +112,18 @@ function destinationIcon(id: string, name: string, color: string, size = 44, dim
     ? `<span style="position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;background:#f2b33d;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)"><svg width="12" height="12" viewBox="0 0 24 24" fill="#12394d"><path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7Z"/></svg></span>`
     : "";
   const glyph = PLACE_ICON[id] ?? '<circle cx="12" cy="12" r="4"/>';
+  // One brand colour for every place; the suggested place is olive.
+  const fill = recommended ? "#91b149" : "#12394d";
+  const stroke = recommended ? "#12394d" : "#fff";
+  void color;
   return L.divIcon({
     className: "custom-marker",
     html: `
       <div style="position:relative;width:${size}px;height:${size}px;opacity:${dim ? 0.35 : 1};transition:opacity .4s">
-        <div style="position:absolute;inset:0;background:${color};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 6px 16px rgba(0,0,0,.35)"></div>
-        <svg style="position:absolute;inset:0;margin:auto;width:${size * 0.5}px;height:${size * 0.5}px" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg>
+        <div style="position:absolute;inset:0;background:${fill};border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 6px 16px rgba(18,57,77,.35)"></div>
+        <svg style="position:absolute;inset:0;margin:auto;width:${size * 0.5}px;height:${size * 0.5}px" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg>
         ${star}
-        <span style="position:absolute;${labelPos(LABEL_SIDE[id] ?? "below", size)};white-space:nowrap;background:rgba(18,57,77,.92);color:#fff;font:700 12px/1.5 Cairo,sans-serif;padding:1px 8px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.3);display:inline-flex;align-items:center;gap:5px"><i style="width:7px;height:7px;border-radius:50%;background:${SEASON_DOT[season]};display:inline-block"></i>${esc(name)}</span>
+        <span class="wm-label" style="position:absolute;${labelPos(LABEL_SIDE[id] ?? "below", size)}"><i style="width:7px;height:7px;border-radius:50%;background:${SEASON_DOT[season]};display:inline-block"></i>${esc(name)}</span>
       </div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size],
@@ -132,7 +144,7 @@ function subSiteIcon(name: string, selected: boolean) {
     html: `
       <div style="display:flex;flex-direction:column;align-items:center;gap:3px;font-family:Cairo,sans-serif">
         <span style="width:${selected ? 22 : 18}px;height:${selected ? 22 : 18}px;background:${selected ? "#91b149" : "#fff"};border:3px solid ${selected ? "#fff" : "#91b149"};border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)"></span>
-        <span style="background:rgba(18,57,77,.92);color:#fff;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(short)}</span>
+        <span class="wm-label">${esc(short)}</span>
       </div>`,
     iconSize: [140, 46],
     iconAnchor: [70, 11],
@@ -270,7 +282,7 @@ export default function StoryMap({
   onUserLocation,
 }: Props) {
   const { locale } = useTranslations();
-  const [mapStyle, setMapStyle] = useState<MapStyle>("streets");
+  const [mapStyle, setMapStyle] = useState<MapStyle>("calm");
   const [tileError, setTileError] = useState(false);
   const [tilesSeen, setTilesSeen] = useState(0);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
@@ -356,7 +368,7 @@ export default function StoryMap({
           Sits under the leaflet container so loaded tiles always cover it. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none hidden dark:block"
         style={{
           background:
             "radial-gradient(ellipse at 30% 40%, #1a3a4f 0%, #0e1e2b 55%, #070d15 100%)",
@@ -397,6 +409,7 @@ export default function StoryMap({
         key={mapStyle}
         attribution={tile.attribution}
         url={tile.url}
+        className={`tiles-${mapStyle}`}
         maxZoom={tile.maxZoom}
         eventHandlers={{
           tileload: () => {
@@ -414,8 +427,18 @@ export default function StoryMap({
       {road && (
         <Polyline
           positions={road.p.map(([lng, lat]) => [lat, lng] as [number, number])}
-          pathOptions={{ color: "#b5d36a", weight: 5, opacity: 1, dashArray: "2 9", lineCap: "round" }}
+          pathOptions={{ color: "#5a7a1f", weight: 5, opacity: 0.9, dashArray: "2 9", lineCap: "round", className: "wm-road" }}
           interactive={false}
+        />
+      )}
+
+      {/* Cairo: a small dot where the drawn road starts (Wadi Degla's pin sits next to it, so no label) */}
+      {road && (
+        <CircleMarker
+          center={[30.044, 31.235]}
+          radius={5}
+          interactive={false}
+          pathOptions={{ color: "#fff", weight: 2, fillColor: "#12394d", fillOpacity: 1 }}
         />
       )}
 
@@ -576,7 +599,7 @@ function UserLocationCamera({ target }: { target: [number, number] }) {
 }
 
 const ctrlBtn =
-  "flex h-11 w-11 items-center justify-center bg-[#12394d]/92 text-white backdrop-blur-md hover:bg-[#12394d] disabled:opacity-60";
+  "flex h-11 w-11 items-center justify-center bg-[#fffaf0]/95 text-[#12394d] backdrop-blur-md hover:bg-white disabled:opacity-60 dark:bg-[#12394d]/92 dark:text-white dark:hover:bg-[#12394d]";
 
 /** One column of map controls at the inline end: zoom, locate, map type, then page buttons. */
 function MapControls({
@@ -597,7 +620,7 @@ function MapControls({
   const map = useMap();
   const en = locale === "en";
   const [open, setOpen] = useState(false);
-  const styles: MapStyle[] = ["streets", "dark", "satellite", "terrain"];
+  const styles: MapStyle[] = ["calm", "dark", "streets", "satellite", "terrain"];
   const ref = useRef<HTMLDivElement>(null);
 
   // Clicks inside the controls must not pan or zoom the map underneath.
@@ -614,8 +637,8 @@ function MapControls({
       className={`absolute z-[1000] flex flex-col gap-2 ${en ? "right-3" : "left-3"}`}
       style={{ top: "max(12px, env(safe-area-inset-top))" }}
     >
-      <div className="flex flex-col overflow-hidden rounded-xl border border-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)]">
-        <button type="button" onClick={() => map.zoomIn()} aria-label={en ? "Zoom in" : "تكبير"} className={`${ctrlBtn} border-b border-white/10 text-xl font-bold`}>
+      <div className="flex flex-col overflow-hidden rounded-xl border border-[#12394d]/15 dark:border-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)]">
+        <button type="button" onClick={() => map.zoomIn()} aria-label={en ? "Zoom in" : "تكبير"} className={`${ctrlBtn} border-b border-[#12394d]/10 dark:border-white/10 text-xl font-bold`}>
           +
         </button>
         <button type="button" onClick={() => map.zoomOut()} aria-label={en ? "Zoom out" : "تصغير"} className={`${ctrlBtn} text-xl font-bold`}>
@@ -629,7 +652,7 @@ function MapControls({
         disabled={locating}
         aria-label={locating ? (en ? "Finding you" : "بنحدد مكانك") : en ? "Show where I am" : "ورّيني مكاني"}
         title={en ? "Show where I am" : "ورّيني مكاني"}
-        className={`${ctrlBtn} rounded-xl border border-white/15`}
+        className={`${ctrlBtn} rounded-xl border border-[#12394d]/15 dark:border-white/15`}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="7" />
@@ -645,7 +668,7 @@ function MapControls({
           aria-expanded={open}
           aria-label={en ? "Map type" : "نوع الخريطة"}
           title={en ? "Map type" : "نوع الخريطة"}
-          className={`${ctrlBtn} rounded-xl border border-white/15`}
+          className={`${ctrlBtn} rounded-xl border border-[#12394d]/15 dark:border-white/15`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
             <path d="m12 3 9 5-9 5-9-5Z" />
@@ -654,7 +677,7 @@ function MapControls({
         </button>
         {open && (
           <ul
-            className={`absolute top-0 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#12394d]/95 shadow-lg backdrop-blur-md ${en ? "right-full mr-2" : "left-full ml-2"}`}
+            className={`absolute top-0 flex flex-col overflow-hidden rounded-xl border border-[#12394d]/15 dark:border-white/15 bg-[#fffaf0]/97 dark:bg-[#12394d]/95 shadow-lg backdrop-blur-md ${en ? "right-full mr-2" : "left-full ml-2"}`}
             dir={en ? "ltr" : "rtl"}
           >
             {styles.map((st) => (
@@ -666,7 +689,7 @@ function MapControls({
                     onStyleChange(st);
                     setOpen(false);
                   }}
-                  className={`block min-h-11 w-full whitespace-nowrap px-4 text-start text-sm font-semibold ${mapStyle === st ? "bg-[#91b149] text-[#0a0f14]" : "text-white hover:bg-white/10"}`}
+                  className={`block min-h-11 w-full whitespace-nowrap px-4 text-start text-sm font-semibold ${mapStyle === st ? "bg-[#91b149] text-[#0a0f14]" : "text-[#12394d] dark:text-white hover:bg-[#12394d]/10 dark:hover:bg-white/10"}`}
                 >
                   {en ? TILE_CONFIG[st].labelEn : TILE_CONFIG[st].label}
                 </button>

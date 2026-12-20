@@ -21,6 +21,9 @@ const UPSTREAM: Record<string, (z: string, x: string, y: string) => string> = {
     `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
   // OpenTopoMap — hill-shaded terrain
   terrain: (z, x, y) => `https://a.tile.opentopomap.org/${z}/${x}/${y}.png`,
+  // Esri light gray canvas without labels: the calm base the map tints to sand
+  light: (z, x, y) =>
+    `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
   // Esri dark gray canvas, for dark mode / evening feel
   dark: (z, x, y) =>
     `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,

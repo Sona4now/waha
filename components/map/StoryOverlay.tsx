@@ -60,20 +60,20 @@ export default function StoryOverlay({ act, onActChange, recommendation, destina
 
   return (
     <section
-      className="flex max-h-[min(44dvh,420px)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12394d]/95 text-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl md:max-h-[min(70vh,520px)]"
+      className="flex max-h-[min(44dvh,420px)] flex-col overflow-hidden rounded-2xl border border-[#12394d]/10 dark:border-white/10 bg-[#fffaf0]/97 dark:bg-[#12394d]/95 text-[#12394d] dark:text-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl md:max-h-[min(70vh,520px)]"
       dir={en ? "ltr" : "rtl"}
       aria-label={en ? "Your map story" : "قصة خريطتك"}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
+      <header className="flex items-center justify-between gap-3 border-b border-[#12394d]/10 dark:border-white/10 px-4 py-2.5">
         <div className="flex items-center gap-1.5" role="img" aria-label={stepLabel}>
           {ACT_ORDER.map((a, i) => (
             <span
               key={a}
-              className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === step ? "w-6 bg-[#91b149]" : i < step ? "w-1.5 bg-white/50" : "w-1.5 bg-white/20"}`}
+              className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === step ? "w-6 bg-[#91b149]" : i < step ? "w-1.5 bg-[#12394d]/50 dark:bg-white/50" : "w-1.5 bg-[#12394d]/20 dark:bg-white/20"}`}
             />
           ))}
         </div>
-        <button type="button" onClick={onExplore} className="py-1 text-xs font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">
+        <button type="button" onClick={onExplore} className="py-1 text-xs font-semibold text-[#12394d]/80 dark:text-white/70 underline-offset-4 hover:text-[#12394d] dark:hover:text-white hover:underline">
           {en ? "Explore the whole map" : "استكشف الخريطة كلها"}
         </button>
       </header>
@@ -81,16 +81,16 @@ export default function StoryOverlay({ act, onActChange, recommendation, destina
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4" aria-live="polite">
         {act === "why" && (
           <>
-            <p className="text-xs font-bold text-[#91b149]">{en ? "Your place" : "مكانك"}</p>
+            <p className="text-xs font-bold text-[#4f6d1a] dark:text-[#91b149]">{en ? "Your place" : "مكانك"}</p>
             <h2 className="mt-1 font-display text-2xl font-black">{destination.name}</h2>
             {words.length > 0 && (
-              <p className="mt-2 text-sm leading-relaxed text-white/85">
+              <p className="mt-2 text-sm leading-relaxed text-[#12394d]/85 dark:text-white/85">
                 {en ? "Picked for you: " : "اخترناها لك عشان: "}
-                <b className="font-semibold text-white">{words.join(en ? ", " : "، ")}</b>
+                <b className="font-semibold text-[#12394d] dark:text-white">{words.join(en ? ", " : "، ")}</b>
               </p>
             )}
             {(ROADS[destination.id]?.km ?? destination.distanceKm) ? (
-              <p className="mt-2 text-sm text-white/70">
+              <p className="mt-2 text-sm text-[#12394d]/80 dark:text-white/70">
                 {ROADS[destination.id]
                   ? en
                     ? `${ROADS[destination.id].km} km by road from Cairo — the dotted line on the map`
@@ -106,11 +106,11 @@ export default function StoryOverlay({ act, onActChange, recommendation, destina
         {act === "place" && (
           <>
             <h2 className="font-display text-xl font-black">{destination.name}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/80">{destination.description}</p>
-            <p className="mt-3 text-xs font-bold text-white/60">{en ? "People come for" : "الناس بتروحها عشان"}</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#12394d]/80 dark:text-white/80">{destination.description}</p>
+            <p className="mt-3 text-xs font-bold text-[#12394d]/80 dark:text-white/60">{en ? "People come for" : "الناس بتروحها عشان"}</p>
             <ul className="mt-1.5 flex flex-wrap gap-1.5">
               {treatments.map((t) => (
-                <li key={t} className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold">
+                <li key={t} className="rounded-full border border-[#12394d]/15 dark:border-white/15 bg-[#12394d]/10 dark:bg-white/10 px-2.5 py-1 text-xs font-semibold">
                   {t}
                 </li>
               ))}
@@ -130,14 +130,14 @@ export default function StoryOverlay({ act, onActChange, recommendation, destina
             {focusedSubSites.length > 0 ? (
               <ul className="mt-3 space-y-2">
                 {focusedSubSites.map((site) => (
-                  <li key={site.id} className="rounded-xl border border-white/10 bg-white/5 p-2.5">
+                  <li key={site.id} className="rounded-xl border border-[#12394d]/10 dark:border-white/10 bg-[#12394d]/5 dark:bg-white/5 p-2.5">
                     <p className="text-sm font-bold leading-tight">{site.name}</p>
-                    <p className="mt-0.5 text-xs text-white/65">{site.subtitle}</p>
+                    <p className="mt-0.5 text-xs text-[#12394d]/80 dark:text-white/65">{site.subtitle}</p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-white/70">
+              <p className="mt-2 text-sm text-[#12394d]/80 dark:text-white/70">
                 {en ? "We're still documenting the sites inside this place." : "لسه بنوثّق المواقع اللي جوّه المكان ده."}
               </p>
             )}
@@ -151,22 +151,22 @@ export default function StoryOverlay({ act, onActChange, recommendation, destina
         )}
       </div>
 
-      <footer className="flex items-center justify-between gap-2 border-t border-white/10 bg-black/20 px-4 py-2">
+      <footer className="flex items-center justify-between gap-2 border-t border-[#12394d]/10 dark:border-white/10 bg-[#12394d]/5 dark:bg-black/20 px-4 py-2">
         <button
           type="button"
           onClick={() => go(step - 1)}
           disabled={step === 0}
-          className="min-h-10 px-1 text-sm font-semibold text-white/75 hover:text-white disabled:invisible"
+          className="min-h-10 px-1 text-sm font-semibold text-[#12394d]/80 dark:text-white/75 hover:text-[#12394d] dark:hover:text-white disabled:invisible"
         >
           {en ? "Back" : "رجوع"}
         </button>
-        <span className="text-xs text-white/60">{stepLabel}</span>
+        <span className="text-xs text-[#12394d]/80 dark:text-white/60">{stepLabel}</span>
         {last ? (
-          <button type="button" onClick={onExplore} className="min-h-10 px-1 text-sm font-bold text-[#91b149] hover:text-[#a3c45a]">
+          <button type="button" onClick={onExplore} className="min-h-10 px-1 text-sm font-bold text-[#4f6d1a] dark:text-[#91b149] hover:text-[#3e5714] dark:hover:text-[#a3c45a]">
             {en ? "Explore the map" : "استكشف الخريطة"}
           </button>
         ) : (
-          <button type="button" onClick={() => go(step + 1)} className="min-h-10 px-1 text-sm font-bold text-[#91b149] hover:text-[#a3c45a]">
+          <button type="button" onClick={() => go(step + 1)} className="min-h-10 px-1 text-sm font-bold text-[#4f6d1a] dark:text-[#91b149] hover:text-[#3e5714] dark:hover:text-[#a3c45a]">
             {act === "why" ? (en ? "Show me on the map" : "ورّيني على الخريطة") : en ? "The sites inside" : "المواقع اللي جوّاها"}
           </button>
         )}

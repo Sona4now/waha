@@ -67,9 +67,9 @@ export default function MapToolbar({
     >
       <div className="pointer-events-auto flex flex-col gap-2 items-stretch max-w-md">
         {/* Search pill */}
-        <div className="relative flex items-center bg-[#12394d]/92 backdrop-blur-xl border border-white/15 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.25)] overflow-hidden">
+        <div className="relative flex items-center bg-[#fffaf0]/97 dark:bg-[#12394d]/92 backdrop-blur-xl border border-[#12394d]/15 dark:border-white/15 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.25)] overflow-hidden">
           <span
-            className="flex-shrink-0 ps-3 pe-1 text-white/70"
+            className="flex-shrink-0 ps-3 pe-1 text-[#12394d]/80 dark:text-white/70"
             aria-hidden="true"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -88,13 +88,13 @@ export default function MapToolbar({
                 : "دوّر على مكان أو موقع علاجي"
             }
             aria-label={isEn ? "Search the map" : "ابحث في الخريطة"}
-            className="flex-1 bg-transparent text-white text-base font-semibold placeholder:text-white/60 focus:outline-none py-2.5 px-1 min-w-0"
+            className="flex-1 bg-transparent text-[#12394d] dark:text-white text-base font-semibold placeholder:text-[#12394d]/75 dark:placeholder:text-white/60 focus:outline-none py-2.5 px-1 min-w-0"
           />
           {hasQuery && (
             <button
               onClick={() => onSearchChange("")}
               aria-label={isEn ? "Clear search" : "مسح البحث"}
-              className="flex-shrink-0 w-9 h-9 rounded-full hover:bg-white/10 text-white/60 hover:text-white flex items-center justify-center transition-colors ml-1"
+              className="flex-shrink-0 w-9 h-9 rounded-full hover:bg-[#12394d]/10 dark:hover:bg-white/10 text-[#12394d]/80 dark:text-white/60 hover:text-[#12394d] dark:hover:text-white flex items-center justify-center transition-colors ml-1"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
@@ -116,7 +116,7 @@ export default function MapToolbar({
             className={`flex-shrink-0 flex items-center gap-1 px-3 h-9 ml-1 mr-1 rounded-full text-xs font-bold transition-colors ${
               hasActiveFilter
                 ? "bg-[#91b149] text-[#0a0f14]"
-                : "bg-white/10 hover:bg-white/20 text-white"
+                : "bg-[#12394d]/10 dark:bg-white/10 hover:bg-[#12394d]/20 dark:hover:bg-white/20 text-[#12394d] dark:text-white"
             }`}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -144,7 +144,7 @@ export default function MapToolbar({
                 className={`flex-shrink-0 inline-flex items-center gap-1 px-3 h-9 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                   !hasActiveFilter
                     ? "bg-[#91b149] text-[#0a0f14] shadow-md"
-                    : "bg-[#12394d]/92 backdrop-blur-md border border-white/15 text-white/80 hover:bg-[#12394d]"
+                    : "bg-[#fffaf0]/97 dark:bg-[#12394d]/92 backdrop-blur-md border border-[#12394d]/15 dark:border-white/15 text-[#12394d]/80 dark:text-white/80 hover:bg-white dark:hover:bg-[#12394d]"
                 }`}
               >
                 <span>{isEn ? "All" : "الكل"}</span>
@@ -159,12 +159,12 @@ export default function MapToolbar({
                   className={`flex-shrink-0 inline-flex items-center gap-1 px-3 h-9 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                     treatmentFilter === c.key
                       ? "bg-[#91b149] text-[#0a0f14] shadow-md"
-                      : "bg-[#12394d]/92 backdrop-blur-md border border-white/15 text-white/80 hover:bg-[#12394d]"
+                      : "bg-[#fffaf0]/97 dark:bg-[#12394d]/92 backdrop-blur-md border border-[#12394d]/15 dark:border-white/15 text-[#12394d]/80 dark:text-white/80 hover:bg-white dark:hover:bg-[#12394d]"
                   }`}
                 >
                   <span>{isEn ? c.labelEn : c.labelAr}</span>
                   {myNeed === c.key && (
-                    <span className="rounded-full bg-white/20 px-1.5 text-xs">{isEn ? "your pick" : "اختيارك"}</span>
+                    <span className="rounded-full bg-[#12394d]/20 dark:bg-white/20 px-1.5 text-xs">{isEn ? "your pick" : "اختيارك"}</span>
                   )}
                 </button>
               ))}

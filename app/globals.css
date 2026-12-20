@@ -441,3 +441,33 @@ div.min-h-screen:has(.map-shell) {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* ---- Map: calm Waha look ---- */
+/* The label-free grey base, warmed to sand so it sits with the brand's cream and petrol. */
+.tiles-calm {
+  filter: sepia(0.35) saturate(1.25) brightness(1.04) contrast(0.92);
+}
+.dark .tiles-calm {
+  filter: invert(0.92) hue-rotate(180deg) sepia(0.2) brightness(0.85);
+}
+/* Place names on the map: cream chip with petrol text; petrol chip in dark mode. */
+.wm-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  background: rgba(255, 250, 240, 0.96);
+  color: #12394d;
+  font: 700 12px/1.5 Cairo, sans-serif;
+  padding: 1px 8px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(18, 57, 77, 0.25);
+}
+.dark .wm-label {
+  background: rgba(18, 57, 77, 0.92);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.dark .wm-road {
+  stroke: #b5d36a;
+}

@@ -85,7 +85,7 @@ function seasonLine(d: DestinationFull, en: boolean) {
 type Viewing = { title: string; src: string } | null;
 
 const ctrlBtn =
-  "flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#12394d]/92 text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)] backdrop-blur-md hover:bg-[#12394d]";
+  "flex h-11 w-11 items-center justify-center rounded-xl border border-[#12394d]/15 dark:border-white/15 bg-[#fffaf0]/97 dark:bg-[#12394d]/92 text-[#12394d] dark:text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)] backdrop-blur-md hover:bg-white dark:hover:bg-[#12394d]";
 
 export default function MapPage() {
   const { recommendation, loaded } = useRecommendation();
@@ -277,7 +277,7 @@ export default function MapPage() {
   return (
     <SiteLayout>
       <MotionConfig reducedMotion="user">
-        <div className="map-shell relative w-full touch-manipulation bg-[#0a151f]" dir={en ? "ltr" : "rtl"}>
+        <div className="map-shell relative w-full touch-manipulation bg-[#efe6d4] dark:bg-[#0a151f]" dir={en ? "ltr" : "rtl"}>
           {loaded && (
             <div className="absolute inset-0">
               <StoryMap
@@ -409,7 +409,7 @@ function BottomSheet({
               type="button"
               onClick={onToggle}
               aria-expanded="false"
-              className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-[#12394d]/95 px-5 text-sm font-bold text-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl hover:bg-[#12394d]"
+              className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-[#12394d]/15 dark:border-white/15 bg-[#fffaf0]/97 dark:bg-[#12394d]/95 px-5 text-sm font-bold text-[#12394d] dark:text-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl hover:bg-white dark:hover:bg-[#12394d]"
             >
               {collapsedLabel}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -431,9 +431,9 @@ function BottomSheet({
               onClick={onToggle}
               aria-expanded="true"
               aria-label={en ? "Shrink the panel to see the map" : "صغّر اللوحة عشان تشوف الخريطة"}
-              className="absolute -top-3 left-1/2 z-10 flex h-6 w-14 -translate-x-1/2 items-center justify-center rounded-full border border-white/15 bg-[#12394d] shadow-md"
+              className="absolute -top-3 left-1/2 z-10 flex h-6 w-14 -translate-x-1/2 items-center justify-center rounded-full border border-[#12394d]/15 dark:border-white/15 bg-[#fffaf0] dark:bg-[#12394d] shadow-md"
             >
-              <span className="h-1 w-8 rounded-full bg-white/50" />
+              <span className="h-1 w-8 rounded-full bg-[#12394d]/50 dark:bg-white/50" />
             </button>
             {children}
           </motion.div>
@@ -445,9 +445,9 @@ function BottomSheet({
 
 
 const panelBox =
-  "max-h-[min(44dvh,420px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#12394d]/95 p-4 text-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl md:max-h-[min(70vh,520px)]";
+  "max-h-[min(44dvh,420px)] overflow-y-auto overscroll-contain rounded-2xl border border-[#12394d]/10 dark:border-white/10 bg-[#fffaf0]/97 dark:bg-[#12394d]/95 p-4 text-[#12394d] dark:text-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl md:max-h-[min(70vh,520px)]";
 const chip =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20";
+  "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#12394d]/15 dark:border-white/15 bg-[#12394d]/10 dark:bg-white/10 px-3 text-xs font-bold text-[#12394d] dark:text-white hover:bg-[#12394d]/20 dark:hover:bg-white/20";
 
 /**
  * What the panel shows while exploring, in this order of priority: comparing two places, search
@@ -504,7 +504,7 @@ function ExplorePanel({
       <div className={panelBox}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-lg font-black">{en ? "Compare" : "قارن"}</h2>
-          <button type="button" onClick={() => { onCompare(a.id); onCompare(b.id); }} className="min-h-9 px-1 text-xs font-semibold text-white/75 underline-offset-4 hover:underline">
+          <button type="button" onClick={() => { onCompare(a.id); onCompare(b.id); }} className="min-h-9 px-1 text-xs font-semibold text-[#12394d]/80 dark:text-white/75 underline-offset-4 hover:underline">
             {en ? "Close comparison" : "اقفل المقارنة"}
           </button>
         </div>
@@ -521,8 +521,8 @@ function ExplorePanel({
           </thead>
           <tbody>
             {rows.map(([label, get]) => (
-              <tr key={label} className="border-t border-white/10 align-top">
-                <th scope="row" className="py-2 pe-2 text-start text-xs font-semibold text-white/65">{label}</th>
+              <tr key={label} className="border-t border-[#12394d]/10 dark:border-white/10 align-top">
+                <th scope="row" className="py-2 pe-2 text-start text-xs font-semibold text-[#12394d]/80 dark:text-white/65">{label}</th>
                 <td className="py-2 pe-2">{get(a)}</td>
                 <td className="py-2">{get(b)}</td>
               </tr>
@@ -542,7 +542,7 @@ function ExplorePanel({
           <>
             <p className="text-sm leading-relaxed">
               {en ? `Nothing found for “${query}”.` : `مالقيناش حاجة لـ «${query}».`}
-              <span className="block text-white/70">{en ? "Try one of these:" : "جرّب واحدة من دول:"}</span>
+              <span className="block text-[#12394d]/80 dark:text-white/70">{en ? "Try one of these:" : "جرّب واحدة من دول:"}</span>
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {(en ? ["Siwa", "sulphur", "sand", "Sinai"] : ["سيوة", "كبريت", "رمل", "سيناء"]).map((w) => (
@@ -551,27 +551,27 @@ function ExplorePanel({
                 </button>
               ))}
             </div>
-            <button type="button" onClick={onClear} className="mt-3 min-h-9 text-sm font-semibold text-[#91b149] underline-offset-4 hover:underline">
+            <button type="button" onClick={onClear} className="mt-3 min-h-9 text-sm font-semibold text-[#4f6d1a] dark:text-[#91b149] underline-offset-4 hover:underline">
               {en ? "Clear the search" : "امسح البحث"}
             </button>
           </>
         ) : (
           <>
-            <p className="text-xs font-bold text-white/65">{en ? `Results for “${query}”` : `نتايج «${query}»`}</p>
+            <p className="text-xs font-bold text-[#12394d]/80 dark:text-white/65">{en ? `Results for “${query}”` : `نتايج «${query}»`}</p>
             <ul className="mt-2 space-y-1.5">
               {results.places.map((d) => (
                 <li key={d.id}>
-                  <button type="button" onClick={() => onPlace(d.id)} className="w-full rounded-lg border border-white/10 bg-white/5 p-2 text-start hover:bg-white/10">
+                  <button type="button" onClick={() => onPlace(d.id)} className="w-full rounded-lg border border-[#12394d]/10 dark:border-white/10 bg-[#12394d]/5 dark:bg-white/5 p-2 text-start hover:bg-[#12394d]/10 dark:hover:bg-white/10">
                     <span className="block text-sm font-bold">{d.name}</span>
-                    <span className="block truncate text-xs text-white/65">{d.environment}</span>
+                    <span className="block truncate text-xs text-[#12394d]/80 dark:text-white/65">{d.environment}</span>
                   </button>
                 </li>
               ))}
               {results.sites.map((x) => (
                 <li key={x.id}>
-                  <button type="button" onClick={() => { onPlace(x.destinationId); setTimeout(() => onSite(x.id), 0); }} className="w-full rounded-lg border border-white/10 bg-white/5 p-2 text-start hover:bg-white/10">
+                  <button type="button" onClick={() => { onPlace(x.destinationId); setTimeout(() => onSite(x.id), 0); }} className="w-full rounded-lg border border-[#12394d]/10 dark:border-white/10 bg-[#12394d]/5 dark:bg-white/5 p-2 text-start hover:bg-[#12394d]/10 dark:hover:bg-white/10">
                     <span className="block text-sm font-bold">{x.name}</span>
-                    <span className="block truncate text-xs text-white/65">{x.subtitle}</span>
+                    <span className="block truncate text-xs text-[#12394d]/80 dark:text-white/65">{x.subtitle}</span>
                   </button>
                 </li>
               ))}
@@ -587,27 +587,27 @@ function ExplorePanel({
       <div className={panelBox}>
         {nearest ? (
           <>
-            <p className="text-xs font-bold text-white/65">{en ? "Nearest to you" : "الأقرب ليك"}</p>
+            <p className="text-xs font-bold text-[#12394d]/80 dark:text-white/65">{en ? "Nearest to you" : "الأقرب ليك"}</p>
             <ul className="mt-2 space-y-1.5">
               {nearest.map(({ d, km }) => (
                 <li key={d.id}>
-                  <button type="button" onClick={() => onPlace(d.id)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-2 text-start hover:bg-white/10">
+                  <button type="button" onClick={() => onPlace(d.id)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-[#12394d]/10 dark:border-white/10 bg-[#12394d]/5 dark:bg-white/5 p-2 text-start hover:bg-[#12394d]/10 dark:hover:bg-white/10">
                     <span className="text-sm font-bold">{d.name}</span>
-                    <span className="shrink-0 text-xs text-white/70">{en ? `${km} km away` : `${km} كم منك`}</span>
+                    <span className="shrink-0 text-xs text-[#12394d]/80 dark:text-white/70">{en ? `${km} km away` : `${km} كم منك`}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-white/55">{en ? "Straight-line distance." : "المسافة في خط مستقيم."}</p>
+            <p className="mt-2 text-xs text-[#12394d]/80 dark:text-white/55">{en ? "Straight-line distance." : "المسافة في خط مستقيم."}</p>
           </>
         ) : (
           <>
-            <p className="text-sm leading-relaxed text-white/85">
+            <p className="text-sm leading-relaxed text-[#12394d]/85 dark:text-white/85">
               {en
                 ? "Tap a place on the map to see the healing sites inside it, or search above."
                 : "دوس على أي مكان في الخريطة عشان تشوف المواقع العلاجية اللي جوّاه، أو دوّر من فوق."}
             </p>
-            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#12394d]/80 dark:text-white/70">
               <span><i className="me-1 inline-block h-2 w-2 rounded-full bg-[#91b149]" />{en ? "In season" : "وقته دلوقتي"}</span>
               <span><i className="me-1 inline-block h-2 w-2 rounded-full bg-[#f2b33d]" />{en ? "Fair time" : "وقت مناسب"}</span>
               <span><i className="me-1 inline-block h-2 w-2 rounded-full bg-[#9aa3ab]" />{en ? "Not its time" : "مش وقته"}</span>
@@ -632,33 +632,33 @@ function ExplorePanel({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-black">{dest.name}</h2>
-          <p className="mt-0.5 text-xs text-white/70">
+          <p className="mt-0.5 text-xs text-[#12394d]/80 dark:text-white/70">
             {km ? (en ? `${km} km from Cairo · ` : `${km} كم من القاهرة · `) : ""}
             {seasonLine(dest, en)}
           </p>
         </div>
         <div className="flex shrink-0 gap-1.5">
-          <button type="button" onClick={() => onFav(dest.id)} aria-pressed={saved} aria-label={saved ? (en ? `Remove ${dest.name} from saved` : `شيل ${dest.name} من المحفوظ`) : en ? `Save ${dest.name}` : `احفظ ${dest.name}`} className={`flex h-9 w-9 items-center justify-center rounded-full border ${saved ? "border-[#91b149] bg-[#91b149] text-[#0a0f14]" : "border-white/20 text-white hover:bg-white/10"}`}>
+          <button type="button" onClick={() => onFav(dest.id)} aria-pressed={saved} aria-label={saved ? (en ? `Remove ${dest.name} from saved` : `شيل ${dest.name} من المحفوظ`) : en ? `Save ${dest.name}` : `احفظ ${dest.name}`} className={`flex h-9 w-9 items-center justify-center rounded-full border ${saved ? "border-[#5a7a1f] dark:border-[#91b149] bg-[#91b149] text-[#0a0f14]" : "border-[#12394d]/20 dark:border-white/20 text-[#12394d] dark:text-white hover:bg-[#12394d]/10 dark:hover:bg-white/10"}`}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9Z" />
             </svg>
           </button>
-          <button type="button" onClick={() => onCompare(dest.id)} aria-pressed={comparing} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${comparing ? "border-[#91b149] bg-[#91b149] text-[#0a0f14]" : "border-white/20 text-white hover:bg-white/10"}`}>
+          <button type="button" onClick={() => onCompare(dest.id)} aria-pressed={comparing} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${comparing ? "border-[#5a7a1f] dark:border-[#91b149] bg-[#91b149] text-[#0a0f14]" : "border-[#12394d]/20 dark:border-white/20 text-[#12394d] dark:text-white hover:bg-[#12394d]/10 dark:hover:bg-white/10"}`}>
             {comparing ? (en ? "Pick one more" : "اختار مكان تاني") : en ? "Compare" : "قارن"}
           </button>
         </div>
       </div>
 
       {site ? (
-        <div className="mt-3 overflow-hidden rounded-xl border border-[#91b149]/40 bg-white/5">
+        <div className="mt-3 overflow-hidden rounded-xl border border-[#5a7a1f]/40 dark:border-[#91b149]/40 bg-[#12394d]/5 dark:bg-white/5">
           {photo && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={photo.replace("/q_auto/", "/c_fill,w_640,h_300,q_auto/")} alt="" loading="lazy" className="aspect-[32/15] w-full object-cover" />
           )}
           <div className="p-3">
             <p className="text-sm font-bold">{site.name}</p>
-            <p className="mt-0.5 text-xs text-white/65">{site.subtitle}</p>
-            <p className="mt-2 text-sm leading-relaxed text-white/85">{site.pitch}</p>
+            <p className="mt-0.5 text-xs text-[#12394d]/80 dark:text-white/65">{site.subtitle}</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#12394d]/85 dark:text-white/85">{site.pitch}</p>
             {siteTour && (
               <button type="button" onClick={() => onView({ title: siteTour.name, src: buildKuulaUrl(siteTour.kuulaId) })} className={`${chip} mt-3`}>
                 {en ? "See it in 360°" : "شوفه 360°"}
@@ -667,7 +667,7 @@ function ExplorePanel({
           </div>
         </div>
       ) : (
-        <p className="mt-2 text-sm leading-relaxed text-white/80">{dest.description}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[#12394d]/80 dark:text-white/80">{dest.description}</p>
       )}
 
       {(tours.length > 0 || videos.length > 0) && (
@@ -688,7 +688,7 @@ function ExplorePanel({
 
       {sites.length > 0 && (
         <>
-          <p className="mt-3 text-xs font-bold text-white/65">
+          <p className="mt-3 text-xs font-bold text-[#12394d]/80 dark:text-white/65">
             {en ? `${sitesCount(sites.length, true)} inside ${dest.name}` : `${sitesCount(sites.length, false)} جوّه ${dest.name}`}
           </p>
           <ul className="mt-1.5 space-y-1.5">
@@ -696,14 +696,14 @@ function ExplorePanel({
               const ph = SITE_PHOTOS[SITE_PHOTO_ID[x.id] ?? ""];
               return (
                 <li key={x.id}>
-                  <button type="button" onClick={() => onSite(x.id)} aria-pressed={site?.id === x.id} className={`flex w-full items-center gap-2.5 rounded-lg border p-2 text-start ${site?.id === x.id ? "border-[#91b149] bg-[#91b149]/15" : "border-white/10 bg-white/5 hover:bg-white/10"}`}>
+                  <button type="button" onClick={() => onSite(x.id)} aria-pressed={site?.id === x.id} className={`flex w-full items-center gap-2.5 rounded-lg border p-2 text-start ${site?.id === x.id ? "border-[#5a7a1f] dark:border-[#91b149] bg-[#91b149]/15" : "border-[#12394d]/10 dark:border-white/10 bg-[#12394d]/5 dark:bg-white/5 hover:bg-[#12394d]/10 dark:hover:bg-white/10"}`}>
                     {ph && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={ph.replace("/q_auto/", "/c_fill,w_96,h_96,q_auto/")} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-md object-cover" />
                     )}
                     <span className="min-w-0">
                       <span className="block text-sm font-bold leading-tight">{x.name}</span>
-                      <span className="block truncate text-xs text-white/65">{x.subtitle}</span>
+                      <span className="block truncate text-xs text-[#12394d]/80 dark:text-white/65">{x.subtitle}</span>
                     </span>
                   </button>
                 </li>
